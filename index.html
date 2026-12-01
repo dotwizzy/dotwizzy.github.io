@@ -592,6 +592,15 @@
   #desktop.refresh{animation:refresh .25s steps(2)}
   @keyframes refresh{50%{filter:brightness(.4)}}
 
+  /* ---------- Pebble & the dwarf's naps ---------- */
+  #pebble{position:absolute;left:0;top:0;width:46px;height:38px;border:0;padding:0;background:none;z-index:7400;touch-action:none;will-change:transform}
+  #pebble svg{width:100%;height:100%;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.45))}
+  .peb-z,.dw-z{position:absolute;left:0;top:0;z-index:7400;pointer-events:none;color:#fff;font:12px 'Press Start 2P';text-shadow:1px 1px 0 #000;animation:zz 1.6s steps(4) infinite}
+  .peb-z::before{content:'z'}
+  .dw-z{left:auto;right:6px;top:-10px;font-size:14px}
+  @keyframes zz{0%{opacity:0;translate:0 0}50%{opacity:1}100%{opacity:0;translate:8px -14px}}
+  .peb-heart{position:absolute;z-index:7450;width:9px;height:8px;pointer-events:none;background:#ff5a8a;clip-path:polygon(50% 100%,0 40%,0 15%,25% 0,50% 20%,75% 0,100% 15%,100% 40%);animation:goldUp 1s steps(8) forwards}
+
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
   #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
@@ -817,6 +826,8 @@ function dwarfFrame({ eyes='open', mouth=false, pick=null } = {}){
   const put = (pts, c) => pts.forEach(([x, y]) => { if (g[y] && x >= 0 && x < 18) g[y][x] = c; });
   if (eyes === 'closed') put([[6,5],[11,5]], 'N');
   if (eyes === 'angry')  put([[6,4],[7,4],[10,4],[11,4]], 'A');
+  if (eyes === 'left'){  put([[6,5],[11,5]], 'S'); put([[5,5],[10,5]], 'E'); }
+  if (eyes === 'right'){ put([[6,5],[11,5]], 'S'); put([[7,5],[12,5]], 'E'); }
   if (mouth) put([[8,8],[9,8]], 'M');
   if (pick === 'up'){   put([[15,10],[15,9],[16,8],[16,7],[16,6]], 'w'); put([[13,6],[14,5],[15,5],[16,5],[17,5],[17,6]], 'm'); }
   if (pick === 'down'){ put([[15,12],[16,13]], 'w'); put([[16,10],[17,11],[17,12],[17,13],[17,14],[16,15]], 'm'); }
@@ -1171,6 +1182,8 @@ const TROPHIES = [
   ['rich',     'Dragon hoard',       'Have 1,000 gold at once.'],
   ['eggs',     'Egg hunter',         'Find all five Easter eggs in the mine.'],
   ['moment',   'Right on time',      'Be here at 11:11, 12:34, 13:37, 17:00 or midnight.'],
+  ['petter',   'Rock whisperer',     'Pet Pebble ten times.'],
+  ['yeet',     'Yeet',               'Throw Pebble across the screen.'],
 ];
 const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
 const toastQ = [];
@@ -1885,6 +1898,8 @@ const DWARF_FRAMES = {
   talk:  dwarfFrame({ mouth:true }),
   angry: dwarfFrame({ eyes:'angry', mouth:true }),
   sleepy: dwarfFrame({ eyes:'closed', mouth:true }),
+  lookL: dwarfFrame({ eyes:'left' }),
+  lookR: dwarfFrame({ eyes:'right' }),
   up:    dwarfFrame({ pick:'up' }),
   down:  dwarfFrame({ pick:'down', eyes:'closed' }),
 };
@@ -4512,6 +4527,7 @@ const CTX = [
   null,
   ['Visit the merchant...', () => openApp('shop')],
   ['Ask the dwarf...', () => dwarfMenu()],
+  ['Show / hide Pebble', () => { PREFS.pet = PREFS.pet === false; savePrefs(); pebShow(PREFS.pet !== false); }],
   null,
   ['Properties', () => openApp('display')],
 ];
@@ -4563,6 +4579,171 @@ setInterval(() => {
   if (d.getDay() === 1 && d.getHours() < 11 && !momentsDone.has('mon' + wk)){ momentsDone.add('mon' + wk); remark(['*yaaawn* Monday already? Five more minutes... zzz.', 'Mmh? Oh. Monday. I was resting my eyes. Totally awake now. Zzz...', 'Coffee. Need coffee. Or a very small nap on this rock.'][Math.random() * 3 | 0], { mood:'sleepy' }); }
 }, 15000);
 seasonSync();
+/* ==========================================================
+   PEBBLE: a little rock that lives on the desktop. It walks along
+   the bottom and on top of windows, hops between them, naps, follows
+   the cursor, purrs when petted and can be picked up and thrown.
+   ========================================================== */
+const PEB_PAL = { o:'#2a2622', b:'#8a8f98', s:'#5c6470', h:'#c9ced6', m:'#5a9a3a', M:'#3c6e47', e:'#1b1b1b', w:'#ffffff', p:'#e88a8a', z:'#2a2622' };
+const PEB = {
+  idle:  ["....mMm.....", "..oommmoo...", ".obbhhbbbo..", "obhbbbbbbso.", "obbewbbewbso", "obbeebbeebso", "obpbbbbbpsso", ".obbbbbbsso.", "..oossssoo..", "...oo..oo..."],
+  walk:  ["....mMm.....", "..oommmoo...", ".obbhhbbbo..", "obhbbbbbbso.", "obbewbbewbso", "obbeebbeebso", "obpbbbbbpsso", ".obbbbbbsso.", "..oossssoo..", "..oo....oo.."],
+  blink: ["....mMm.....", "..oommmoo...", ".obbhhbbbo..", "obhbbbbbbso.", "obbbbbbbbbso", "obbeebbeebso", "obpbbbbbpsso", ".obbbbbbsso.", "..oossssoo..", "...oo..oo..."],
+  happy: ["....mMm.....", "..oommmoo...", ".obbhhbbbo..", "obhbbbbbbso.", "obbebbbebbso", "obebebebebso", "obpbbeebpsso", ".obbbbbbsso.", "..oossssoo..", "...oo..oo..."],
+  sleep: ["............", "....mMm.....", "..oommmoo...", ".obbhhbbbbo.", "obhbbbbbbbso", "obbeebbeebso", "obpbbbbbbpso", ".oossssssoo.", "............", "............"],
+  held:  ["....mMm.....", "..oommmoo...", ".obbhhbbbo..", "obhbbbbbbso.", "obewbbbewbso", "obeebbbeebso", "obbbbeebbsso", ".obbbeebsso.", "..oossssoo..", "..o......o.."],
+  dizzy: ["....mMm.....", "..oommmoo...", ".obbhhbbbo..", "obhbbbbbbso.", "obewbbbewbso", "obbbeeebbbso", "obpbbbbbpsso", ".obbbbbbsso.", "..oossssoo..", "...oo..oo..."],
+};
+const PEB_SVG = Object.fromEntries(Object.entries(PEB).map(([k, m]) => [k, pixel(m, PEB_PAL)]));
+const pebEl = document.createElement('button');
+pebEl.id = 'pebble'; pebEl.setAttribute('aria-label', 'Pebble, the desktop pet. Click to pet, drag to throw');
+pebEl.dataset.tip = 'Pebble. Pet me! (or throw me)';
+inner.appendChild(pebEl);
+const pebZ = document.createElement('div'); pebZ.className = 'peb-z'; inner.appendChild(pebZ);
+const PB = { x:60, y:0, vx:0, vy:0, dir:1, mode:'walk', until:0, frame:'idle', ground:null, held:false, pets:0, last:performance.now(), seen:0 };
+const PW = 46, PH = 38;   // on-screen size of the sprite
+let pebFrame = '';
+function pebDraw(){
+  const f = PB.frame === 'walk' && (performance.now() >> 7) & 1 ? 'idle' : PB.frame;
+  if (f !== pebFrame){ pebEl.innerHTML = PEB_SVG[f]; pebFrame = f; }
+  pebEl.style.transform = `translate(${PB.x | 0}px, ${PB.y | 0}px) scaleX(${PB.dir < 0 ? -1 : 1})`;
+  pebZ.style.transform = `translate(${PB.x + PW * .7 | 0}px, ${PB.y - 18 | 0}px)`;
+  pebZ.hidden = PB.mode !== 'sleep';
+}
+// the surfaces Pebble can stand on: the floor and the top edge of every visible window
+function platforms(){
+  const ir = inner.getBoundingClientRect(), sc = ir.width / inner.offsetWidth || 1;
+  const floor = inner.clientHeight - $('#taskbar').offsetHeight;
+  const list = [{ x0:0, x1:inner.clientWidth, y:floor, el:null }];
+  if (!isMobile()) document.querySelectorAll('#desktop > .win').forEach(w => {
+    if (w.hidden || w.classList.contains('max')) return;
+    const r = w.getBoundingClientRect();
+    list.push({ x0:(r.left - ir.left) / sc, x1:(r.right - ir.left) / sc, y:(r.top - ir.top) / sc, el:w });
+  });
+  return list;
+}
+function pebStep(now){
+  const dt = Math.min(.05, (now - PB.last) / 1000); PB.last = now;
+  if (pebEl.hidden || state !== 'desktop' || PB.held) return;
+  const plats = platforms(), W = inner.clientWidth;
+  const cx = PB.x + PW / 2;
+  // which surface is under us (window tops only count if we are above them)
+  const under = plats.filter(p => cx > p.x0 + 4 && cx < p.x1 - 4 && p.y >= PB.y + PH - 2).sort((a, b) => a.y - b.y)[0] || plats[0];
+  if (PB.ground && (!plats.includes(PB.ground) && !plats.some(p => p.el && p.el === PB.ground.el))) PB.ground = null;
+  if (PB.ground){
+    const g = plats.find(p => p.el === PB.ground.el) || plats[0];
+    PB.ground = g; PB.y = g.y - PH;
+    if (cx < g.x0 + 2 || cx > g.x1 - 2){ PB.ground = null; }   // walked off the edge
+  }
+  if (!PB.ground){
+    PB.vy += 900 * dt; PB.x += PB.vx * dt; PB.y += PB.vy * dt;
+    if (PB.x < 0){ PB.x = 0; PB.vx = Math.abs(PB.vx) * .6; } if (PB.x > W - PW){ PB.x = W - PW; PB.vx = -Math.abs(PB.vx) * .6; }
+    if (PB.vy > 0 && PB.y + PH >= under.y && PB.y + PH - PB.vy * dt <= under.y + 6){
+      PB.y = under.y - PH; const hard = PB.vy > 500;
+      PB.vy = 0; PB.vx = 0; PB.ground = under;
+      if (hard){ PB.mode = 'dizzy'; PB.until = now + 1600; tone(120, .1, { type:'square', vol:.04 }); }
+    }
+    if (PB.y > inner.clientHeight){ PB.y = 0; PB.x = W / 2; }
+    PB.frame = PB.vy < 0 ? 'happy' : 'held'; pebDraw(); return;
+  }
+  // on the ground: little brain
+  const hour = new Date().getHours();
+  if (now > PB.until){
+    const r = Math.random();
+    if ((hour >= 23 || hour < 6) && r < .5 || r < .12){ PB.mode = 'sleep'; PB.until = now + 9000 + Math.random() * 9000; }
+    else if (r < .45){ PB.mode = 'walk'; PB.dir = Math.random() < .5 ? -1 : 1; PB.until = now + 2500 + Math.random() * 4000; }
+    else if (r < .65){
+      // hop up onto a nearby window
+      const up = plats.filter(p => p.el && p.y > PH + 4 && p.y < PB.y + PH - 20 && PB.y + PH - p.y < 180 && Math.abs((p.x0 + p.x1) / 2 - cx) < 260);
+      if (up.length){ const t = up[Math.random() * up.length | 0], tx = Math.max(t.x0 + 10, Math.min(t.x1 - PW - 10, cx + (Math.random() - .5) * 120)); pebJump(tx, t.y - PH); return; }
+      PB.mode = 'sit'; PB.until = now + 2000;
+    }
+    else { PB.mode = 'sit'; PB.until = now + 1500 + Math.random() * 3000; }
+  }
+  if (PB.mode === 'follow'){
+    const d = PB.target - cx; PB.dir = Math.sign(d) || PB.dir;
+    if (Math.abs(d) > 20) PB.x += PB.dir * 70 * dt; else { PB.mode = 'sit'; PB.until = now + 1200; }
+  }
+  if (PB.mode === 'walk'){
+    PB.x += PB.dir * 38 * dt;
+    if (PB.x < 0 || PB.x > W - PW){ PB.dir *= -1; PB.x = Math.max(0, Math.min(W - PW, PB.x)); }
+  }
+  PB.frame = PB.mode === 'walk' || PB.mode === 'follow' ? 'walk' : PB.mode === 'sleep' ? 'sleep' : PB.mode === 'dizzy' ? 'dizzy' : PB.mode === 'happy' ? 'happy' : ((now >> 8) % 14 === 0 ? 'blink' : 'idle');
+  pebDraw();
+}
+function pebJump(tx, ty){
+  const h = Math.max(40, PB.y - ty + 50), vy = -Math.sqrt(2 * 900 * h), t = (-vy + Math.sqrt(vy * vy + 2 * 900 * (ty - PB.y))) / 900;
+  PB.vy = vy; PB.vx = (tx - PB.x) / Math.max(.2, t); PB.ground = null; PB.dir = Math.sign(PB.vx) || 1;
+  tone(500, .08, { type:'square', vol:.025, slide:900 });
+}
+(function loop(now){ pebStep(now); requestAnimationFrame(loop); })(performance.now());
+// petting, dragging and throwing
+let pdrag = null;
+pebEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation(); pebEl.setPointerCapture(e.pointerId);
+  const ir = inner.getBoundingClientRect(), sc = ir.width / inner.offsetWidth || 1;
+  pdrag = { sx:e.clientX, sy:e.clientY, ox:PB.x, oy:PB.y, moved:false, hist:[], sc };
+});
+pebEl.addEventListener('pointermove', e => {
+  if (!pdrag) return;
+  const dx = (e.clientX - pdrag.sx) / pdrag.sc, dy = (e.clientY - pdrag.sy) / pdrag.sc;
+  if (!pdrag.moved && Math.hypot(dx, dy) < 6) return;
+  if (!pdrag.moved){ pdrag.moved = true; PB.held = true; PB.ground = null; PB.mode = 'held'; tone(700, .06, { type:'square', vol:.025 }); }
+  PB.x = pdrag.ox + dx; PB.y = pdrag.oy + dy; PB.frame = 'held';
+  pdrag.hist.push([performance.now(), PB.x, PB.y]); pdrag.hist = pdrag.hist.slice(-5);
+  pebDraw();
+});
+pebEl.addEventListener('pointerup', () => {
+  if (!pdrag) return;
+  const d = pdrag; pdrag = null;
+  if (d.moved){
+    PB.held = false; PB.last = performance.now();
+    const h = d.hist, a = h[0], b = h[h.length - 1], t = Math.max(.016, (b[0] - a[0]) / 1000);
+    PB.vx = Math.max(-900, Math.min(900, (b[1] - a[1]) / t)); PB.vy = Math.max(-900, Math.min(600, (b[2] - a[2]) / t));
+    if (Math.hypot(PB.vx, PB.vy) > 700){ unlock('yeet'); remark(['Did you just THROW Pebble?!', 'Pebble is fine. Pebble is a rock.', 'Wheee! said Pebble. Probably.'][Math.random() * 3 | 0]); }
+    return;
+  }
+  // a plain click: pet
+  PB.pets++; PB.mode = 'happy'; PB.until = performance.now() + 1500;
+  for (let i = 0; i < 3; i++) setTimeout(() => tone(90 + Math.random() * 20, .12, { type:'sawtooth', vol:.03 }), i * 110);
+  const hrt = document.createElement('i'); hrt.className = 'peb-heart'; hrt.style.left = PB.x + PW / 2 + 'px'; hrt.style.top = PB.y + 'px'; inner.appendChild(hrt); setTimeout(() => hrt.remove(), 1000);
+  if (PB.pets === 10) unlock('petter');
+  if (PB.pets % 7 === 3) remark(['Pebble likes you.', 'Pebble is purring. Rocks can purr. Who knew.', 'Careful, Pebble bites. With no teeth.'][PB.pets % 3]);
+});
+// when the cursor stops near Pebble on the floor, it comes over to say hi
+let pfollowT;
+addEventListener('pointermove', e => {
+  if (pebEl.hidden || PB.held || PB.mode === 'sleep' || e.pointerType !== 'mouse') return;
+  clearTimeout(pfollowT);
+  pfollowT = setTimeout(() => {
+    const ir = inner.getBoundingClientRect(), sc = ir.width / inner.offsetWidth || 1, x = (e.clientX - ir.left) / sc, y = (e.clientY - ir.top) / sc;
+    if (PB.ground && Math.abs(y - PB.y) < 140 && Math.abs(x - PB.x) < 400 && Math.random() < .5){ PB.mode = 'follow'; PB.target = x; PB.until = performance.now() + 5000; }
+  }, 700);
+}, { passive:true });
+function pebShow(on){ pebEl.hidden = pebZ.hidden = !on; }
+pebShow(PREFS.pet !== false);
+PB.y = inner.clientHeight - $('#taskbar').offsetHeight - PH;
+
+/* ---------- the big dwarf: eyes follow the cursor, naps when you are away ---------- */
+let lookT = 0, napping = false, lastAct = Date.now();
+addEventListener('pointermove', e => {
+  lastAct = Date.now();
+  if (napping){ napping = false; setFrame('idle'); remark(["Wha-? I'm up! I'm up!", 'I was just resting my eyes.', 'Zzz-- hm? Oh, hello again.'][Math.random() * 3 | 0]); }
+  if (dwBusy || bubble.classList.contains('show') || now() - lookT < 120) return;
+  lookT = now();
+  const r = dwarfEl.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2);
+  if (dwFrame === 'idle' || dwFrame === 'lookL' || dwFrame === 'lookR') setFrame(Math.abs(dx) < 60 ? 'idle' : dx < 0 ? 'lookL' : 'lookR');
+}, { passive:true });
+const now = () => performance.now();
+setInterval(() => {
+  if (state !== 'desktop' || napping || dwBusy || bubble.classList.contains('show')) return;
+  if (Date.now() - lastAct > 60000){ napping = true; setFrame('blink'); }
+}, 5000);
+const dwZ = document.createElement('div'); dwZ.className = 'dw-z'; dwZ.textContent = 'z'; dwarfEl.appendChild(dwZ);
+setInterval(() => { dwZ.hidden = !napping; if (napping) dwarfEl.querySelector('svg[data-f="blink"]')?.classList.add('on'); }, 500);
+// double-click the dwarf: a little dance
+dwarfEl.addEventListener('dblclick', () => { let k = 0; const iv = setInterval(() => { anim('hop'); setFrame(k % 2 ? 'lookL' : 'lookR'); if (++k > 6){ clearInterval(iv); setFrame('idle'); } }, 260); [523, 659, 784, 659, 523].forEach((f, i) => tone(f, .12, { vol:.03, when:i * .13 })); });
+
 // first load: skip the boot if already seen in this session
 let seen = false;
 try { seen = sessionStorage.getItem('dwarfos-booted') === '1'; } catch {}
