@@ -3079,9 +3079,9 @@ function mountCalendar(body){
   const today = new Date(); let view = new Date(today.getFullYear(), today.getMonth(), 1);
   const evColor = { newyear:'#c58bff', xmas:'#e8251a', halloween:'#ff8a1c', birthday:'#3c6e47' };
   function draw(){
-    mEl.textContent = view.toLocaleDateString('en-GB', { month:'long', year:'numeric' });
+    mEl.textContent = view.toLocaleDateString(document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB', { month:'long', year:'numeric' });
     const first = (view.getDay() + 6) % 7, days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
-    let h = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<b>${d}</b>`).join('');
+    let h = (document.documentElement.lang === 'it' ? ['L', 'M', 'M', 'G', 'V', 'S', 'D'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S']).map(d => `<b>${d}</b>`).join('');
     for (let i = 0; i < first; i++) h += '<span></span>';
     for (let d = 1; d <= days; d++){
       const dt = new Date(view.getFullYear(), view.getMonth(), d), ev = EVENTS.filter(e => +e[2].replace('-', '') === mmdd(dt)).map(e => e[0]);
@@ -3093,7 +3093,7 @@ function mountCalendar(body){
   grid.onclick = e => {
     const b = e.target.closest('[data-d]'); if (!b) return; SFX.click();
     const dt = new Date(view.getFullYear(), view.getMonth(), +b.dataset.d), ev = EVENTS.filter(x => inRange(dt, x[2], x[3]));
-    msg.textContent = dt.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }) + ': ' +
+    msg.textContent = dt.toLocaleDateString(document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB', { weekday:'long', day:'numeric', month:'long' }) + ': ' +
       (ev.length ? ev.map(x => `${x[1]}. ${x[4]}`).join(' ') : `${SEASON_NAMES[seasonOf(dt)]} in the mine.`);
   };
   body.querySelector('.cal-p').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); SFX.click(); draw(); };
@@ -3110,7 +3110,7 @@ function mountCalendar(body){
   }
   const iv = setInterval(hands, 1000); hands();
   const md = mood(), act = EVENTS.filter(e => inRange(today, e[2], e[3]));
-  body.querySelector('.cal-now').innerHTML = `<b>${esc(today.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }))}</b><br>` +
+  body.querySelector('.cal-now').innerHTML = `<b>${esc(today.toLocaleDateString(document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }))}</b><br>` +
     `${SEASON_NAMES[md.season]}${act.length ? ' · ' + act.map(e => esc(e[1])).join(', ') : ''}<br>Moon: ${moonPhase().name}`;
   const up = [...EVENTS.filter(e => !inRange(today, e[2], e[3])).map(e => [e[1], nextStart(e[2])]),
     ...[['Spring', '03-01'], ['Summer', '06-01'], ['Autumn', '09-01'], ['Winter', '12-01']].map(([n, d]) => [n, nextStart(d)])]
@@ -5496,7 +5496,7 @@ const IT = {
   // desktop, start menu, context menu
   'My Computer':'Risorse del computer', 'About_me.txt':'Chi_sono.txt', 'Projects':'Progetti', 'Inventory.exe':'Inventario.exe', 'Contacts':'Contatti',
   'Games':'Giochi', 'Toys':'Giocattoli', 'Trophies':'Trofei', 'Recycle Bin':'Cestino', 'Documents':'Documenti', 'System':'Sistema',
-  'Programs':'Programmi', 'Settings':'Impostazioni', 'Screen saver':'Salvaschermo', 'Ask the dwarf':'Chiedi al nano', 'About this PC':'Informazioni sul PC', 'Shut Down...':'Chiudi sessione...',
+  'Programs':'Programmi', 'Settings':'Impostazioni', 'Ask the dwarf':'Chiedi al nano', 'About this PC':'Informazioni sul PC', 'Shut Down...':'Chiudi sessione...',
   'Arrange Icons':'Disponi icone', 'Refresh':'Aggiorna', 'New Folder':'Nuova cartella', 'Visit the merchant...':'Visita il mercante...', 'Ask the dwarf...':'Chiedi al nano...',
   'Show / hide Pebble':'Mostra / nascondi Pebble', 'Properties':'Proprietà',
   // windows
@@ -5507,17 +5507,17 @@ const IT = {
   'OK':'OK', 'Cancel':'Annulla', 'Yes':'Sì', 'No':'No', 'Up':'Su', 'Address':'Indirizzo', 'Folders':'Cartelle', 'Name':'Nome', 'Type':'Tipo', 'Modified':'Ultima modifica', 'Stars':'Stelle', 'Ready':'Pronto',
   'My Computer (C:)':'Risorse del computer (C:)', 'File Folder':'Cartella di file', 'Application':'Applicazione', 'Text Document':'Documento di testo', 'Shortcut':'Collegamento', 'Game':'Gioco', 'Control Panel':'Pannello di controllo',
   'Shell Script':'Script di shell', 'Python Script':'Script Python', 'This folder is empty.':'Questa cartella è vuota.',
-  'General':'Generale', 'Details':'Dettagli', 'Skills':'Skill', 'What it does':'Cosa fa', 'Tools used':'Gli attrezzi usati', 'Skill':'Skill', 'Level':'Livello', 'Used for':'A cosa è servito',
+  'General':'Generale', 'Details':'Dettagli', 'Skills':'Skill', 'What it does':'Cosa fa', 'Tools used':'Attrezzi usati', 'Skill':'Skill', 'Level':'Livello', 'Used for':'Usato per',
   'Open the full inventory':"Apri l'inventario completo", 'Straight from my inventory: same colours, same rarity.':'Presi dal mio inventario: stessi colori, stessa rarità.',
-  'Type:':'Tipo:', 'Language:':'Linguaggio:', 'Size:':'Dimensione:', 'Created:':'Creato:', 'Modified:':'Modificato:', 'Status:':'Stato:', 'Stars:':'Stelle:', 'Forks:':'Fork:', 'Watchers:':'Watcher:',
-  'Active':'Attivo', 'Resting':'Fermo', 'private repo':'repo privato',
+  'Type:':'Tipo:', 'Language:':'Linguaggio:', 'Size:':'Dimensioni:', 'Created:':'Creato:', 'Modified:':'Modificato:', 'Status:':'Stato:', 'Stars:':'Stelle:', 'Forks:':'Fork:', 'Watchers:':'Watcher:',
+  'Active':'Attivo', 'Resting':'A riposo', 'private repo':'repo privato',
   'System:':'Sistema:', 'Registered to:':'Registrato a:', 'Hosted on:':'Ospitato su:',
-  'Wallpaper':'Sfondo', 'Theme':'Tema', 'Season':'Stagione', 'Monitor colour':'Colore del monitor', 'Effects':'Effetti', 'CRT scanlines':'Linee CRT', 'Show the monitor':'Mostra il monitor', 'Sounds':'Suoni',
+  'Wallpaper':'Sfondo', 'Theme':'Tema', 'Season':'Stagione', 'Monitor colour':'Colore del monitor', 'Effects':'Effetti', 'CRT scanlines':'Linee di scansione CRT', 'Show the monitor':'Mostra il monitor', 'Sounds':'Suoni',
   'Living mine':'Miniera viva', 'Classic teal':'Verde acqua classico', 'Night mine':'Miniera di notte', 'Pickaxes':'Picconi', 'Midnight':'Mezzanotte', 'Gold vein':"Vena d'oro", 'My painting':'Il mio dipinto',
   'Full colour':'A colori', 'Amber':'Ambra', 'Green phosphor':'Fosfori verdi', 'Greyscale':'Scala di grigi', 'Automatic (by date)':'Automatica (in base alla data)',
   'Winter':'Inverno', 'Spring':'Primavera', 'Summer':'Estate', 'Autumn':'Autunno', 'Starfield':'Campo stellare', '3D Tunnels':'Gallerie 3D', 'Flying Beers':'Birre volanti',
-  'Date':'Data', 'Time':'Ora', 'In the mine':'Nella miniera', 'Date & Time':'Data e ora', 'Trophy room':'Bacheca dei trofei',
-  'Every secret in DwarfOS leaves a trophy on this shelf. Locked ones come with a clue.':'Ogni segreto di DwarfOS lascia un trofeo in questa bacheca. Quelli ancora chiusi hanno un indizio.',
+  'Date':'Data', 'Time':'Ora', 'In the mine':'In miniera', 'Date & Time':'Data/ora', 'Trophy room':'Bacheca dei trofei',
+  'Every secret in DwarfOS leaves a trophy on this shelf. Locked ones come with a clue.':'Ogni segreto di DwarfOS lascia un trofeo in questa bacheca. Quelli ancora bloccati hanno un indizio.',
   "The dwarf's inventory":"L'inventario del nano", "Every tool I carry. The rarer the colour, the longer I've been swinging it.":"Ogni attrezzo che mi porto dietro. Più raro è il colore, più tempo ci ho passato.",
   'Common':'Comune', 'Uncommon':'Non comune', 'Rare':'Raro', 'Epic':'Epico', 'Legendary':'Leggendario',
   'Find me here':'Trovami qui', "No email down here: dwarves don't trust inboxes. You'll find me, and everything I'm digging, on:":'Niente email quaggiù: i nani non si fidano delle caselle di posta. Mi trovi qui, insieme a tutto quello che sto scavando:',
@@ -5527,13 +5527,59 @@ const IT = {
   '▶ Click to power on':'▶ Clicca per accendere', 'Click to power on again':'Clicca per riaccendere', 'Trophy unlocked!':'Trofeo sbloccato!',
   'Dear diary,':'Caro diario,', 'Reply':'Rispondi', 'Delete':'Elimina', 'Contact the real dwarf':'Contatta il nano vero', 'Inbox':'Posta in arrivo', 'Sent Items':'Posta inviata', 'Deleted Items':'Posta eliminata',
   'Select a message to read it.':'Seleziona un messaggio per leggerlo.', 'From':'Da', 'Subject':'Oggetto', 'Back':'Indietro', 'Home':'Home', 'Go':'Vai',
+  // tooltips
+  'Browse everything on drive C:':'Sfoglia tutto il disco C:', 'Who I am, in one page':'Chi sono, in una pagina', "Things I've forged":'Quello che ho forgiato', 'Every skill I carry':'Tutte le skill che mi porto dietro',
+  'Where to find me':'Dove trovarmi', 'A command prompt. Try HELP':'Un prompt dei comandi. Prova HELP', 'Dig, Dynamite, Minecart and more':'Dig, Dynamite, Minecart e altro',
+  'Paint pixels, set them as wallpaper':'Disegna pixel e usali come sfondo', 'Secrets you have found':'I segreti che hai trovato', 'Do NOT look in here':'NON guardare qui dentro',
+  'Click here to begin':'Fare clic qui per iniziare', 'Sound on/off':'Audio sì/no', 'CRT scanlines':'Linee di scansione CRT', 'Date & time':'Data/ora', 'Click for the calendar':'Clicca per il calendario',
+  'Your gold. Click to visit the merchant':'Il tuo oro. Clicca per andare dal mercante', 'Grimble the merchant. Click to shop':'Grimble il mercante. Clicca per comprare',
+  'Pebble. Pet me! (or throw me)':'Pebble. Accarezzami! (o lanciami)', 'Surf the 1996 web':'Naviga nel web del 1996', 'ForgeBeats and the Rune Oracle':"ForgeBeats e l'Oracolo delle rune",
+  'Language: English':'Lingua: inglese', 'Lingua: italiano':'Lingua: italiano',
+  // files and folders
+  'Dear_diary.txt':'Caro_diario.txt', 'Contacts.lnk':'Contatti.lnk', 'HTML Document':'Documento HTML', 'Web Browser':'Browser Web', 'Music Toy':'Giocattolo musicale', 'Fortune Teller':'Indovino',
+  'Music Player':'Lettore musicale', 'Mail':'Posta', 'Error Deleting File':"Errore durante l'eliminazione del file", 'This folder is empty. Like my beer mug.':'Questa cartella è vuota. Come il mio boccale.',
+  'Nice try.':'Bel tentativo.', 'Trust me, that website was hideous.':'Fidati, quel sito era orrendo.',
+  "It's load-bearing.":'Regge tutta la struttura.', 'It is being used by a dwarf.':'È in uso da parte di un nano.', 'The dwarf is sitting on it.':'Il nano ci si è seduto sopra.',
+  'Deleting this would void the warranty of the mountain.':'Eliminarlo invaliderebbe la garanzia della montagna.',
+  'It is now safe to turn off':'È ora possibile spegnere', 'your computer.':'il computer.',
+  // project properties
+  'Unknown':'Sconosciuto', 'Private repository: figures as of the last site update':"Repository privato: dati fermi all'ultimo aggiornamento del sito", 'GitHub is not answering right now':'GitHub al momento non risponde',
+  // task manager
+  'Applications':'Applicazioni', 'Processes':'Processi', 'Performance':'Prestazioni', 'Task':'Attività', 'Status':'Stato', 'Running':'In esecuzione', 'End Task':'Termina operazione', 'Switch To':'Passa a',
+  'Image Name':'Nome immagine', 'Mem Usage':'Utilizzo memoria', 'End Process':'Termina processo', 'Frame rate':'Frequenza fotogrammi', 'Totals':'Totali', 'Uptime:':'Tempo di attività:', 'Windows:':'Finestre:',
+  'Gold:':'Oro:', 'Trophies:':'Trofei:', 'Mine level:':'Livello miniera:', 'Memory:':'Memoria:', 'Unable to Terminate Process':'Impossibile terminare il processo', 'Warning':'Avviso', 'Critical Process':'Processo critico',
+  'No tasks. The dwarf is bored.':'Nessuna attività. Il nano si annoia.',
+  // DwarfPaint
+  'Pencil':'Matita', 'Brush':'Pennello', 'Fill':'Riempi', 'Eraser':'Gomma', 'New':'Nuovo', 'Undo':'Annulla', 'Save .png':'Salva .png', 'Set as wallpaper':'Imposta come sfondo', 'Pick a colour, then draw.':'Scegli un colore e disegna.',
+  'Pencil: one pixel at a time.':'Matita: un pixel alla volta.', 'Brush: chunky strokes.':'Pennello: tratti belli grossi.', 'Fill: click an area to flood it.':"Riempi: clicca un'area per colorarla tutta.", 'Eraser: back to white.':'Gomma: si torna al bianco.',
+  // merchant
+  "Grimble's Wares":'La bottega di Grimble', 'Wear':'Indossa', 'Take off':'Togli', 'Not enough gold. Go dig some!':"Oro insufficiente. Vai a scavarne un po'!",
+  '"Finest goods under the mountain. No refunds. No questions. No haggling. Fine, a little haggling."':'"La merce migliore sotto la montagna. Niente rimborsi. Niente domande. Niente sconti. Va bene, forse un piccolo sconto."',
+  'Earn gold in Dig, Dynamite, Minecart, Runeball, DeepDelve and mine events.':"Guadagni oro con Dig, Dynamite, Minecart, Runeball, DeepDelve e con gli eventi della miniera.",
+  // calendar, moon
+  'tomorrow':'domani', "DwarfOS's birthday":'Compleanno di DwarfOS', 'New moon':'luna nuova', 'Waxing crescent':'luna crescente', 'First quarter':'primo quarto', 'Waxing gibbous':'gibbosa crescente',
+  'Full moon':'luna piena', 'Waning gibbous':'gibbosa calante', 'Last quarter':'ultimo quarto', 'Waning crescent':'luna calante',
+  '◀ Back':'◀ Indietro', 'Fwd ▶':'Avanti ▶',
+  // the dwarf, more often heard lines
+  'Tidy. I like tidy.':"Ordinato. Mi piace l'ordine.", 'Refreshing! Like a cold beer.':'Rinfrescante! Come una birra fresca.', 'Three empty folders? What are you, a project manager?':'Tre cartelle vuote? Cosa sei, un project manager?',
+  '11:11. Make a wish! Quick, before it is 11:12.':'11:11. Esprimi un desiderio! Svelto, prima che diventino le 11:12.', '12:34. One, two, three, four. Very satisfying.':'12:34. Uno, due, tre, quattro. Che soddisfazione.',
+  '13:37. LEET TIME. I am in. Hacking the mainframe.':"13:37. È L'ORA LEET. Sono dentro. Sto bucando il mainframe.", "17:00. Beer o'clock! Pickaxes down, mugs up.":"17:00. È l'ora della birra! Giù i picconi, su i boccali.",
+  'Midnight. The mine is quiet. Too quiet.':'Mezzanotte. La miniera è tranquilla. Troppo tranquilla.',
+  'CAVE-IN! Everyone okay? ...I am okay.':'FRANA! Tutti bene? ...Io sto bene.', 'Just the mountain settling. Totally normal. Probably.':'È solo la montagna che si assesta. Tutto normale. Credo.',
+  'That rumble? Nothing. Keep browsing.':'Quel brontolio? Niente. Continua pure a navigare.', '*glug glug* AHHH. You are my favourite visitor.':'*glu glu* AHHH. Sei il mio visitatore preferito.',
+  'Beer! You remembered!':'Birra! Te ne sei ricordato!', 'Cheers! To deeper tunnels!':'Salute! A gallerie sempre più profonde!', 'Ooooh. Aaaah. Ooooh.':'Ooooh. Aaaah. Ooooh.',
+  'KABOOM! ...I may have overdone it.':'KABOOM! ...Forse ho un po\' esagerato.', 'Pebble.exe has stopped responding...':'Pebble.exe non risponde...', '...Pebble.exe restarted itself. Rocks are stubborn.':'...Pebble.exe si è riavviato da solo. I sassi sono testardi.',
+  "I'm going as fast as I can!":'Sto andando più veloce che posso!', 'A new record! I will carve it into the wall.':'Nuovo record! Lo inciderò sul muro.',
+  'Framing that one for the cave wall.':'Questo lo incornicio e lo appendo in grotta.', "Ooh, very... modern. I'll pretend I get it.":'Oh, molto... moderno. Farò finta di capirlo.',
+  'You clicked the pop-up?! ...and it actually paid out. Huh.':'Hai cliccato sul popup?! ...E ha pagato davvero. Però.',
+  'A treasure chest! Somebody\'s lost savings. Finders keepers.':'Un forziere! I risparmi di qualcuno. Chi trova tiene.',
   // the dwarf
   'Did someone say BEER?!':'Qualcuno ha detto BIRRA?!', 'MINE! All of it! Mine!':'MIO! È tutto mio!', 'Nothing happens.':'Non succede niente.', 'Well, hello to you too!':'Ciao anche a te!',
-  "That's me! Wait... how are you typing on the desktop?":'Sono io! Aspetta... come fai a scrivere sul desktop?', 'Whoa. Everything went wobbly.':'Whoa. Si è messo tutto a tremare.',
+  "That's me! Wait... how are you typing on the desktop?":'Sono io! Aspetta... come fai a scrivere sul desktop?', 'Whoa. Everything went wobbly.':'Uh! Si è messo tutto a ballare.',
   "I wasn't sleeping! I was... inspecting the ceiling.":'Non stavo dormendo! Stavo... controllando il soffitto.', 'Okay. WHO did that?!':'Ok. CHI è stato?!', 'Leaving already? Fine. FINE.':'Te ne vai già? Va bene. VA BENE.',
   'Absolutely not. Those are <b>memories</b>.':'Neanche per sogno. Quelli sono <b>ricordi</b>.', 'Psst! Something is shining down in the tunnels...':'Psst! Laggiù nelle gallerie qualcosa luccica...',
-  'GOLD RUSH! Grab it, grab it!':"CORSA ALL'ORO! Prendila, prendila!", 'A travelling merchant up top! Click him before he leaves.':'Un mercante ambulante in superficie! Cliccalo prima che se ne vada.',
-  'Grimble! Do NOT sell them the cursed hat.':'Grimble! NON vendergli il cappello maledetto.', 'Pebble likes you.':'A Pebble piaci.', 'Pebble is purring. Rocks can purr. Who knew.':'Pebble fa le fusa. I sassi fanno le fusa, chi lo sapeva.',
+  'GOLD RUSH! Grab it, grab it!':"CORSA ALL'ORO! Prendilo, prendilo!", 'A travelling merchant up top! Click him before he leaves.':'Un mercante ambulante in superficie! Cliccalo prima che se ne vada.',
+  'Grimble! Do NOT sell them the cursed hat.':'Grimble! NON vendergli il cappello maledetto.', 'Pebble likes you.':'A Pebble piaci.', 'Pebble is purring. Rocks can purr. Who knew.':"Pebble fa le fusa. I sassi fanno le fusa. Chi l'avrebbe mai detto.",
   'Careful, Pebble bites. With no teeth.':'Attento, Pebble morde. Senza denti.', 'Did you just THROW Pebble?!':'Hai appena LANCIATO Pebble?!', 'Pebble is fine. Pebble is a rock.':'Pebble sta bene. Pebble è un sasso.',
   "Wha-? I'm up! I'm up!":'Eh? Sono sveglio! Sono sveglio!', 'I was just resting my eyes.':'Stavo solo riposando gli occhi.', 'Zzz-- hm? Oh, hello again.':'Zzz... eh? Ah, ciao di nuovo.',
   'Did you just try to END me?!':'Hai appena provato a TERMINARMI?!', 'THE MITHRIL! You actually did it!':'IL MITHRIL! Ce l\'hai fatta davvero!',
@@ -5546,9 +5592,18 @@ const IT = {
   'This is my notepad: who I am, in a nutshell.':'Questo è il mio blocco note: chi sono, in due parole.', "Here's everything I've forged so far. Click a file to open it.":'Ecco tutto quello che ho forgiato finora. Clicca su un file per aprirlo.',
   "My inventory: the tools I'm handy with. The rarer the colour, the better I am.":'Il mio inventario: gli attrezzi che so usare. Più raro è il colore, più sono bravo.',
   'And this is where you can find me. Come say hi. Enjoy the mine!':'Ed ecco dove trovarmi. Passa a salutare. Buona esplorazione!',
-  'Digging at this hour? Respect.':'Scavi a quest\'ora? Rispetto.', "Morning! Coffee's in the mine cart.":'Buongiorno! Il caffè è nel carrello.', 'Afternoon, traveler!':'Buon pomeriggio, viandante!', 'Evening! The best digging happens at night.':'Buonasera! Si scava meglio di notte.',
+  'Digging at this hour? Respect.':'Scavi a quest\'ora? Tanto di cappello.', "Morning! Coffee's in the mine cart.":'Buongiorno! Il caffè è nel vagoncino.', 'Afternoon, traveler!':'Buon pomeriggio, viandante!', 'Evening! The best digging happens at night.':'Buonasera! Si scava meglio di notte.',
 };
 const IT_RULES = [
+  [/^Level (\d+) · (\d+)% explored$/, 'Livello $1 · esplorato al $2%'], [/^Base camp: open (.+)$/, 'Campo base: apri $1'], [/^New Folder \((\d+)\)$/, 'Nuova cartella ($1)'],
+  [/^(\d+) object\(s\) · GitHub stats refreshed on opening$/, "$1 oggetti · statistiche GitHub aggiornate all'apertura"],
+  [/^Are you sure you want to send '(.+)' to the Recycle Bin\?$/, "Spostare '$1' nel Cestino?"], [/^Cannot delete (.+?): (.+)$/, (m, a, b) => `Impossibile eliminare ${a}: ${IT[b] || b}`],
+  [/^Last commit · (.+)$/, 'Ultimo commit · $1'], [/^Fetched from GitHub when you opened the site \((.+)\)$/, "Dati presi da GitHub all'apertura del sito ($1)"],
+  [/^(.+) \((today|yesterday|(\d+) days ago|(\d+) month\(s\) ago|(\d+) year\(s\) ago)\)$/, (m, d, w, a, b, c) => `${d} (${w === 'today' ? 'oggi' : w === 'yesterday' ? 'ieri' : a ? a + ' giorni fa' : b ? (b === '1' ? '1 mese fa' : b + ' mesi fa') : (c === '1' ? '1 anno fa' : c + ' anni fa')})`],
+  [/^Processes: (\d+)$/, 'Processi: $1'], [/^CPU usage: (\d+)%$/, 'Utilizzo CPU: $1%'], [/^Buy · (\d+)$/, 'Compra · $1'],
+  [/^\+(\d+) gold(?: · (.+))?$/, (m, n, w) => `+${n} oro${w ? ' · ' + ({ gems:'gemme', gold:'oro', treasure:'tesoro', fossil:'fossile', 'rune stone':'pietra runica', slime:'melma', bats:'pipistrelli', mole:'talpa', 'gold rush':"corsa all'oro", wish:'desiderio', 'pop-up':'popup', 'egg hunt':'caccia alle uova' }[w] || w) : ''}`],
+  [/^in (\d+) days$/, 'tra $1 giorni'], [/^Moon: (.+)$/, (m, a) => 'Luna: ' + (IT[a] || a)], [/^(.+) in the mine\.$/, (m, a) => `${IT[a] || a} in miniera.`],
+  [/^C:\\(.+)$/, (m, a) => 'C:\\' + a.split('\\').map(x => IT[x] || x).join('\\')],
   [/^(\d+) object\(s\)/, '$1 oggetti'], [/^(.+) Properties$/, 'Proprietà - $1'], [/^Level (\d+) · (\d+)% dug$/, 'Livello $1 · scavato al $2%'], [/^Next project: \?\?\?$/, 'Prossimo progetto: ???'],
   [/^Hey traveler! I'm <b>(.+)<\/b>, and this is my mine\. What do you need\?$/, "Ciao, viandante! Sono <b>$1</b> e questa è la mia miniera. Che ti serve?"],
   [/^(.*) You look a bit lost down here\. Want the <b>grand tour<\/b> of my mine\?$/, "$1 Mi sembri un po' spaesato. Ti va un <b>giro guidato</b> della miniera?"],
@@ -5559,9 +5614,10 @@ function tr(s){
   for (const [re, to] of IT_RULES) if (re.test(t)) return s.replace(t, t.replace(re, to));
   return s;
 }
+const NO_I18N = '.dos, #bios, .n-page, .amp-pl, .amp-lcd, .pb-dmd, [data-noi18n]';
 function translateDom(root){
-  if (LANG !== 'it') return;
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  if (LANG !== 'it' || root.closest?.(NO_I18N)) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode:n => n.parentElement?.closest(NO_I18N) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   for (let n = w.nextNode(); n; n = w.nextNode()){ const v = n.nodeValue; if (v.trim()){ const t = tr(v); if (t !== v) n.nodeValue = t; } }
   root.querySelectorAll?.('[placeholder], [aria-label]').forEach(el => { ['placeholder', 'aria-label'].forEach(a => { const v = el.getAttribute(a); if (v){ const t = tr(v); if (t !== v) el.setAttribute(a, t); } }); });
 }
@@ -5569,7 +5625,7 @@ if (LANG === 'it'){
   ME.tagline = "Vibe coder italiano per passione. Scava finché non funziona.";
   const P_IT = {
     dwarfos:{ desc:"Il sito che stai guardando: un piccolo sistema operativo anni '90 fatto da zero in HTML, CSS e JavaScript puri. Niente framework, niente build. Solo pixel e tanta testardaggine.",
-      features:['Un finto avvio da BIOS, un monitor CRT e il salvaschermo', 'Finestre da trascinare, ridurre a icona e ingrandire', 'DwarfDOS, un prompt con molti più comandi del necessario', 'Giochi, un programma di disegno, temi e una bacheca di trofei', 'Si usa bene sia da telefono che da computer'],
+      features:['Un finto avvio da BIOS, un monitor CRT e lo screen saver', 'Finestre da trascinare, ridurre a icona e ingrandire', 'DwarfDOS, un prompt con molti più comandi del necessario', 'Giochi, un programma di disegno, temi e una bacheca di trofei', 'Si usa bene sia da telefono che da computer'],
       skills:['Layout, effetti CRT e tutti i bordi in rilievo', 'Gestione delle finestre, giochi e suoni con Web Audio', "Scritto in coppia con l'AI, riga dopo riga"] },
     ananke:{ desc:"Un pannello di controllo nativo per i portatili HP OMEN, nato per sostituire quello ufficiale, pesantissimo. Occupa 153 KB, a riposo usa circa 20 MB di RAM e non installa né servizi in background né driver.",
       features:["Prende il posto dell'app ufficiale OMEN", 'Un solo eseguibile da 153 KB', 'Circa 20 MB di RAM a riposo', 'Nessun servizio in background, nessun driver da installare'],
@@ -5614,9 +5670,9 @@ if (LANG === 'it'){
     boom:['BOOM. E ciao sopracciglia. Di nuovo.', "Era l'ultimo candelotto! Chi lo paga adesso?!", 'Prima regola della miniera: NON si clicca sulla dinamite.'],
   });
   Object.assign(LINES.react, {
-    about:'Sì, sono io. Bel tipo, eh?', explorer:'Occhio: alcuni progetti sono ancora caldi di forgia.', proj:'Bella scelta. Maneggiare con cura.', skills:'Guardare e non toccare. Soprattutto la roba leggendaria.',
+    about:'Sì, sono io. Bel tipo, eh?', explorer:'Occhio: alcuni progetti sono ancora freschi di forgia.', proj:'Bella scelta. Maneggiare con cura.', skills:'Guardare e non toccare. Soprattutto la roba leggendaria.',
     contact:'Fatti sentire! Non mordo. Quasi mai.', terminal:'Ah, un intenditore. Se ti perdi, scrivi HELP.', trash:'EHI! Lì dentro non ci guarda nessuno!', pc:'640 KB di RAM. Per un nano bastano e avanzano.',
-    display:'Lo sfondo migliore è la miniera viva. Lo dico e basta.', dig:'Oh, un collega minatore! Occhio ai bug.', diary:{ t:'EHI! È PRIVATO! Chiudilo subito!', mood:'angry' },
+    display:'Lo sfondo migliore è la miniera di notte. Lo dico e basta.', dig:'Oh, un collega minatore! Occhio ai bug.', diary:{ t:'EHI! È PRIVATO! Chiudilo subito!', mood:'angry' },
     sweeper:'Attento, non è un giocattolo. Cioè sì, è un giocattolo. Ma attento.', cart:'Wheee! Tieni le mani dentro il carrello.', paint:'Disegnami! Il mio profilo migliore? Tutti e due.',
     trophies:'La mia bacheca dei trofei. Quasi vuota. Come il mio boccale.', pinball:"Il flipper! L'antico sport dei nani. Si tratta soprattutto di colpire cose.",
     delve:'DeepDelve! Laggiù i bug sono GROSSI così. Non scherzo.', beats:'Un nano senza una canzone da lavoro è solo un tizio basso con un piccone.', oracle:'Le rune non mentono mai. Al massimo borbottano.',
@@ -5625,7 +5681,7 @@ if (LANG === 'it'){
   });
   const TRO_IT = { konami:['Codice segreto', 'Su, su, giù, giù... il resto lo conosci.'], bsod:['Errore fatale', 'Manda in crash il computer. Fai tu.'], diary:['Ficcanaso', 'Leggi qualcosa che proprio non dovresti leggere.'],
     degauss:['Tutto trema', 'Smanetta con le manopole del monitor.'], gold:["Febbre dell'oro", 'Scrivi sul desktop una parola che luccica.'], sandwich:['Fammi un panino', 'Chiedilo per bene a DwarfDOS. Da amministratore.'],
-    pest:['Rompiscatole', 'Punzecchia il nano finché non sbotta.'], trash:['Accumulatore seriale', 'Prova a svuotare il Cestino.'], saver:['Insonnia', 'Fatti trovare davanti al salvaschermo.'], matrix:['Svegliati, nano', 'Si dice che la miniera sia una simulazione. Chiedi al DOS.'],
+    pest:['Rompiscatole', 'Punzecchia il nano finché non sbotta.'], trash:['Accumulatore seriale', 'Prova a svuotare il Cestino.'], saver:['Insonnia', 'Fatti trovare davanti allo screen saver.'], matrix:['Svegliati, nano', 'Si dice che la miniera sia una simulazione. Chiedi al DOS.'],
     modem:['Connesso!', 'Collegati a DwarfNet. Occhio al fischio del modem.'], y2k:['Millennium bug', "L'orologio nasconde un bug. Cliccalo. Tante volte."], fashion:['Fashion victim', 'Prova cinque temi diversi.'],
     sweeper:['Artificiere', 'Bonifica un campo in Dynamite.exe.'], cart:["Corsa all'oro", "Raccogli 100 pezzi d'oro in Minecart.exe."], artist:['Artista incompreso', 'Appendi un tuo quadro sul desktop.'],
     off:['Buonanotte', 'Spegni il computer come si deve.'], rockbottom:['Toccato il fondo', 'Aiuta il minatore a scavare un livello intero.'], pinball:['Mago delle rune', 'Fai 25.000 punti a Runeball.exe.'],
@@ -5635,11 +5691,36 @@ if (LANG === 'it'){
     guestbook:['Webmaster', 'Firma un guestbook su DwarfNet.'], bios:['Smanettone', "Cambia un'impostazione del BIOS. Premi CANC all'avvio."], taskkill:['Terminator', 'Prova a terminare dwarf.exe dal Task Manager.'],
     adventurer:['Cacciatore di mithril', "Completa l'avventura testuale: scrivi ADVENTURE in DwarfDOS."], inbox:['Posta (quasi) evasa', 'Leggi otto email in Outlook Excavator.'] };
   TROPHIES.forEach(t => { const x = TRO_IT[t[0]]; if (x){ t[1] = x[0]; t[2] = x[1]; } });
+  const WARE_IT = { party:['Cappello da festa', 'Per i nani che sanno festeggiare. Cioè tutti.'], shades:['Occhiali da sole', 'Troppa luce quaggiù? No. Ma fanno la loro figura.'],
+    viking:['Elmo con le corna', 'Storicamente sbagliato. Emotivamente perfetto.'], pirate:['Cappello da pirata', 'Arr. Adesso ogni galleria è un mare.'], wizard:['Cappello da mago', '+3 alla compilazione. Risultati non garantiti.'],
+    gpick:["Piccone d'oro", 'Per il piccolo minatore. Luccica ed è inutile. Perfetto.'], crown:['Re sotto la Montagna', 'Ora la miniera è tutta tua. Comportati di conseguenza.'],
+    beer:['Un giro di birra', 'Il nano la beve. Subito.'], rocket:["Scatola di fuochi d'artificio", "Venti secondi di fuochi d'artificio sopra la miniera."], tnt:['Candelotto di dinamite', 'Fa saltare 25 blocchi della miniera in un colpo solo. Stai indietro.'] };
+  WARES.forEach(w => { const t = WARE_IT[w.id]; if (t){ w.name = t[0]; w.blurb = t[1]; } });
+  const THEME_IT = { classic:['DwarfOS classico', 'Ritorno alle origini. Ottima scelta.'], ketchup:['Ketchup e senape', 'I MIEI OCCHI. Chi le disegna queste cose?!'], beer:['Birreria', 'Ahh. Finalmente un tema di classe.'],
+    mithril:['Mithril', 'Lucido. Costoso. Vale ogni moneta.'], goblin:['Bava di goblin', 'Adesso qui dentro c\'è puzza di goblin.'], bubblegum:['Bubblegum', 'Rosa. Va bene. Sono sicuro della mia nanitudine.'],
+    vapor:['Vaporwave 1995', 'P I C C O N E  E S T E T I C O'], cave:['Grotta buia', 'Modalità scura. Come a casa, ma con i pixel.'], office:['Festa in ufficio', 'Il Comic Sans? Nella MIA miniera? Va bene. Solo per stavolta.'],
+    flip:['Sottosopra', 'Ehi! Perché è tutto capovolto?'] };
+  THEMES.forEach(t => { const x = THEME_IT[t[0]]; if (x){ t[1] = x[0]; t[2] = x[1]; } });
+  const OPT_IT = { auto:'Automatica (in base alla data)', winter:'Inverno', spring:'Primavera', summer:'Estate', autumn:'Autunno', xmas:'Natale', halloween:'Halloween', newyear:'Capodanno', lunar:'Capodanno cinese',
+    piday:'Pi Day', stpatrick:'San Patrizio', earthday:'Giornata della Terra', liberazione:'Festa della Liberazione', labour:'Primo maggio', repubblica:'Festa della Repubblica', solstice:"Solstizio d'estate",
+    sysadmin:'SysAdmin Day', leapday:'29 febbraio', wsolstice:"Solstizio d'inverno", fullmoon:'Luna piena', befana:'La Befana', valentine:'San Valentino', carnival:'Carnevale', easter:'Pasqua',
+    aprilfools:"Pesce d'aprile", ferragosto:'Ferragosto', programmers:'Giornata del programmatore', pirate:'Giornata dei pirati', friday13:'Venerdì 13' };
+  SEASON_OPTS.forEach(o => { if (OPT_IT[o[0]]) o[1] = OPT_IT[o[0]]; });
+  const EV_IT = { newyear:['Capodanno', "Fuochi d'artificio sopra la miniera."], xmas:['Natale', "Neve, lucine e un albero vicino alla casetta."], halloween:['Halloween', 'Zucche, pipistrelli e un cappello da strega.'],
+    birthday:['Compleanno di DwarfOS', 'Il giorno in cui questo computer è stato acceso per la prima volta.'], befana:['La Befana', 'La Befana vola sopra la miniera con un sacco di dolci (e carbone).'],
+    valentine:['San Valentino', 'Cuori che volano sopra la miniera.'], carnival:['Carnevale', 'Coriandoli dappertutto. Il nano mette il cappello da festa.'], easter:['Pasqua', 'Cinque uova nascoste nelle gallerie. Trovale!'],
+    aprilfools:["Pesce d'aprile", 'Oggi qualcosa è... al contrario.'], ferragosto:['Ferragosto', "Fuochi d'artificio a metà estate."], programmers:['Giornata del programmatore', "Il 256° giorno dell'anno. 256 monete a ogni visitatore."],
+    pirate:['Giornata dei pirati', 'Arr. Il nano ha il cappello giusto.'], lunar:['Capodanno cinese', 'Lanterne rosse che salgono sopra la miniera.'], leapday:['29 febbraio', 'Un giorno in più. E un po\' di oro in più.'],
+    piday:['Pi Day', '3,14159... cifre che fluttuano sopra la miniera. Prova PI in DwarfDOS.'], stpatrick:['San Patrizio', 'Quadrifogli ovunque, e la birra è verde.'], earthday:['Giornata della Terra', 'La miniera diventa verde. Più verde, almeno.'],
+    liberazione:['Festa della Liberazione', 'Coriandoli tricolori sopra la miniera.'], labour:['Primo maggio', 'Il piccolo minatore è in ferie. Oggi niente scavi.'], repubblica:['Festa della Repubblica', 'Le Frecce Tricolori sorvolano la miniera.'],
+    solstice:["Solstizio d'estate", 'Il giorno più lungo. Il sole si dà un sacco di arie.'], sysadmin:['SysAdmin Day', 'Ringrazia il tuo sistemista. Il nano ti ringrazia con un po\' di oro.'], wsolstice:["Solstizio d'inverno", 'La notte più lunga. Stelle in più.'] };
+  EVENTS.forEach(e => { const x = EV_IT[e[0]]; if (x){ e[1] = x[0]; e[4] = x[1]; } });
+  Object.assign(SEASON_NAMES, { winter:'Inverno', spring:'Primavera', summer:'Estate', autumn:'Autunno' });
   Object.assign(SEASON_HELLO, {
     xmas:'Buon Natale! Ho appeso le lucine vicino alla miniera. Ci ho messo una vita.', halloween:'Buon Halloween! Occhio ai pipistrelli. E alle zucche. Ma soprattutto ai pipistrelli.',
     newyear:'Buon anno! Stessa miniera, gallerie nuove.', winter:'Brr, che freddo. Per fortuna in miniera si sta al calduccio.', spring:'Primavera! Persino il prato sopra la miniera è fiorito.',
     summer:'Estate! Lassù si muore di caldo. Quaggiù si sta da dio.', autumn:'Foglie secche ovunque. Ma nella mia miniera no.',
-    befana:"È arrivata la Befana! Ha portato i dolci. E un po' di carbone per i bug.", valentine:"Buon San Valentino! Vi voglio bene. Quasi quanto all'oro.",
+    befana:"È arrivata la Befana! Ha portato i dolci. E un po' di carbone per i bug.", valentine:"Buon San Valentino! Ti voglio bene. Quasi quanto all'oro.",
     carnival:'A Carnevale ogni scherzo vale! Io mi sono travestito da nano.', easter:'Buona Pasqua! Ho nascosto cinque uova nelle gallerie. In bocca al lupo.',
     aprilfools:"Oggi non c'è niente di strano. Proprio niente. Perché me lo chiedi?", ferragosto:'Buon Ferragosto! Tutti al mare. Tranne me, che sto in una buca.',
     programmers:"Buona Giornata del Programmatore! È il 256° giorno dell'anno: eccoti 256 monete.", pirate:'ARR! Benvenuto a bordo della gloriosa nave Miniera.',
@@ -5649,12 +5730,12 @@ if (LANG === 'it'){
     liberazione:'Buon 25 aprile! Bella ciao dalla miniera.', labour:'Buon Primo Maggio! Oggi il minatore sciopera. E fa bene.',
     repubblica:'Buona Festa della Repubblica! Guarda in alto: le Frecce Tricolori!', solstice:"Solstizio d'estate! Il giorno più lungo dell'anno. Fin troppo sole.",
     sysadmin:"Buon SysAdmin Day! Hai abbracciato il tuo sistemista, oggi? Tieni, un po' d'oro.", wsolstice:"Solstizio d'inverno. La notte più lunga. La mia preferita.",
-    fullmoon:'Stanotte c\'è la luna piena. I minatori ululano. AUUUU. ...Scusate.',
+    fullmoon:'Stanotte c\'è la luna piena. I minatori ululano. AUUUU. ...Scusa.',
   });
 }
 // translate everything already on screen, and everything that appears later
 translateDom(document.body); tick();
-if (LANG === 'it') new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) translateDom(n); else if (n.nodeType === 3){ const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } }))).observe(inner, { childList:true, subtree:true });
+if (LANG === 'it') new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) translateDom(n); else if (n.nodeType === 3 && !n.parentElement?.closest(NO_I18N)){ const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } }))).observe(inner, { childList:true, subtree:true });
 // tray language indicator + Regional Settings
 $('#tray-gold').insertAdjacentHTML('beforebegin', `<button id="tray-lang" data-tip="${LANG === 'it' ? 'Lingua: italiano' : 'Language: English'}" aria-label="Language">${LANG.toUpperCase()}</button>`);
 $('#tray-lang').onclick = () => openApp('regional');
@@ -5669,7 +5750,7 @@ APPS.regional = { title:'Regional Settings', icon:'globe', w:400, h:330, fit:tru
   mount: body => body.querySelector('[data-apply]').onclick = () => {
     const v = body.querySelector('input[name=lang]:checked').value; if (v === LANG) return closeWin('regional');
     PREFS.lang = v; savePrefs();
-    dialog({ title:v === 'it' ? 'Impostazioni internazionali' : 'Regional Settings', icon:'info', text:v === 'it' ? 'Le modifiche avranno effetto al riavvio. Riavviare adesso?' : 'You must restart your computer for the new settings to take effect. Restart now?',
+    dialog({ title:v === 'it' ? 'Impostazioni internazionali' : 'Regional Settings', icon:'info', text:v === 'it' ? 'Per rendere effettive le nuove impostazioni è necessario riavviare il computer. Riavviare il computer ora?' : 'You must restart your computer for the new settings to take effect. Restart now?',
       buttons:[{ label:v === 'it' ? 'Sì' : 'Yes', action:() => { try { sessionStorage.setItem('dwarfos-booted', '1'); } catch {} location.reload(); } }, { label:'No' }] });
   } };
 const _greeting = greeting; greeting = () => tr(_greeting());
