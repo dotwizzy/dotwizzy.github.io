@@ -1,0 +1,1741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DwarfOS — wizzydwarf</title>
+<meta name="description" content="wizzydwarf's personal site, disguised as a 90s operating system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --face:#e2d1a8; --hi:#fff8e6; --lt:#f3e6c8; --gr:#7a6243; --dk:#3d2f1e;
+    --navy:#5e3112; --teal:#008080; --paper:#fffaf0; --ink:#2a1d12;
+    --title:linear-gradient(90deg,#5e3112,#c9822b);
+    --gap:clamp(4px, 2vmin, 26px);      /* space around the monitor */
+    --bz:clamp(8px, 2.4vmin, 26px);     /* beige bezel thickness */
+    --fr:clamp(4px, 1.3vmin, 14px);     /* dark inner frame */
+    --chin:clamp(30px, 6vmin, 56px);    /* bottom part with logo & power button */
+    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='21' shape-rendering='crispEdges'%3E%3Cpath d='M.5.5v16l4-4 3 7 2.5-1-3-7h5.5z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 0 0, default;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000}
+  body{font:19px/1.2 'VT323',monospace;color:var(--ink)}
+  html,html *{cursor:var(--arrow)}
+  input,textarea{cursor:text!important}
+  button{font:inherit;color:inherit}
+  svg{display:block}
+  u{text-decoration:underline}
+  .raised{box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--gr),inset 2px 2px var(--lt)}
+  .sunken{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--gr),inset -2px -2px var(--lt),inset 2px 2px var(--dk)}
+  .thin-in{box-shadow:inset 1px 1px var(--gr),inset -1px -1px var(--hi)}
+
+  /* ---------- Monitor ---------- */
+  #room{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--gap);background:radial-gradient(ellipse at 50% 30%,#3a3530,#121010 70%)}
+  #monitor{flex:none;display:flex;flex-direction:column;background:linear-gradient(#e6dfca,#cdc4aa);padding:var(--bz) var(--bz) 0;border-radius:calc(var(--bz) * .8) calc(var(--bz) * .8) calc(var(--bz) * .5) calc(var(--bz) * .5);box-shadow:0 30px 70px rgba(0,0,0,.7),inset 0 2px 0 #f7f2e3,inset 0 -3px 0 #a59b80}
+  #frame{display:flex;padding:var(--fr);background:#2a2825;border-radius:calc(var(--fr) + 6px);box-shadow:inset 0 0 0 2px #bdb498,inset 5px 5px 14px #000}
+  #glass{position:relative;flex:none;width:640px;height:480px;border-radius:clamp(6px,2vmin,18px)/clamp(5px,1.6vmin,14px);overflow:hidden;background:#000}
+  #chin{height:var(--chin);flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 calc(var(--bz) * .6)}
+  .brand{font-family:'Press Start 2P';font-size:clamp(7px,1.4vmin,10px);color:#8c836a;text-shadow:1px 1px 0 #f4eedc;white-space:nowrap}
+  .ctrls{transform-origin:right center}
+  @media (max-width:500px),(max-height:500px){ .brand small,.knob{display:none} .ctrls{transform:scale(.75)} }
+  .brand small{font:16px 'VT323',monospace;margin-left:8px}
+  .ctrls{display:flex;align-items:center;gap:12px}
+  .knob{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eee,#a39a80);box-shadow:0 1px 1px rgba(0,0,0,.4)}
+  #led{width:8px;height:8px;border-radius:50%;background:#4a3a1a;box-shadow:0 0 0 1px #8c836a}
+  #led.on{background:#43ff5a;box-shadow:0 0 6px #43ff5a,0 0 0 1px #8c836a}
+  #led.standby{background:#ffae2b;box-shadow:0 0 6px #ffae2b,0 0 0 1px #8c836a}
+  #power{width:34px;height:24px;border:0;border-radius:3px;background:linear-gradient(#ece5d1,#c9c0a5);box-shadow:0 2px 0 #9a9177,inset 0 1px 0 #fff;font-size:14px;color:#6d654f}
+  #power:active{transform:translateY(2px);box-shadow:none}
+  body.flat #room{background:#000;padding:0}
+  body.flat #monitor,body.flat #frame{padding:0;border-radius:0;box-shadow:none;background:none}
+  body.flat #chin{display:none}
+  body.flat #glass{border-radius:0;width:100vw!important;height:100vh!important;height:100dvh!important}
+
+  /* ---------- CRT ---------- */
+  #crt{position:absolute;inset:0;pointer-events:none;z-index:30;border-radius:inherit;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.06),transparent 42%),
+      radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.45) 100%),
+      repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px);
+    box-shadow:inset 0 0 50px rgba(0,0,0,.5);animation:flick .16s steps(2) infinite}
+  #crt::after{content:"";position:absolute;left:0;right:0;height:16%;top:-20%;background:linear-gradient(transparent,rgba(255,255,255,.035),transparent);animation:roll 8s linear infinite}
+  @keyframes flick{50%{opacity:.96}}
+  @keyframes roll{to{top:110%}}
+  body.no-crt #crt{display:none}
+  #inner{position:absolute;inset:0;overflow:hidden;background:#000}
+  #inner.turn-on{animation:crtOn .55s ease-out}
+  #inner.turn-off{animation:crtOff .6s ease-in forwards}
+  @keyframes crtOn{0%{transform:scale(0,.004);filter:brightness(8)}35%{transform:scale(1,.004);filter:brightness(6)}100%{transform:none;filter:none}}
+  @keyframes crtOff{0%{transform:none}55%{transform:scale(1,.004);filter:brightness(6)}100%{transform:scale(0,.004);filter:brightness(10)}}
+  #inner.busy,#inner.busy *{cursor:wait!important}
+
+  /* ---------- Desktop ---------- */
+  #desktop{position:absolute;inset:0 0 30px 0;overflow:hidden}
+  .wall-teal{background:var(--teal)}
+  .wall-night{background:linear-gradient(#140c2a,#36204f 55%,#8a3b2e 85%,#e0782f)}
+  .wall-tiles{background:#3b2a1d var(--tile);background-size:60px 60px}
+  .wall-navy{background:#000040}
+  #stars,#mountains{position:absolute;inset:0;pointer-events:none;display:none}
+  .wall-night #stars,.wall-night #mountains{display:block}
+  .star{position:absolute;width:3px;height:3px;background:#fff6d6;animation:tw 3s steps(2) infinite}
+  @keyframes tw{50%{opacity:.25}}
+  #mountains svg{position:absolute;left:0;bottom:0;width:100%;height:42%}
+
+  #icons{position:absolute;top:6px;left:6px;bottom:6px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,104px);grid-auto-columns:112px;gap:4px 6px;align-content:start}
+  .desk-icon{width:112px;height:100px;background:none;border:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:18px;line-height:1;text-align:center;text-shadow:2px 2px 0 #000}
+  .desk-icon svg{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.55))}
+  .desk-icon svg{width:48px;height:48px}
+  .desk-icon span{padding:1px 2px;word-break:break-word}
+  .desk-icon:hover{background:rgba(255,255,255,.13)}
+  .desk-icon:focus{outline:none}
+  .desk-icon:focus span{background:var(--navy);outline:1px dotted #fff}
+
+  #dwarf{position:absolute;right:0;bottom:12px;width:99px;background:none;border:0;padding:0;z-index:5}
+  #dwarf svg{width:100%;height:auto;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.5));display:none}
+  #dwarf svg.on{display:block;animation:breathe 1.8s steps(1) infinite}
+  #dwarf:hover svg.on{transform:translateY(-4px);animation:none}
+  #dwarf.hop{animation:hop .45s steps(4)}
+  #dwarf.shake{animation:shake .4s steps(6)}
+  @keyframes breathe{50%{transform:translateY(2px)}}
+  @keyframes hop{50%{transform:translateY(-18px)}}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  #bubble{position:absolute;right:96px;bottom:22px;width:min(340px,calc(100% - 116px));background:#fff8dc;border:2px solid var(--ink);padding:10px 12px;box-shadow:4px 4px 0 rgba(0,0,0,.45);display:none;z-index:6500}
+  #bubble::after{content:"";position:absolute;right:-13px;bottom:26px;border:6px solid transparent;border-left:11px solid var(--ink)}
+  #bubble.show{display:block;animation:pop .14s steps(3)}
+  @keyframes pop{from{transform:scale(.85);opacity:.3}}
+  #bubble .choices{display:grid;gap:6px;margin-top:10px}
+  #bubble .choices .btn98{width:100%;height:auto;padding:6px 10px;text-align:left}
+
+  /* ---------- Taskbar & Start ---------- */
+  #taskbar{position:absolute;left:0;right:0;bottom:0;height:30px;background:var(--face);box-shadow:inset 0 1px var(--lt),inset 0 2px var(--hi);display:flex;align-items:center;gap:4px;padding:3px 3px 2px;z-index:8000}
+  #start{height:24px;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px;font-weight:bold;background:var(--face);border:0;flex:none}
+  #start svg{width:18px;height:18px}
+  #start[aria-expanded="true"]{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--dk),inset -2px -2px var(--lt),inset 2px 2px var(--gr)}
+  #tasks{flex:1;display:flex;gap:3px;min-width:0;overflow:hidden;padding-left:4px;border-left:1px solid var(--gr);box-shadow:inset 1px 0 var(--hi)}
+  .task{height:24px;flex:0 1 160px;min-width:0;display:flex;align-items:center;gap:4px;padding:0 6px;background:var(--face);border:0;text-align:left}
+  .task svg{width:16px;height:16px;flex:none}
+  .task span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .task.active{font-weight:bold;background:repeating-conic-gradient(var(--face) 0 25%,#fff 0 50%) 0 0/2px 2px;box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--dk),inset -2px -2px var(--lt),inset 2px 2px var(--gr)}
+  .tray{height:24px;flex:none;display:flex;align-items:center;gap:3px;padding:0 6px 0 4px}
+  .tray button{width:22px;height:20px;background:none;border:0;padding:2px}
+  .tray button:hover{box-shadow:inset -1px -1px var(--gr),inset 1px 1px var(--hi)}
+  .tray button svg{width:100%;height:100%}
+  #clock{font-size:19px;line-height:1;padding:0 2px 0 6px;white-space:nowrap}
+  #start{font-family:'Press Start 2P';font-size:10px;font-weight:normal;line-height:1;padding-top:2px}
+  #start svg{margin-top:-2px}
+  .task,.tray,.btn98,.mi,.lrow,.tree li button,.statusbar>span,.menubar>button{line-height:1.1}
+
+  #startmenu{position:absolute;left:2px;bottom:28px;display:flex;background:var(--face);padding:3px;z-index:9000}
+  #startmenu[hidden]{display:none}
+  .side{width:26px;background:linear-gradient(to top,#5e3112,#c9822b);color:var(--face);writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Press Start 2P';font-size:11px;padding:10px 6px;letter-spacing:1px}
+  .side b{color:#fff}
+  .menu{list-style:none;margin:0;padding:0}
+  .menu li{position:relative}
+  .menu hr{border:0;border-top:1px solid var(--gr);border-bottom:1px solid var(--hi);margin:3px 2px}
+  .mi{display:flex;align-items:center;gap:10px;width:100%;min-width:190px;padding:5px 18px 5px 6px;background:none;border:0;text-align:left;white-space:nowrap}
+  .mi svg{width:24px;height:24px;flex:none}
+  .mi .arr{margin-left:auto;font-size:9px}
+  .mi:hover,.mi:focus-visible,li.has-sub:hover>.mi,li.has-sub:focus-within>.mi{background:var(--navy);color:#fff;outline:none}
+  .submenu{display:none;position:absolute;left:100%;bottom:-3px;background:var(--face);padding:3px}
+  .submenu .mi{min-width:170px;padding:3px 14px 3px 6px}
+  .submenu .mi svg{width:18px;height:18px}
+  li.has-sub:hover>.submenu,li.has-sub:focus-within>.submenu{display:block}
+
+  /* ---------- Windows ---------- */
+  .win{position:absolute;display:flex;flex-direction:column;min-width:240px;min-height:120px;background:var(--face);padding:3px;z-index:10}
+  .win[hidden]{display:none}
+  .titlebar{height:24px;flex:none;display:flex;align-items:center;gap:5px;padding:0 3px 0 4px;background:var(--title);color:#fff;font-family:'Press Start 2P';font-size:9px;user-select:none;touch-action:none}
+  .titlebar>svg{width:16px;height:16px;flex:none}
+  .titlebar .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:2px}
+  .win:not(.active) .titlebar{background:linear-gradient(90deg,#6f6556,#a59a85);color:#e8dfca}
+  .tb-btn{width:20px;height:18px;flex:none;color:var(--ink);padding:0;border:0;background:var(--face);display:grid;place-items:center}
+  .tb-btn svg{width:8px;height:7px;fill:currentColor}
+  .tb-btn[data-act="close"]{margin-left:2px}
+  .tb-btn:active{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--dk),inset -2px -2px var(--lt),inset 2px 2px var(--gr)}
+  .win.max{left:0!important;top:0!important;width:100%!important;height:100%!important}
+  .menubar{display:flex;flex:none;padding:1px 0 2px}
+  .menubar>button{background:none;border:0;padding:2px 7px}
+  .menubar>button:hover{box-shadow:inset -1px -1px var(--gr),inset 1px 1px var(--hi)}
+  .menubar>button.open{box-shadow:inset 1px 1px var(--gr),inset -1px -1px var(--hi)}
+  .dropdown{position:absolute;z-index:5;background:var(--face);padding:3px}
+  .dropdown .mi{min-width:170px;padding:3px 14px 3px 18px}
+  .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:2px}
+  .field{background:var(--paper);padding:6px 8px;overflow:auto}
+  .grow{flex:1;min-height:0}
+  .btn98{min-width:75px;height:23px;padding:0 10px;background:var(--face);border:0}
+  .btn98:active{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--dk),inset -2px -2px var(--lt),inset 2px 2px var(--gr);padding-top:1px}
+  .btn98:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+  .btn98:disabled{color:var(--gr);text-shadow:1px 1px #fff}
+  .btn98:hover{background:#f2c14e}
+  a.btn98{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+  .statusbar{display:flex;gap:2px;flex:none}
+  .statusbar>span{flex:1;padding:1px 6px;font-size:17px;white-space:nowrap;overflow:hidden}
+  .statusbar>span:last-child{flex:0 0 auto;min-width:30%}
+  .lnk{background:none;border:0;padding:0;color:var(--navy);text-decoration:underline;font:inherit}
+  .zoom{position:absolute;border:2px dotted #fff;mix-blend-mode:difference;pointer-events:none;z-index:99999}
+
+  /* notepad */
+  .np{font-family:'VT323',monospace;font-size:21px;line-height:1.2;padding:12px 16px}
+  .np p{margin:0 0 12px}
+  .np-h{font-family:'Press Start 2P';font-weight:normal;font-size:14px;line-height:1.5;margin:2px 0 12px}
+  .np-list{list-style:none;margin:0 0 14px;padding:0}
+  .np-list li{display:flex;flex-wrap:wrap;column-gap:12px;padding:2px 0}
+  .np-list li::before{content:"›";margin-right:-4px;color:var(--gr)}
+  .np-list .lnk{min-width:9ch;text-align:left}
+  .np-list span{color:#6d5a42}
+  .np-foot{color:#6d5a42;margin-bottom:0!important}
+  .todo{background:#ffe08a}
+
+  /* explorer */
+  .toolbar{display:flex;align-items:center;gap:8px;padding:3px 2px 5px;flex:none;border-bottom:1px solid var(--gr);box-shadow:0 1px var(--hi)}
+  .toolbar .vsep{width:2px;height:20px;border-left:1px solid var(--gr);border-right:1px solid var(--hi)}
+  .addr{flex:1;padding:2px 6px;white-space:nowrap;overflow:hidden;background:var(--paper)}
+  .split{flex:1;min-height:0;display:flex;gap:4px;margin-top:2px}
+  .pane{display:flex;flex-direction:column;background:var(--paper);padding:2px;min-width:0}
+  .tree{width:32%;min-width:150px;max-width:220px}
+  .list{flex:1}
+  .hdr{background:var(--face);padding:3px 6px;flex:none}
+  .hdr.cols,.lrow{display:grid;grid-template-columns:1fr minmax(90px,35%)}
+  .tree ul{list-style:none;margin:0;padding:6px 4px;overflow:auto}
+  .tree li button{width:100%;display:flex;align-items:center;gap:6px;background:none;border:0;padding:3px 4px;text-align:left}
+  .tree li button::before{content:"▸";font-size:14px;color:var(--gr);width:8px}
+  .tree li button.cur{background:var(--navy);color:#fff}
+  .tree li button.cur::before{color:#fff}
+  .rows{flex:1;overflow:auto}
+  .lrow{width:100%;background:none;border:0;border-bottom:1px solid #eadfc4;padding:3px 6px;text-align:left;align-items:center}
+  .lrow .nm{display:flex;align-items:center;gap:8px;min-width:0}
+  .lrow .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lrow svg{width:18px;height:18px;flex:none}
+  .lrow:hover{background:#f6e3b0}
+  .lrow:focus{outline:none;background:var(--navy);color:#fff}
+  .empty{padding:14px;color:#666}
+
+  /* project */
+  .proj h2{font-family:'Press Start 2P';font-weight:normal;font-size:14px;line-height:1.5;margin:4px 0 10px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .tag{background:var(--ink);color:var(--lt);padding:0 8px;font-size:17px}
+  .proj p{margin:0 0 14px;font-size:20px}
+  .row{display:flex;flex-wrap:wrap;gap:6px}
+
+  /* inventory */
+  .inv-wrap{background:#1c1a18;padding:12px;color:#fff6d6}
+  .inv-wrap h3{font-family:'Press Start 2P';font-size:11px;font-weight:normal;margin:0 0 8px;color:#f2c14e;line-height:1.5}
+  .inv-sub{margin:0 0 12px;color:#cbbd9c}
+  .inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}
+  .slot{background:#3a2c20;padding:9px;border:3px solid var(--r);box-shadow:inset 0 0 0 2px #000}
+  .slot .code{font-family:'Press Start 2P';font-size:13px;color:var(--r);margin-bottom:8px}
+  .slot .nm{font-size:19px;margin-bottom:6px}
+  .slot .lv{display:flex;gap:3px}
+  .slot .lv i{width:14px;height:8px;background:#5a4a3a}
+  .slot .lv i.on{background:var(--r)}
+  .slot .rar{font-size:15px;opacity:.75;margin-top:5px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:16px}
+  .legend span::before{content:"";display:inline-block;width:9px;height:9px;background:var(--r);margin-right:5px}
+
+  /* mail */
+  .mailgrid{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;flex:none;padding:4px 2px}
+  .in98{border:0;padding:3px 6px;font:19px 'VT323',monospace;color:var(--ink);background:var(--paper);outline:none;min-width:0}
+  textarea.in98{resize:none;font-size:20px}
+  .elsewhere{flex:none;padding:6px 2px 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+  /* dos */
+  .dos{background:#000;color:#c0c0c0;font-family:'VT323',monospace;font-size:20px;line-height:1.15;padding:6px 8px;overflow:auto}
+  .dos .out div{white-space:pre-wrap;word-break:break-word}
+  .dos b{color:#fff;font-weight:normal}
+  .dos .err{color:#ff7a6a}
+  .dos a{color:#7fd8ff}
+  .dos form{display:flex}
+  .dos input{flex:1;min-width:0;background:none;border:0;outline:none;color:#c0c0c0;font:inherit;caret-color:#c0c0c0}
+
+  /* system / display */
+  .sys{display:flex;gap:18px;padding:14px 10px}
+  .sys .art{width:110px;flex:none}
+  .sys .art svg{width:100%;height:auto}
+  .sys dl{margin:0}
+  .sys dt{margin-top:10px}
+  .sys dd{margin:2px 0 0 14px}
+  .mini-mon{width:170px;margin:6px auto 12px;padding:8px 8px 16px;background:var(--face)}
+  .mini-scr{height:96px}
+  .group{border:1px solid var(--gr);box-shadow:1px 1px var(--hi),inset 1px 1px var(--hi);padding:12px 10px 8px;margin:10px 4px 4px;position:relative}
+  .group>legend,.group>.lg{position:absolute;top:-9px;left:8px;background:var(--face);padding:0 4px}
+  .group label{display:flex;align-items:center;gap:6px;padding:2px 0}
+  .walls{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+  .dlg-btns{display:flex;justify-content:flex-end;gap:6px;padding:8px 4px 4px;flex:none}
+
+  /* dialogs */
+  .shade{position:absolute;inset:0;display:grid;place-items:center;background:transparent}
+  .win.dialog{position:relative;min-width:300px;max-width:min(420px,92%);min-height:0}
+  .dlg-body{display:flex;gap:14px;align-items:flex-start;padding:16px 14px 8px}
+  .dlg-body svg{width:32px;height:32px;flex:none}
+  .win.dialog .dlg-btns{justify-content:center;padding:6px 0 10px}
+
+  /* ---------- Boot / off / saver ---------- */
+  #boot{position:absolute;inset:0;background:#000;color:#bbb;font-family:'VT323',monospace;font-size:21px;line-height:1.15;padding:22px 28px;z-index:9800}
+  #post{white-space:pre-wrap}
+  #post-logo{position:absolute;right:28px;top:22px;width:66px;text-align:center;color:#f2c14e;font-size:16px}
+  #post-logo svg{width:100%;height:auto;margin-bottom:4px}
+  #boot .hint{position:absolute;left:28px;bottom:18px;color:#777}
+  #splash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#2a1f6a,#000 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center}
+  #splash svg{width:110px;height:auto}
+  #splash .t{font-family:'Press Start 2P';font-size:clamp(18px,3.4vw,34px);text-shadow:4px 4px 0 #c9822b}
+  #splash .s{font-family:'VT323';font-size:24px;color:#f2c14e;letter-spacing:2px}
+  #splash .bar{position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(90deg,#f2c14e 0 40px,#c9822b 40px 80px,#5e3112 80px 120px);animation:barmove 1s linear infinite}
+  @keyframes barmove{to{background-position:120px 0}}
+  #off{position:absolute;inset:0;background:#000;z-index:9900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;font-family:'VT323',monospace;font-size:24px;color:#aaa;padding:20px}
+  #off .big{color:#ffae2b;font-family:'Press Start 2P';font-size:14px;line-height:2}
+  .blink{animation:tw 1s steps(2) infinite}
+  #saver{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:9500;background:#000}
+  [hidden]{display:none!important}
+
+  /* ---------- Easter eggs ---------- */
+  #bsod{position:absolute;inset:0;z-index:9850;background:#0000aa;color:#fff;font-family:'VT323',monospace;font-size:clamp(16px,2.6vmin,26px);line-height:1.25;display:flex;align-items:center;justify-content:center;padding:6%}
+  #bsod .box{max-width:40em}
+  #bsod p{margin:0 0 1em}
+  #bsod .ttl{text-align:center;margin-bottom:1.2em}
+  #bsod .ttl span{background:#aaa;color:#0000aa;padding:0 .4em}
+  #bsod .c{text-align:center;margin-top:1.5em}
+  #bsod .cur{animation:tw 1s steps(2) infinite}
+  #inner.party #desktop{animation:party 1s linear infinite}
+  @keyframes party{to{filter:hue-rotate(360deg) saturate(1.6)}}
+  .coin{position:absolute;top:-12px;width:9px;height:9px;background:#f2c14e;box-shadow:2px 2px 0 #a8741a;z-index:6600;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(var(--fall)) rotate(540deg)}}
+  #glass.degauss #inner{animation:degauss 1s ease-out}
+  @keyframes degauss{0%{filter:hue-rotate(0) saturate(3)}15%{filter:hue-rotate(90deg) saturate(4);transform:skewX(3deg) scale(1.02)}30%{transform:skewX(-2deg)}45%{filter:hue-rotate(-60deg);transform:skewX(1.5deg)}60%{transform:skewX(-1deg)}100%{filter:none;transform:none}}
+  button.knob{border:0;padding:0}
+  button.knob:active{transform:rotate(40deg)}
+  .dig-hud{display:flex;align-items:center;gap:14px;flex:none;padding:2px 2px 6px}
+  .dig-hud .new{margin-left:auto}
+  .dig-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#1c1410;padding:6px}
+  .tile{aspect-ratio:1;border:0;padding:0;background:#7a6250;box-shadow:inset -3px -3px #4e3e32,inset 3px 3px #9c8270;font-size:clamp(16px,4vmin,24px);line-height:1;display:grid;place-items:center}
+  .tile:hover{background-color:#8a7260}
+  .tile.c1{background-image:linear-gradient(135deg,transparent 45%,#2a1d12 46% 54%,transparent 55%)}
+  .tile.c2{background-image:linear-gradient(135deg,transparent 45%,#2a1d12 46% 54%,transparent 55%),linear-gradient(45deg,transparent 45%,#2a1d12 46% 54%,transparent 55%)}
+  .tile.dug{background:#241a14;box-shadow:inset 3px 3px #120c08}
+  .tile.gold{color:#f2c14e} .tile.gem{color:#6ab8ff} .tile.bug{color:#9cff8a} .tile.mithril{color:#e8f4ff;text-shadow:0 0 6px #9cf}
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:700px){
+    #icons{right:6px;bottom:auto;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(auto-fill,100px);justify-content:center}
+    .desk-icon{width:100px}
+  }
+  @media (max-width:700px),(max-height:500px){
+    #dwarf{width:66px;right:0;bottom:8px}
+    #bubble{right:62px;bottom:12px;width:min(320px,calc(100% - 76px))}
+    .win:not(.dialog){left:0!important;top:0!important;width:100%!important;height:100%!important}
+    .tb-btn[data-act="max"]{display:none}
+    .task span{display:none}
+    .task{flex:0 0 34px;justify-content:center}
+    .tree{display:none}
+    #clock .d{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="room">
+  <div id="monitor">
+    <div id="frame">
+      <div id="glass">
+        <div id="inner">
+          <main id="desktop" class="wall-teal" aria-label="Desktop">
+            <div id="stars"></div>
+            <div id="mountains"></div>
+            <nav id="icons" aria-label="Sections"></nav>
+            <div id="bubble" role="status"></div>
+            <button id="dwarf" aria-label="The dwarf: click for a tip"></button>
+          </main>
+
+          <div id="startmenu" class="raised" hidden>
+            <div class="side"><b>Dwarf</b>OS</div>
+            <ul class="menu" id="startlist"></ul>
+          </div>
+
+          <footer id="taskbar">
+            <button id="start" class="raised" aria-haspopup="menu" aria-expanded="false" aria-controls="startmenu"><span id="start-ico"></span>Start</button>
+            <div id="tasks"></div>
+            <div class="tray thin-in">
+              <button id="tray-crt" title="CRT effect" aria-label="Toggle CRT effect"></button>
+              <button id="tray-snd" title="Sound" aria-label="Toggle sound"></button>
+              <div id="clock"></div>
+            </div>
+          </footer>
+
+          <canvas id="saver" hidden></canvas>
+
+          <div id="boot" hidden>
+            <div id="post-logo"></div>
+            <div id="post"></div>
+            <div class="hint">Press any key or click to skip</div>
+            <div id="splash" hidden></div>
+          </div>
+
+          <div id="bsod" hidden></div>
+          <div id="off"></div>
+        </div>
+        <div id="crt"></div>
+      </div>
+    </div>
+    <div id="chin">
+      <div class="brand">DWARFTRON<small>14" SVGA</small></div>
+      <div class="ctrls"><button class="knob" title="Degauss" aria-label="Degauss the monitor"></button><button class="knob" title="Degauss" aria-label="Degauss the monitor"></button><span id="led"></span><button id="power" title="Power" aria-label="Power">⏻</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   CONTENT — edit this section to personalise the site
+   ========================================================== */
+const ME = {
+  handle: 'wizzydwarf',
+  name: '[Your name]',
+  tagline: 'Developer, tinkerer and full-time dwarf.',
+  email: '',               // e.g. 'hello@example.com' — used by the Mail window
+};
+
+const ABOUT = `
+  <h1 class="np-h">Hi, I'm ${ME.handle}.</h1>
+  <p>A small dwarf with a big pickaxe. I dig into code until something useful (or at least fun) comes out.</p>
+  <p><span class="todo">[TODO: one or two lines about you: what you study or work on, where you're based, what you're into.]</span></p>
+  <p>Welcome to my computer. Have a look around:</p>
+  <ul class="np-list">
+    <li><button class="lnk" data-open="explorer" data-path="Projects">Projects</button><span>things I've forged</span></li>
+    <li><button class="lnk" data-open="skills">Inventory</button><span>tools I'm handy with</span></li>
+    <li><button class="lnk" data-open="contact">Mail</button><span>say hello</span></li>
+    <li><button class="lnk" data-open="terminal">DwarfDOS</button><span>for the curious</span></li>
+  </ul>
+  <p class="np-foot">Lost? Click the dwarf in the corner. That's me.</p>`;
+
+const PROJECTS = [
+  { id:'dwarfos', file:'DwarfOS.exe', name:'DwarfOS',
+    desc:"The website you're looking at: a tiny 90s operating system built from scratch with plain HTML, CSS and JavaScript. No frameworks, no build step. Just pixels and stubbornness.",
+    tags:['HTML','CSS','JavaScript'], links:[{label:'Source code', url:'https://github.com/dotwizzy/dotwizzy.github.io'}] },
+  { id:'p2', file:'Project_2.exe', name:'Project two',
+    desc:'<span class="todo">[TODO]</span> What it does, why you built it and what you learned along the way.',
+    tags:['TODO'], links:[] },
+  { id:'p3', file:'Project_3.exe', name:'Project three',
+    desc:"<span class=\"todo\">[TODO]</span> Another thing you're proud of. Two or three sentences are plenty.",
+    tags:['TODO'], links:[] },
+];
+
+// level 1–5 → item rarity
+const SKILLS = [
+  { code:'JS',  name:'JavaScript', lvl:4 },
+  { code:'PY',  name:'Python',     lvl:3 },
+  { code:'</>', name:'HTML & CSS', lvl:4 },
+  { code:'GIT', name:'Git',        lvl:3 },
+  { code:'$_',  name:'Linux',      lvl:5 },
+  { code:'??',  name:'[TODO]',     lvl:1 },
+];
+
+const LINKS = [
+  { label:'GitHub',   url:'https://github.com/dotwizzy' },
+  { label:'LinkedIn', url:'https://linkedin.com/' },
+];
+
+/* ==========================================================
+   PIXEL ART
+   ========================================================== */
+function rects(map, pal){
+  let r = '';
+  map.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length){
+      const c = row[x]; let n = 1;
+      while (row[x+n] === c) n++;
+      if (pal[c]) r += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${pal[c]}"/>`;
+      x += n;
+    }
+  });
+  return { r, w: Math.max(...map.map(s => s.length)), h: map.length };
+}
+function pixel(map, pal){
+  const { r, w, h } = rects(map, pal);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+const D = '#0a0a0a';
+const MAPS = {
+  pick: [
+    "..MMMMMM..",
+    ".MM....MM.",
+    "MM..WW..MM",
+    "M...WW...M",
+    "....WW....",
+    "....WW....",
+    "....WW....",
+    "....WW....",
+  ],
+};
+const PICK_PAL = {M:'#9aa3ad', W:'#8a5a2b'};
+const DWARF_MAP = [
+  "....hhhh....",
+  "..hHHHHHHh..",
+  ".hHHHHHHHHh.",
+  "hhhhhhhhhhhh",
+  ".SSSSSSSSSS.",
+  ".SSESSSSESS.",
+  ".SSSSNNSSSS.",
+  ".BBSSNNSSBB.",
+  ".BBBBBBBBBB.",
+  "TBBBBBBBBBBT",
+  "TTBBBbbBBBTT",
+  "STTBBbbBBTTS",
+  ".TLLLGGLLLT.",
+  ".PPPP..PPPP.",
+  ".PPP....PPP.",
+  "KKKK....KKKK",
+];
+const DWARF_PAL = {h:'#5c6470',H:'#9aa3ad',S:'#f1c27d',E:'#1b1b1b',N:'#d9955a',B:'#d9772b',b:'#a8541a',T:'#3c6e47',L:'#5a3a1e',G:'#f2c14e',P:'#4a4a6a',K:'#3b2716',
+  M:'#5a1a10', m:'#c9ced6', w:'#8a5a2b', A:'#3b2716'};
+// animation frames for the desktop dwarf: 18px wide canvas so the pickaxe fits
+function dwarfFrame({ eyes='open', mouth=false, pick=null } = {}){
+  const g = DWARF_MAP.map(r => ('...' + r + '...').split(''));
+  const put = (pts, c) => pts.forEach(([x, y]) => { if (g[y] && x >= 0 && x < 18) g[y][x] = c; });
+  if (eyes === 'closed') put([[6,5],[11,5]], 'N');
+  if (eyes === 'angry')  put([[6,4],[7,4],[10,4],[11,4]], 'A');
+  if (mouth) put([[8,8],[9,8]], 'M');
+  if (pick === 'up'){   put([[15,10],[15,9],[16,8],[16,7],[16,6]], 'w'); put([[13,6],[14,5],[15,5],[16,5],[17,5],[17,6]], 'm'); }
+  if (pick === 'down'){ put([[15,12],[16,13]], 'w'); put([[16,10],[17,11],[17,12],[17,13],[17,14],[16,15]], 'm'); }
+  return pixel(g.map(r => r.join('')), DWARF_PAL);
+}
+const SPR = {
+  dwarf: pixel(DWARF_MAP, DWARF_PAL),
+  pc: pixel([
+    "..DDDDDDDDDDDD..",
+    "..DWWWWWWWWWWD..",
+    "..DWDDDDDDDDWD..",
+    "..DWDhcccccDWD..",
+    "..DWDchccccDWD..",
+    "..DWDccccccDWD..",
+    "..DWDDDDDDDDWD..",
+    "..DWWWWWWWgWWD..",
+    "..DDDDDDDDDDDD..",
+    ".....DDDDDD.....",
+    "...DDDDDDDDDD...",
+    ".DDDDDDDDDDDDDD.",
+    ".DWkWkWkWkWkWkD.",
+    ".DkWkWkWkWkWkWD.",
+    ".DDDDDDDDDDDDDD.",
+  ], {D, W:'#e8e0c8', c:'#008080', h:'#7fe0e0', g:'#22c03a', k:'#9a937c'}),
+  folder: pixel([
+    ".DDDDD..........",
+    "DYYYYYD.........",
+    "DYhhhhYDDDDDDDD.",
+    "DyyyyyyyyyyyyyyD",
+    "DYhhhhhhhhhhhhYD",
+    "DYYYYYYYYYYYYYYD",
+    "DYYYYYYYYYYYYYYD",
+    "DYYYYYYYYYYYYYYD",
+    "DYYYYYYYYYYYYYYD",
+    "DYYYYYYYYYYYYYYD",
+    "DyyyyyyyyyyyyyyD",
+    ".DDDDDDDDDDDDDD.",
+  ], {D, Y:'#f8d870', y:'#c8a040', h:'#fff3b8'}),
+  doc: pixel([
+    "DDDDDDDD....",
+    "DWWWWWWDD...",
+    "DWWWWWWDWD..",
+    "DWbbbbWDDDD.",
+    "DWWWWWWWWWD.",
+    "DWbbbbbbbWD.",
+    "DWWWWWWWWWD.",
+    "DWbbbbbbbWD.",
+    "DWWWWWWWWWD.",
+    "DWbbbbbbbWD.",
+    "DWWWWWWWWWD.",
+    "DWbbbbbWWWD.",
+    "DWWWWWWWWWD.",
+    "DDDDDDDDDDD.",
+  ], {D, W:'#fff', b:'#000080'}),
+  chest: pixel([
+    "..DDDDDDDD..",
+    ".DBBBBBBBBD.",
+    "DBBBBBBBBBBD",
+    "DMMMMMMMMMMD",
+    "DBBBBGGBBBBD",
+    "DBBBBGGBBBBD",
+    "DBBBBBBBBBBD",
+    "DMMMMMMMMMMD",
+    "DDDDDDDDDDDD",
+  ], {D, B:'#9c5b2a', M:'#b9bec7', G:'#f2c14e'}),
+  mail: pixel([
+    "DDDDDDDDDDDD",
+    "DDWWWWWWWWDD",
+    "DWDWWWWWWDWD",
+    "DWWDWWWWDWWD",
+    "DWWWDDDDWWWD",
+    "DWWWWWWWWWWD",
+    "DWWWWWWWWWWD",
+    "DDDDDDDDDDDD",
+  ], {D, W:'#fffbe8'}),
+  dos: pixel([
+    "DDDDDDDDDDDDDDDD",
+    "DbbbbbbbbbbbWWWD",
+    "DDDDDDDDDDDDDDDD",
+    "DkkkkkkkkkkkkkkD",
+    "DkWkkkkkkkkkkkkD",
+    "DkkWkkkkkkkkkkkD",
+    "DkWkkWWWkkkkkkkD",
+    "DkkkkkkkkkkkkkkD",
+    "DDDDDDDDDDDDDDDD",
+  ], {D:'#808080', b:'#000080', W:'#fff', k:'#000'}),
+  trash: pixel([
+    "....DDDD....",
+    "DDDDDDDDDDDD",
+    ".DMMMMMMMMD.",
+    ".DMDMDMDMMD.",
+    ".DMDMDMDMMD.",
+    ".DMDMDMDMMD.",
+    ".DMDMDMDMMD.",
+    ".DMMMMMMMMD.",
+    "..DDDDDDDD..",
+  ], {D, M:'#d4d8de'}),
+  exe: pixel([
+    "DDDDDDDDDDDD",
+    "DbbbbbbbbWWD",
+    "DDDDDDDDDDDD",
+    "DWWWWWWWWWWD",
+    "DWGGWWWWWWWD",
+    "DWGGWWwwwwWD",
+    "DWWWWWWWWWWD",
+    "DDDDDDDDDDDD",
+  ], {D, b:'#000080', W:'#fff', G:'#c9822b', w:'#999'}),
+  display: pixel([
+    "..DDDDDDDDDDDD..",
+    "..DWWWWWWWWWWD..",
+    "..DWDDDDDDDDWD..",
+    "..DWDrryybbDWD..",
+    "..DWDrryybbDWD..",
+    "..DWDggpppcDWD..",
+    "..DWDDDDDDDDWD..",
+    "..DWWWWWWWgWWD..",
+    "..DDDDDDDDDDDD..",
+    ".....DDDDDD.....",
+    "...DDDDDDDDDD...",
+  ], {D, W:'#e8e0c8', r:'#e04040', y:'#f2c14e', b:'#4060e0', g:'#40c040', p:'#a040c0', c:'#40c0c0'}),
+  info: pixel([
+    "....DDDD....",
+    "..DDBBBBDD..",
+    ".DBBBWWBBBD.",
+    ".DBBBWWBBBD.",
+    "DBBBBBBBBBBD",
+    "DBBBWWWBBBBD",
+    "DBBBBWWBBBBD",
+    "DBBBBWWBBBBD",
+    ".DBBBWWBBBD.",
+    ".DBBWWWWBBD.",
+    "..DDBBBBDD..",
+    "....DDDD....",
+  ], {D, B:'#1040d0', W:'#fff'}),
+  error: pixel([
+    "....DDDD....",
+    "..DDRRRRDD..",
+    ".DRRRRRRRRD.",
+    ".DRWRRRRWRD.",
+    "DRRRWRRWRRRD",
+    "DRRRRWWRRRRD",
+    "DRRRRWWRRRRD",
+    "DRRRWRRWRRRD",
+    ".DRWRRRRWRD.",
+    ".DRRRRRRRRD.",
+    "..DDRRRRDD..",
+    "....DDDD....",
+  ], {D, R:'#e01010', W:'#fff'}),
+  spkOn: pixel([
+    "...D.....",
+    "..DD..D..",
+    "DDWD...D.",
+    "DWWD.D.D.",
+    "DWWD.D.D.",
+    "DDWD...D.",
+    "..DD..D..",
+    "...D.....",
+  ], {D:'#000', W:'#fff'}),
+  spkOff: pixel([
+    "...D.....",
+    "..DD.....",
+    "DDWD.R.R.",
+    "DWWD..R..",
+    "DWWD.R.R.",
+    "DDWD.....",
+    "..DD.....",
+    "...D.....",
+  ], {D:'#000', W:'#fff', R:'#e01010'}),
+  crt: pixel([
+    "DDDDDDDDDD",
+    "DcccccccdD",
+    "DchccccccD",
+    "DccccccccD",
+    "DccccccccD",
+    "DDDDDDDDDD",
+    "...DDDD...",
+  ], {D:'#000', c:'#008080', h:'#7fe0e0', d:'#004040'}),
+  pick: pixel(MAPS.pick, PICK_PAL),
+  shutdown: pixel([
+    "..DDDDDDDDDD..",
+    "..DWWWWWWWWD..",
+    "..DWyyyyyyWD..",
+    "..DWyyyyyyWD..",
+    "..DWyyyyyyWD..",
+    "..DWWWWWWWWD..",
+    "..DDDDDDDDDD..",
+    "....DDDDDD....",
+    "DDDDDDDDDDDDDD",
+    "DWWWWWWWWWWRWD",
+    "DDDDDDDDDDDDDD",
+  ], {D, W:'#e8e0c8', y:'#1a1a1a', R:'#e04040'}),
+  saver: pixel([
+    "DDDDDDDDDDDD",
+    "DkkkkykkkkkD",
+    "DkbkkkkkpkkD",
+    "DkkkkkgkkkkD",
+    "DkykkkkkkbkD",
+    "DkkkkpkkkkkD",
+    "DDDDDDDDDDDD",
+  ], {D:'#808080', k:'#000', y:'#f2c14e', b:'#6ab8ff', p:'#c58bff', g:'#9cff8a'}),
+};
+const GLYPH = {
+  min:'<svg viewBox="0 0 8 7"><rect x="1" y="5" width="6" height="2"/></svg>',
+  max:'<svg viewBox="0 0 9 9" style="width:9px;height:9px"><path fill-rule="evenodd" d="M0 0h9v9H0zM1 2v6h7V2z"/></svg>',
+  close:'<svg viewBox="0 0 8 7"><path d="M0 0h2l2 2 2-2h2L5 3.5 8 7H6L4 5 2 7H0l3-3.5z"/></svg>',
+};
+// tiled wallpaper made of pickaxes
+(() => {
+  const { r, w, h } = rects(MAPS.pick, PICK_PAL);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" shape-rendering="crispEdges"><svg x="5" y="6" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${r}</svg></svg>`;
+  document.documentElement.style.setProperty('--tile', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+})();
+
+/* ==========================================================
+   PREFS & SOUND
+   ========================================================== */
+const PREFS = Object.assign({ wall:'night', crt:true, frame:true, sound:true },
+  (() => { try { return JSON.parse(localStorage.getItem('dwarfos-prefs')) || {}; } catch { return {}; } })());
+const savePrefs = () => { try { localStorage.setItem('dwarfos-prefs', JSON.stringify(PREFS)); } catch {} };
+
+let AC;
+function ac(){
+  if (!PREFS.sound) return null;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+  catch { return null; }
+}
+function tone(f, dur, { type='square', vol=.04, when=0, slide } = {}){
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, { vol=.04, when=0, freq=3000 } = {}){
+  const a = ac(); if (!a) return;
+  const n = Math.max(1, a.sampleRate * dur | 0), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + when;
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(a.destination); s.start(t);
+}
+const SFX = {
+  click: () => tone(1800, .015, { vol:.015 }),
+  beep:  () => tone(880, .16, { vol:.04 }),
+  error: () => { tone(440, .12, { vol:.04 }); tone(330, .22, { vol:.04, when:.12 }); },
+  post:  () => tone(1000, .14, { vol:.04 }),
+  thunk: () => { tone(90, .3, { type:'sine', vol:.25, slide:40 }); noise(.25, { vol:.05, freq:800 }); },
+  hdd:   (n=12) => { for (let i = 0; i < n; i++) noise(.03 + Math.random() * .05, { vol:.05, when:i * .09 + Math.random() * .05, freq:1500 + Math.random() * 2500 }); },
+  chime: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 1.2, { type:'triangle', vol:.05, when:i * .14 })); tone(261.6, 1.8, { type:'sine', vol:.05, when:.05 }); },
+  off:   () => tone(600, .35, { type:'sine', vol:.05, slide:60 }),
+};
+
+/* ==========================================================
+   HELPERS
+   ========================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = () => matchMedia('(max-width:700px), (max-height:500px)').matches;
+const inner = $('#inner'), desktop = $('#desktop'), tasks = $('#tasks');
+
+const RARITY = [null,
+  {n:'Common',c:'#c9c9c9'}, {n:'Uncommon',c:'#7ee07e'}, {n:'Rare',c:'#6ab8ff'},
+  {n:'Epic',c:'#c58bff'}, {n:'Legendary',c:'#f2a23c'},
+];
+
+/* ---------- File system ---------- */
+const FS = { name:'C:', kids:[
+  { name:'Projects', kids: PROJECTS.map(p => ({ name:p.file, open:'proj:' + p.id, kind:'Application', icon:'exe' })) },
+  { name:'Documents', kids:[
+    { name:'About_me.txt', open:'about', kind:'Text Document', icon:'doc' },
+    { name:'Dear_diary.txt', open:'diary', kind:'Text Document', icon:'doc' },
+    { name:'Mail.lnk', open:'contact', kind:'Shortcut', icon:'mail' },
+  ]},
+  { name:'Games', kids:[
+    { name:'Dig.exe', open:'dig', kind:'Game', icon:'pick' },
+  ]},
+  { name:'System', kids:[
+    { name:'Inventory.exe', open:'skills', kind:'Application', icon:'chest' },
+    { name:'DwarfDOS.exe', open:'terminal', kind:'Application', icon:'dos' },
+    { name:'Display.cpl', open:'display', kind:'Control Panel', icon:'display' },
+    { name:'System.cpl', open:'pc', kind:'Control Panel', icon:'pc' },
+  ]},
+  { name:'README.TXT', open:'about', kind:'Text Document', icon:'doc' },
+]};
+const nodeAt = p => p.reduce((n, name) => n && n.kids && n.kids.find(k => k.name === name), FS);
+
+/* ==========================================================
+   APPS
+   ========================================================== */
+const APPS = {
+  about: { title:'About_me.txt - Notepad', icon:'doc', w:560, h:560, menu:true, fit:true,
+    render: () => `<div class="field sunken grow np">${ABOUT}</div>` },
+
+  explorer: { title:'My Computer', icon:'folder', w:640, h:430,
+    render: () => `
+      <div class="toolbar">
+        <button class="btn98 raised up" style="min-width:48px">Up</button><span class="vsep"></span>
+        <span>Address</span><div class="addr sunken"></div>
+      </div>
+      <div class="split">
+        <div class="pane tree sunken"><div class="hdr raised">Folders</div><ul></ul></div>
+        <div class="pane list sunken"><div class="hdr cols raised"><span>Name</span><span>Type</span></div><div class="rows"></div></div>
+      </div>
+      <div class="statusbar"><span class="thin-in st-count"></span><span class="thin-in">Ready</span></div>`,
+    mount: mountExplorer },
+
+  skills: { title:'Inventory.exe', icon:'chest', w:620, h:520, fit:true,
+    render: () => `
+      <div class="inv-wrap sunken grow" style="overflow:auto">
+        <h3>The dwarf's inventory</h3>
+        <p class="inv-sub">Every tool I carry. The rarer the colour, the longer I've been swinging it.</p>
+        <div class="inv">${SKILLS.map(s => { const r = RARITY[s.lvl]; return `
+          <div class="slot" style="--r:${r.c}">
+            <div class="code">${esc(s.code)}</div>
+            <div class="nm">${esc(s.name)}</div>
+            <div class="lv">${[1,2,3,4,5].map(i => `<i class="${i <= s.lvl ? 'on' : ''}"></i>`).join('')}</div>
+            <div class="rar">${r.n}</div>
+          </div>`; }).join('')}</div>
+        <div class="legend">${RARITY.slice(1).map(r => `<span style="--r:${r.c}">${r.n}</span>`).join('')}</div>
+      </div>` },
+
+  contact: { title:'New Message - Mail', icon:'mail', w:540, h:440,
+    render: () => `
+      <div class="toolbar"><button class="btn98 raised send">Send</button><span class="vsep"></span><span>Send a raven to the dwarf. I read everything.</span></div>
+      <div class="mailgrid">
+        <label>To:</label><div class="in98 sunken">${esc(ME.email || ME.handle + '@dwarfos.local')}</div>
+        <label for="m-subj">Subject:</label><input id="m-subj" class="in98 sunken" value="Hello from your website!">
+      </div>
+      <textarea class="in98 sunken grow" aria-label="Message">Hi ${esc(ME.handle)},\n\n</textarea>
+      <div class="elsewhere"><span>Also find me on:</span>${LINKS.map(l => `<a class="btn98 raised" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>`,
+    mount: mountMail },
+
+  terminal: { title:'DwarfDOS Prompt', icon:'dos', w:620, h:380,
+    render: () => `<div class="dos sunken grow"><div class="out"></div><form><span>C:\\MINE&gt;</span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></form></div>`,
+    mount: mountDos },
+
+  dig: { title:'Dig.exe', icon:'pick', w:440, h:560, fit:true,
+    render: () => `
+      <div class="dig-hud"><span>Gold: <b class="g">0</b></span><span>Swings: <b class="s">0</b></span><button class="btn98 raised new">New mine</button></div>
+      <div class="dig-grid sunken"></div>
+      <div class="statusbar"><span class="thin-in msg"></span></div>`,
+    mount: mountDig },
+
+  diary: { title:'Dear_diary.txt - Notepad', icon:'doc', w:540, h:560, menu:true, fit:true,
+    render: () => `<div class="field sunken grow np"><h1 class="np-h">Dear diary,</h1>${[
+      ['Day 1', 'Dug a hole. Very proud of it.'],
+      ['Day 2', 'Dug the hole deeper. Even prouder.'],
+      ['Day 3', 'Fell in the hole.'],
+      ['Day 4', 'Learned JavaScript. Now I see bugs everywhere. Literally, they live in the walls.'],
+      ['Day 5', 'Someone opened my Recycle Bin. I KNOW it was you.'],
+      ['Day 6', 'Considered getting a taller chair. Decided against it. Out of principle.'],
+      ['Day 7', 'If you are reading this: this diary is PRIVATE. Close it. Now.'],
+    ].map(([d, t]) => `<p><b>${d}:</b> ${t}</p>`).join('')}</div>` },
+
+  trash: { title:'Recycle Bin', icon:'trash', w:520, h:340,
+    render: () => `
+      <div class="toolbar"><button class="btn98 raised empty-bin">Empty Recycle Bin</button></div>
+      <div class="pane list sunken grow"><div class="hdr cols raised"><span>Name</span><span>Type</span></div><div class="rows">
+        ${[['old_website_2019.html','HTML Document','doc','Trust me, that website was hideous.'],
+           ['passwords.txt','Text Document','doc','Nice try.'],
+           ['final_FINAL_v3_really.exe','Application','exe','']]
+          .map(([n,k,i,e]) => `<button class="lrow" ${e ? `data-err="${esc(e)}"` : 'data-crash'} data-name="${esc(n)}"><span class="nm">${SPR[i]}<span>${n}</span></span><span>${k}</span></button>`).join('')}
+      </div></div>
+      <div class="statusbar"><span class="thin-in">3 object(s)</span><span class="thin-in">Never emptied</span></div>`,
+    mount: body => body.querySelector('.empty-bin').onclick = () => {
+      anim('shake'); assistant('Absolutely not. Those are <b>memories</b>.', [], { mood:'angry' });
+    } },
+
+  pc: { title:'System Properties', icon:'pc', w:460, h:420, fit:true,
+    render: () => `
+      <div class="field sunken grow" style="background:var(--face);box-shadow:none">
+        <div class="sys">
+          <div class="art">${SPR.dwarf}</div>
+          <dl>
+            <dt>System:</dt><dd>DwarfOS<br>Mine Edition<br>v1.0</dd>
+            <dt>Registered to:</dt><dd>${esc(ME.handle)}<br>${ME.name}</dd>
+            <dt>Computer:</dt><dd>Dwarf 486DX2-66<br>640 KB RAM<br>Pickaxe-HD 420 MB</dd>
+            <dt>Hosted on:</dt><dd>GitHub Pages</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="dlg-btns"><button class="btn98 raised" data-close>OK</button></div>` },
+
+  display: { title:'Display Properties', icon:'display', w:420, h:520, fit:true,
+    render: () => `
+      <div class="grow" style="overflow:auto">
+        <div class="mini-mon raised"><div class="mini-scr sunken wall-${PREFS.wall}"></div></div>
+        <div class="group"><span class="lg">Wallpaper</span><div class="walls">
+          ${[['teal','Classic teal'],['night','Night mine'],['tiles','Pickaxes'],['navy','Midnight']].map(([v,l]) =>
+            `<label><input type="radio" name="wall" value="${v}" ${PREFS.wall === v ? 'checked' : ''}>${l}</label>`).join('')}
+        </div></div>
+        <div class="group"><span class="lg">Effects</span>
+          <label><input type="checkbox" name="crt" ${PREFS.crt ? 'checked' : ''}>CRT scanlines</label>
+          <label><input type="checkbox" name="frame" ${PREFS.frame ? 'checked' : ''}>Show the monitor</label>
+          <label><input type="checkbox" name="sound" ${PREFS.sound ? 'checked' : ''}>Sounds</label>
+        </div>
+      </div>
+      <div class="dlg-btns"><button class="btn98 raised" data-close>OK</button></div>`,
+    mount: mountDisplay },
+};
+
+function getApp(id){
+  if (id.startsWith('proj:')){
+    const p = PROJECTS.find(x => x.id === id.slice(5));
+    if (!p) return null;
+    return { title:p.file, icon:'exe', w:520, h:440, fit:true, render: () => `
+      <div class="field sunken grow proj">
+        <h2>${esc(p.name)}</h2>
+        <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <p>${p.desc}</p>
+        <div class="row">${p.links.map(l => `<a class="btn98 raised" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>
+      </div>` };
+  }
+  return APPS[id] || null;
+}
+
+/* ==========================================================
+   WINDOW MANAGER
+   ========================================================== */
+const wins = {}, pending = new Set();
+let z = 10, cascade = 0;
+
+function rectIn(el){
+  const r = el.getBoundingClientRect(), d = desktop.getBoundingClientRect();
+  return { x:r.left - d.left, y:r.top - d.top, w:r.width, h:r.height };
+}
+function zoom(from, to){
+  const el = document.createElement('div'); el.className = 'zoom'; desktop.appendChild(el);
+  let i = 0; const N = 6, L = (a, b, t) => a + (b - a) * t;
+  const iv = setInterval(() => {
+    const t = ++i / N;
+    Object.assign(el.style, { left:L(from.x,to.x,t)+'px', top:L(from.y,to.y,t)+'px', width:L(from.w,to.w,t)+'px', height:L(from.h,to.h,t)+'px' });
+    if (i >= N){ clearInterval(iv); el.remove(); }
+  }, 20);
+}
+function busy(ms = 300){ inner.classList.add('busy'); setTimeout(() => inner.classList.remove('busy'), ms); }
+
+function openApp(id, src, opts = {}){
+  closeStart(); closeMenus();
+  if (wins[id]){
+    wins[id].el.hidden = false; focusWin(id);
+    if (opts.path && wins[id].nav) wins[id].nav(opts.path);
+    return;
+  }
+  if (pending.has(id)) return;
+  const app = getApp(id); if (!app) return;
+  const W = desktop.clientWidth, H = desktop.clientHeight;
+  const w = Math.min(app.w, W - 16), h = Math.min(app.h, H - 16), off = (cascade++ % 6) * 24;
+  const x = Math.max(6, Math.min(W - w - 6, (W - w) / 2 + off - 50));
+  const y = Math.max(6, Math.min(H - h - 6, (H - h) / 2 + off - 50));
+  SFX.click(); busy();
+  const delay = src && !reduced ? 140 : 0;
+  if (delay) zoom(rectIn(src), isMobile() ? { x:0, y:0, w:W, h:H } : { x, y, w, h });
+  pending.add(id);
+  setTimeout(() => { pending.delete(id); buildWin(id, app, { x, y, w, h }, opts); }, delay);
+}
+
+function buildWin(id, app, g, opts){
+  const el = document.createElement('section');
+  el.className = 'win raised';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', app.title);
+  Object.assign(el.style, { left:g.x+'px', top:g.y+'px', width:g.w+'px', height:g.h+'px' });
+  const menus = app.menu ? stdMenu(id) : null;
+  el.innerHTML = `
+    <header class="titlebar">${SPR[app.icon]}<span class="tt">${esc(app.title)}</span>
+      <button class="tb-btn raised" data-act="min" aria-label="Minimize">${GLYPH.min}</button>
+      <button class="tb-btn raised" data-act="max" aria-label="Maximize">${GLYPH.max}</button>
+      <button class="tb-btn raised" data-act="close" aria-label="Close">${GLYPH.close}</button>
+    </header>
+    ${menus ? `<nav class="menubar">${menus.map((m, i) => `<button data-mi="${i}"><u>${m[0][0]}</u>${m[0].slice(1)}</button>`).join('')}</nav>` : ''}
+    <div class="body">${app.render()}</div>`;
+  desktop.appendChild(el);
+
+  const task = document.createElement('button');
+  task.className = 'task raised';
+  task.innerHTML = `${SPR[app.icon]}<span>${esc(app.title)}</span>`;
+  task.title = app.title;
+  task.onclick = () => {
+    if (el.hidden){ el.hidden = false; focusWin(id); }
+    else if (el.classList.contains('active')) minimize(id);
+    else focusWin(id);
+  };
+  tasks.appendChild(task);
+
+  const win = wins[id] = { el, task, menus,
+    setTitle(t){ el.querySelector('.tt').textContent = t; task.querySelector('span').textContent = t; task.title = t; el.setAttribute('aria-label', t); } };
+  el.addEventListener('pointerdown', () => focusWin(id));
+  el.querySelector('[data-act="min"]').onclick = () => minimize(id);
+  el.querySelector('[data-act="max"]').onclick = () => el.classList.toggle('max');
+  el.querySelector('[data-act="close"]').onclick = () => closeWin(id);
+  el.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeWin(id); });
+  const tb = el.querySelector('.titlebar');
+  tb.addEventListener('dblclick', e => { if (!e.target.closest('button') && !isMobile()) el.classList.toggle('max'); });
+  makeDraggable(el, tb);
+  if (menus) el.querySelector('.menubar').addEventListener('click', e => {
+    const b = e.target.closest('[data-mi]'); if (!b) return;
+    const wasOpen = b.classList.contains('open'); closeMenus();
+    if (!wasOpen) openDropdown(el, b, menus[+b.dataset.mi][1]);
+  });
+  app.mount?.(el.querySelector('.body'), win, opts);
+  reactTo(id);
+  if (app.fit){
+    // size to content (up to the screen height) and re-centre vertically
+    const H = desktop.clientHeight;
+    el.style.height = 'auto'; el.style.maxHeight = (H - 12) + 'px';
+    el.style.top = Math.max(6, Math.min(g.y, (H - el.offsetHeight) / 2 - 20)) + 'px';
+  }
+  focusWin(id);
+}
+
+function stdMenu(id){
+  return [
+    ['File', [['Close', () => closeWin(id)]]],
+    ['View', [['Maximize / Restore', () => wins[id]?.el.classList.toggle('max')]]],
+    ['Help', [['About DwarfOS', () => openApp('pc')]]],
+  ];
+}
+function openDropdown(win, btn, items){
+  btn.classList.add('open');
+  const dd = document.createElement('div'); dd.className = 'dropdown raised';
+  dd.innerHTML = items.map((it, i) => `<button class="mi" data-di="${i}">${esc(it[0])}</button>`).join('');
+  const wr = win.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  dd.style.left = (br.left - wr.left) + 'px'; dd.style.top = (br.bottom - wr.top) + 'px';
+  dd.onclick = e => { const b = e.target.closest('[data-di]'); if (b){ closeMenus(); items[+b.dataset.di][1](); } };
+  win.appendChild(dd);
+}
+function closeMenus(){
+  document.querySelectorAll('.dropdown').forEach(d => d.remove());
+  document.querySelectorAll('.menubar .open').forEach(b => b.classList.remove('open'));
+}
+
+function focusWin(id){
+  for (const k in wins){ wins[k].el.classList.remove('active'); wins[k].task.classList.remove('active'); }
+  const w = wins[id]; if (!w) return;
+  w.el.style.zIndex = ++z; w.el.classList.add('active'); w.task.classList.add('active');
+}
+function minimize(id){ const w = wins[id]; w.el.hidden = true; w.el.classList.remove('active'); w.task.classList.remove('active'); }
+function closeWin(id){ const w = wins[id]; if (!w) return; w.el.remove(); w.task.remove(); delete wins[id]; }
+
+function makeDraggable(el, handle){
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || isMobile() || el.classList.contains('max')) return;
+    const ox = e.clientX - el.offsetLeft, oy = e.clientY - el.offsetTop, w = el.offsetWidth;
+    handle.setPointerCapture(e.pointerId);
+    const move = ev => {
+      const x = Math.min(Math.max(ev.clientX - ox, 60 - w), desktop.clientWidth - 60);
+      const y = Math.min(Math.max(ev.clientY - oy, 0), desktop.clientHeight - 24);
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+    };
+    const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+  });
+}
+
+function dialog({ title='DwarfOS', icon='info', text, buttons=[{ label:'OK' }] }){
+  (icon === 'error' ? SFX.error : SFX.beep)();
+  const shade = document.createElement('div'); shade.className = 'shade'; shade.style.zIndex = 7000;
+  shade.innerHTML = `
+    <div class="win dialog raised active" role="alertdialog" aria-label="${esc(title)}">
+      <header class="titlebar"><span class="tt">${esc(title)}</span><button class="tb-btn raised" data-x aria-label="Close">${GLYPH.close}</button></header>
+      <div class="dlg-body">${SPR[icon]}<div>${text}</div></div>
+      <div class="dlg-btns">${buttons.map((b, i) => `<button class="btn98 raised" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>
+    </div>`;
+  desktop.appendChild(shade);
+  shade.addEventListener('click', e => {
+    const b = e.target.closest('[data-i]');
+    if (b){ shade.remove(); buttons[+b.dataset.i].action?.(); }
+    else if (e.target.closest('[data-x]')) shade.remove();
+  });
+  shade.querySelector('[data-i]').focus();
+}
+
+/* ---------- App internals ---------- */
+function mountExplorer(body, win, opts){
+  let path = opts.path || [];
+  const addr = body.querySelector('.addr'), rows = body.querySelector('.rows'), tree = body.querySelector('.tree ul');
+  const up = body.querySelector('.up'), st = body.querySelector('.st-count');
+  tree.innerHTML = [['', 'My Computer (C:)']].concat(FS.kids.filter(k => k.kids).map(k => [k.name, k.name]))
+    .map(([p, l]) => `<li><button data-p="${esc(p)}">${esc(l)}</button></li>`).join('');
+  function nav(p){
+    const n = nodeAt(p); if (!n || !n.kids) return;
+    path = p;
+    addr.textContent = 'C:\\' + p.join('\\');
+    up.disabled = !p.length;
+    rows.innerHTML = n.kids.length
+      ? n.kids.map((k, i) => `<button class="lrow" data-i="${i}"><span class="nm">${SPR[k.kids ? 'folder' : k.icon]}<span>${esc(k.name)}</span></span><span>${k.kids ? 'File Folder' : esc(k.kind)}</span></button>`).join('')
+      : '<div class="empty">This folder is empty.</div>';
+    st.textContent = `${n.kids.length} object(s)`;
+    tree.querySelectorAll('button').forEach(b => b.classList.toggle('cur', b.dataset.p === p.join('/')));
+    win.setTitle(p.length ? p[p.length - 1] : 'My Computer');
+  }
+  tree.onclick = e => { const b = e.target.closest('button'); if (b) nav(b.dataset.p ? b.dataset.p.split('/') : []); };
+  up.onclick = () => nav(path.slice(0, -1));
+  rows.onclick = e => {
+    const b = e.target.closest('.lrow'); if (!b) return;
+    const k = nodeAt(path).kids[+b.dataset.i];
+    if (k.kids) nav([...path, k.name]);
+    else if (k.open) openApp(k.open, b);
+    else if (k.err) dialog({ title:k.name, icon:'error', text:esc(k.err) });
+  };
+  win.nav = nav; nav(path);
+}
+
+function mountMail(body){
+  body.querySelector('.send').onclick = () => {
+    if (!ME.email) return dialog({ title:'Mail', icon:'error', text:'The mail server is not configured yet.<br>(Set <b>ME.email</b> in the code!)' });
+    const subj = body.querySelector('#m-subj').value, msg = body.querySelector('textarea').value;
+    location.href = `mailto:${ME.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+  };
+}
+
+function mountDos(body){
+  const box = body.querySelector('.dos'), out = box.querySelector('.out'), form = box.querySelector('form'), inp = form.querySelector('input');
+  const hist = []; let hi = 0;
+  const print = (html, cls = '') => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; out.appendChild(d); box.scrollTop = box.scrollHeight; };
+  const CMDS = {
+    help: () => print('Available commands:\n  <b>WHOAMI</b>      who I am\n  <b>DIR</b>         list sections\n  <b>OPEN</b> &lt;x&gt;    open a section (e.g. OPEN SKILLS)\n  <b>PROJECTS</b>    list projects\n  <b>SKILLS</b>      my inventory\n  <b>CONTACT</b>     where to find me\n  <b>DIG</b>         try your luck in the mine\n  <b>JOKE</b>        dwarven humour (sorry)\n  <b>DWARF</b>       say hi to the dwarf\n  <b>VER</b>         system version\n  <b>DATE</b>        date and time\n  <b>CLS</b>         clear the screen\n  <b>EXIT</b>        close this window'),
+    whoami: () => print(`${esc(ME.handle)} — ${esc(ME.tagline)}`),
+    dir: () => print(' Directory of C:\\MINE\n\n' + Object.keys(APPS).map(k => `  &lt;APP&gt;   <b>${k.toUpperCase()}</b>`).join('\n')),
+    open: a => { const id = (a[0] || '').toLowerCase(); if (getApp(id)) { openApp(id); print(`Opening ${esc(id)}...`); } else print(`Bad command or file name: "${esc(a[0] || '')}". Try DIR.`, 'err'); },
+    projects: () => print(PROJECTS.map(p => `  <b>${esc(p.name)}</b>  (OPEN proj:${p.id})`).join('\n')),
+    skills: () => print(SKILLS.map(s => `  ${esc(s.name).padEnd(12)} ${'█'.repeat(s.lvl)}${'░'.repeat(5 - s.lvl)}`).join('\n')),
+    contact: () => print(LINKS.map(l => `  ${l.label.padEnd(9)} <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url)}</a>`).join('\n') + (ME.email ? `\n  Email     ${esc(ME.email)}` : '')),
+    ver: () => print('DwarfOS [Version 1.0.1997]'),
+    date: () => print(new Date().toLocaleString('en-GB')),
+    cls: () => { out.innerHTML = ''; },
+    exit: () => closeWin('terminal'),
+    sudo: a => /sandwich/i.test(a.join(' ')) ? print('Fine. Here is your sandwich: [rock][rock][rock]') : print('Access denied: you are not tall enough.', 'err'),
+    format: a => /^c/i.test(a[0] || '') ? nuke() : print('Nice try.', 'err'),
+    del: a => /c:/i.test(a.join(' ')) ? nuke() : print('File not found', 'err'),
+    rm: a => /-rf/i.test(a.join(' ')) ? nuke() : print("This isn't Linux. But I like your style.", 'err'),
+    crash: () => { print('Are you sure? (Y/N) ...too late.'); setTimeout(crash, 900); },
+    dwarfsay: a => print(dwarfsay(a.join(' ') || 'Moo? No. I am a dwarf.')),
+    party: () => { print('*the dwarf puts on a tiny party hat*'); party(); },
+    dig: () => { print('You dig... and dig... and find: ' + ['a gold nugget', 'a bug', 'another bug', "someone's beer", 'MITHRIL!'][Math.random() * 5 | 0]); dig(3); },
+    dwarf: () => { print('The dwarf waves at you from the corner of the screen.'); remark('Hi there, command-line hero!'); },
+    joke: () => print(pickLine('jokes')),
+  };
+  CMDS.ls = CMDS.dir; CMDS.clear = CMDS.cls; CMDS.contacts = CMDS.contact; CMDS.skill = CMDS.skills; CMDS.deltree = CMDS.del;
+  const baseHelp = CMDS.help;
+  CMDS.help = a => /secret/i.test(a[0] || '') ? print('Secrets are secret.\nBut the dwarf knows at least ten of them.\nHint: ↑ ↑ ↓ ↓ ← → ← → B A') : baseHelp();
+  function nuke(){
+    print('Deleting C:\\ ...');
+    const files = ['C:\\MINE\\GOLD.DAT', 'C:\\MINE\\BEER.SYS', 'C:\\SYSTEM\\DWARF.DLL', 'C:\\SYSTEM\\PICKAXE.VXD', 'C:\\COMMAND.COM'];
+    let i = 0;
+    const iv = setInterval(() => {
+      if (i < files.length) print('  deleted ' + files[i++]);
+      else { clearInterval(iv); print('Uh oh.', 'err'); setTimeout(crash, 700); }
+    }, 220);
+  }
+  print('DwarfOS [Version 1.0.1997]\n(C) Copyright wizzydwarf 1997-2026.\n\nType <b>HELP</b> for a list of commands.\n');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const raw = inp.value.trim(); inp.value = '';
+    print(`C:\\MINE&gt;${esc(raw)}`);
+    if (!raw) return;
+    hist.push(raw); hi = hist.length;
+    const [cmd, ...args] = raw.split(/\s+/);
+    (CMDS[cmd.toLowerCase()] || (() => print('Bad command or file name', 'err')))(args);
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' && hi > 0){ inp.value = hist[--hi]; e.preventDefault(); }
+    if (e.key === 'ArrowDown'){ hi = Math.min(hist.length, hi + 1); inp.value = hist[hi] || ''; e.preventDefault(); }
+  });
+  box.addEventListener('click', () => { if (!getSelection().toString()) inp.focus(); });
+  setTimeout(() => inp.focus(), 50);
+}
+
+function mountDisplay(body){
+  const scr = body.querySelector('.mini-scr');
+  body.addEventListener('change', e => {
+    const t = e.target;
+    if (t.name === 'wall'){ PREFS.wall = t.value; scr.className = 'mini-scr sunken wall-' + t.value; }
+    else PREFS[t.name] = t.checked;
+    savePrefs(); applyPrefs();
+  });
+}
+
+/* ==========================================================
+   DESKTOP
+   ========================================================== */
+const ICONS = [
+  ['explorer', 'My Computer', 'pc', ''],
+  ['about', 'About_me.txt', 'doc'],
+  ['explorer', 'Projects', 'folder', 'Projects'],
+  ['skills', 'Inventory.exe', 'chest'],
+  ['contact', 'Mail', 'mail'],
+  ['terminal', 'DwarfDOS', 'dos'],
+  ['trash', 'Recycle Bin', 'trash'],
+];
+const openAttrs = (id, path) => `data-open="${id}"${path !== undefined ? ` data-path="${path}"` : ''}`;
+$('#icons').innerHTML = ICONS.map(([id, label, ic, path]) =>
+  `<button class="desk-icon" ${openAttrs(id, path)}>${SPR[ic]}<span>${label}</span></button>`).join('');
+
+$('#startlist').innerHTML = `
+  <li class="has-sub"><button class="mi">${SPR.folder}Programs<span class="arr">▶</span></button>
+    <ul class="menu submenu raised">
+      ${ICONS.filter(i => i[0] !== 'trash').map(([id, label, ic, path]) => `<li><button class="mi" ${openAttrs(id, path)}>${SPR[ic]}${label}</button></li>`).join('')}
+    </ul></li>
+  <li><button class="mi" data-open="explorer" data-path="Documents">${SPR.doc}Documents</button></li>
+  <li><button class="mi" data-open="display">${SPR.display}Settings</button></li>
+  <li><button class="mi" id="sm-saver">${SPR.saver}Screen saver</button></li>
+  <li><button class="mi" id="sm-dwarf">${SPR.dwarf}Ask the dwarf</button></li>
+  <li><button class="mi" data-open="pc">${SPR.info}About this PC</button></li>
+  <li><hr></li>
+  <li><button class="mi" id="sm-off">${SPR.shutdown}Shut Down...</button></li>`;
+$('#start-ico').innerHTML = SPR.pick;
+const DWARF_FRAMES = {
+  idle:  dwarfFrame(),
+  blink: dwarfFrame({ eyes:'closed' }),
+  talk:  dwarfFrame({ mouth:true }),
+  angry: dwarfFrame({ eyes:'angry', mouth:true }),
+  up:    dwarfFrame({ pick:'up' }),
+  down:  dwarfFrame({ pick:'down', eyes:'closed' }),
+};
+$('#dwarf').innerHTML = Object.entries(DWARF_FRAMES).map(([k, svg]) => svg.replace('<svg ', `<svg data-f="${k}" `)).join('');
+$('#post-logo').innerHTML = SPR.dwarf + 'DWARF<br>BIOS';
+$('#splash').innerHTML = `${SPR.dwarf}<div class="t">DwarfOS</div><div class="s">MINE EDITION</div><div class="bar"></div>`;
+$('#tray-crt').innerHTML = SPR.crt;
+
+// stars & mountains (night wallpaper)
+for (let i = 0; i < 45; i++){
+  const s = document.createElement('i'); s.className = 'star';
+  s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 55 + '%';
+  s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+  $('#stars').appendChild(s);
+}
+(() => {
+  let back = '', front = '';
+  for (let x = 0; x < 96; x++){
+    const hb = Math.round(16 + 10 * Math.sin(x / 7) + 5 * Math.sin(x / 3.1 + 1));
+    const hf = Math.round(7 + 5 * Math.sin(x / 9 + 2) + 3 * Math.sin(x / 2.3));
+    back  += `<rect x="${x}" y="${40 - hb}" width="1" height="${hb}" fill="#2a1838"/>`;
+    front += `<rect x="${x}" y="${40 - hf}" width="1" height="${hf}" fill="#1a0f22"/>`;
+  }
+  $('#mountains').innerHTML = `<svg viewBox="0 0 96 40" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${back}${front}</svg>`;
+})();
+
+/* ==========================================================
+   THE DWARF (that's me!) — a grumpy-but-kind mining assistant
+   ========================================================== */
+const bubble = $('#bubble'), dwarfEl = $('#dwarf');
+const LINES = {
+  jokes: [
+    "Why don't dwarves use Windows? Too much glass. We prefer stone.",
+    "I'm not short. I'm compressed for performance.",
+    "My code has no bugs. Only undocumented mining features.",
+    "I told my pickaxe a joke. It didn't laugh. Tough crowd.",
+    "There are 10 kinds of dwarves: those who read binary and those who dig.",
+    "I don't have a stack overflow. I have a rock overflow.",
+  ],
+  poked: [
+    "Hey! Stop poking me!",
+    "I have a pickaxe, you know.",
+    "Poke me again and I'm deleting your cookies.",
+    "Do I come to YOUR house and click on YOU?",
+    "Okay. I'm ignoring you now. ...still ignoring you.",
+  ],
+  dig: [
+    "Nothing. Again.",
+    "Was that gold? No. Rock. It's always rock.",
+    "One day I'll hit mithril. One day.",
+    "Found a bug. Squashed it. You're welcome.",
+    "*tink tink* Ahh, the sound of productivity.",
+  ],
+  idle: [
+    "Still there? I can hear you breathing.",
+    "Psst. Start > Settings has wallpapers.",
+    "Fun fact: this whole computer fits in a single HTML file.",
+    "Try typing DIG in DwarfDOS. Go on.",
+    "Don't tell anyone, but the Recycle Bin is the best part.",
+  ],
+  react: {
+    about:    "Yep, that's me. Handsome, right?",
+    explorer: "Careful: some of those projects are still hot from the forge.",
+    proj:     "Ooh, good pick. Don't drop it, it's fragile.",
+    skills:   "Look, but don't touch the legendary stuff.",
+    contact:  "Write something nice. Or at least spell my name right.",
+    terminal: "Ah, a person of culture. Type HELP if you get lost.",
+    trash:    "HEY! Nobody looks in there!",
+    pc:       "640 KB of RAM. Plenty for a dwarf.",
+    display:  "Night mine is the best wallpaper. Just saying.",
+    dig:      "Ooh, a fellow miner! Watch out for bugs.",
+    diary:    { t:"HEY! That's PRIVATE! Close that right now!", mood:'angry' },
+  },
+};
+const pickLine = (() => { const idx = {}; return k => { const a = LINES[k]; idx[k] = ((idx[k] ?? Math.random() * a.length | 0) + 1) % a.length; return a[idx[k]]; }; })();
+
+/* --- animation --- */
+let dwFrame = 'idle', dwBusy = false, talkT = 0;
+function setFrame(f){
+  dwFrame = f;
+  dwarfEl.querySelectorAll('svg').forEach(s => s.classList.toggle('on', s.dataset.f === f));
+}
+setFrame('idle');
+(function blinkLoop(){
+  setTimeout(() => {
+    if (!dwBusy && dwFrame === 'idle'){ setFrame('blink'); setTimeout(() => dwFrame === 'blink' && setFrame('idle'), 140); }
+    blinkLoop();
+  }, 2500 + Math.random() * 3500);
+})();
+function talk(text, mood = 'talk'){
+  clearInterval(talkT);
+  let n = Math.min(40, Math.max(6, text.replace(/<[^>]+>/g, '').length / 3 | 0)), open = false;
+  talkT = setInterval(() => {
+    open = !open;
+    setFrame(open ? mood : 'idle');
+    if (open) tone(220 + Math.random() * 180, .04, { type:'square', vol:.012 });
+    if (--n <= 0){ clearInterval(talkT); setFrame('idle'); }
+  }, 85);
+}
+function anim(cls){ dwarfEl.classList.remove(cls); void dwarfEl.offsetWidth; dwarfEl.classList.add(cls); setTimeout(() => dwarfEl.classList.remove(cls), 500); }
+async function dig(times = 3){
+  if (dwBusy) return; dwBusy = true;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  for (let i = 0; i < times; i++){
+    setFrame('up'); await wait(280);
+    setFrame('down'); tone(2400, .05, { vol:.025 }); noise(.05, { freq:5000, vol:.03 }); await wait(220);
+  }
+  setFrame('idle'); dwBusy = false;
+}
+
+/* --- speech bubble --- */
+let bt;
+const bubbleHasChoices = () => bubble.classList.contains('show') && bubble.querySelector('.choices');
+function hideBubble(){ bubble.classList.remove('show'); clearTimeout(bt); }
+function assistant(html, choices = [], { ttl, mood } = {}){
+  clearTimeout(bt);
+  bubble.innerHTML = `<div>${html}</div>` + (choices.length
+    ? `<div class="choices">${choices.map((c, i) => `<button class="btn98 raised" data-ci="${i}">${esc(c[0])}</button>`).join('')}</div>` : '');
+  bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
+  talk(html, mood);
+  bubble.onclick = e => { const b = e.target.closest('[data-ci]'); if (b){ hideBubble(); choices[+b.dataset.ci][1]?.(); } };
+  if (!choices.length) bt = setTimeout(hideBubble, ttl || 2500 + html.length * 35);
+}
+// a quick remark that never interrupts a question the dwarf is asking
+function remark(text, opts){ if (state === 'desktop' && !bubbleHasChoices()) assistant(text, [], opts); }
+
+const reacted = new Set();
+function reactTo(id){
+  const key = id.startsWith('proj:') ? 'proj' : id;
+  if (reacted.has(key) || !LINES.react[key]) return;
+  if (key !== 'diary') reacted.add(key);   // he never gets used to people reading his diary
+  const r = LINES.react[key];
+  setTimeout(() => { if (r.mood) anim('shake'); remark(r.t || r, { mood:r.mood }); }, 350);
+}
+
+/* --- idle life: digs and mutters when nobody is clicking him --- */
+let lastPoke = 0;
+(function lifeLoop(){
+  setTimeout(() => {
+    if (state === 'desktop' && saver.hidden && !bubble.classList.contains('show')){
+      dig(2 + Math.random() * 3 | 0).then(() => {
+        const r = Math.random();
+        if (r < .3) remark(pickLine('dig'));
+        else if (r < .45) remark(pickLine('idle'));
+      });
+    }
+    lifeLoop();
+  }, 18000 + Math.random() * 17000);
+})();
+
+function greeting(){
+  const h = new Date().getHours();
+  return h < 6 ? "Digging at this hour? Respect."
+       : h < 12 ? "Morning! Coffee's in the mine cart."
+       : h < 18 ? "Afternoon, traveler!"
+       : "Evening! The best digging happens at night.";
+}
+
+function dwarfMenu(){
+  assistant(`Hey traveler! I'm <b>${esc(ME.handle)}</b>, and this is my mine. What do you need?`, [
+    ['Who are you?', () => openApp('about')],
+    ['Show me your projects', () => openApp('explorer', null, { path:['Projects'] })],
+    ['Give me the grand tour', tour],
+    ['How can I contact you?', () => openApp('contact')],
+    ['Tell me a joke', tellJoke],
+    ['Leave me alone.', sulk],
+  ]);
+}
+function tellJoke(){ assistant(pickLine('jokes'), [['Ha! Another one.', tellJoke], ['Okay, enough.', () => remark('Tough crowd.')]]); }
+function sulk(){ remark("Fine. I'll be digging if you need me."); setTimeout(() => dig(3), 1800); }
+function tour(){
+  const stop = ['Stop the tour'];
+  const steps = [
+    () => { openApp('about'); assistant("This is my notepad: who I am, in a nutshell.", [['Next ▶', next], stop]); },
+    () => { openApp('explorer', null, { path:['Projects'] }); assistant("Here's everything I've forged so far. Click a file to open it.", [['Next ▶', next], stop]); },
+    () => { openApp('skills'); assistant("My inventory: the tools I'm handy with. The rarer the colour, the better I am.", [['Next ▶', next], stop]); },
+    () => { openApp('contact'); assistant("And if you want to talk, send me a raven from here. Enjoy the mine!", [['Thanks, dwarf!']]); },
+  ];
+  let i = 0;
+  function next(){ steps[i++]?.(); }
+  next();
+}
+function greet(){
+  setTimeout(() => {
+    if (state !== 'desktop' || bubble.classList.contains('show')) return;
+    assistant(`${greeting()} You look a bit lost down here. Want the <b>grand tour</b> of my mine?`, [['YES, SHOW ME AROUND', tour], ['Leave me alone.', sulk]]);
+  }, 2500);
+}
+
+// clicking the dwarf opens his menu... poking him repeatedly makes him grumpy
+let pokes = [];
+dwarfEl.onclick = () => {
+  SFX.click();
+  const now = Date.now();
+  pokes = pokes.filter(t => now - t < 2500); pokes.push(now);
+  if (pokes.length >= 4){
+    pokes = []; anim('shake');
+    assistant(pickLine('poked'), [], { mood:'angry', ttl:3000 });
+    return;
+  }
+  if (pokes.length === 1) bubble.classList.contains('show') ? hideBubble() : dwarfMenu();
+  else anim('hop');
+};
+
+// delegated clicks
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]');
+  if (o){ const p = o.dataset.path; openApp(o.dataset.open, o, { path: p !== undefined ? p.split('/').filter(Boolean) : undefined }); return; }
+  if (e.target.closest('[data-crash]')){ busy(1600); setTimeout(crash, 1500); return; }
+  const er = e.target.closest('[data-err]');
+  if (er){ dialog({ title:er.dataset.name || 'Error', icon:'error', text:esc(er.dataset.err) }); return; }
+  if (!e.target.closest('.menubar, .dropdown')) closeMenus();
+  if (!e.target.closest('#startmenu, #start')) closeStart();
+});
+
+// start menu
+const startBtn = $('#start'), startMenu = $('#startmenu');
+function closeStart(){ startMenu.hidden = true; startBtn.setAttribute('aria-expanded', 'false'); }
+startBtn.onclick = () => { const open = startMenu.hidden; SFX.click(); startMenu.hidden = !open; startBtn.setAttribute('aria-expanded', String(open)); };
+$('#sm-off').onclick = () => { closeStart(); remark('Leaving already? Fine. FINE.', { mood:'angry' }); dialog({ title:'Shut Down DwarfOS', icon:'info', text:'Are you sure you want to shut down the computer?', buttons:[{ label:'Yes', action:powerOff }, { label:'No' }] }); };
+$('#sm-saver').onclick = () => { closeStart(); startSaver(); };
+$('#sm-dwarf').onclick = () => { closeStart(); dwarfMenu(); };
+
+// tray
+$('#tray-snd').onclick = () => { PREFS.sound = !PREFS.sound; savePrefs(); applyPrefs(); if (PREFS.sound) SFX.beep(); };
+$('#tray-crt').onclick = () => { PREFS.crt = !PREFS.crt; savePrefs(); applyPrefs(); };
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || state !== 'desktop') return;
+  const sh = desktop.querySelector('.shade'); if (sh) return sh.remove();
+  if (document.querySelector('.dropdown')) return closeMenus();
+  if (!startMenu.hidden) return closeStart();
+  const a = Object.keys(wins).find(k => wins[k].el.classList.contains('active'));
+  if (a) closeWin(a);
+});
+
+// clock
+const tick = () => {
+  const d = new Date();
+  const c = $('#clock');
+  c.textContent = d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+  c.title = d.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+};
+tick(); setInterval(tick, 10000);
+
+function applyPrefs(){
+  document.body.classList.toggle('flat', !PREFS.frame);
+  fitMonitor();
+  document.body.classList.toggle('no-crt', !PREFS.crt);
+  desktop.className = 'wall-' + PREFS.wall;
+  $('#tray-snd').innerHTML = PREFS.sound ? SPR.spkOn : SPR.spkOff;
+}
+// size the CRT so it always fits the page without being stretched:
+// 4:3 like a real monitor, rotated to 3:4 on portrait phones (like old pivot displays)
+function fitMonitor(){
+  const glass = $('#glass');
+  if (!PREFS.frame) return;
+  const px = (sel, prop) => parseFloat(getComputedStyle($(sel))[prop]) || 0;
+  const gap = px('#room', 'paddingLeft'), bz = px('#monitor', 'paddingLeft'), fr = px('#frame', 'paddingLeft');
+  const chin = $('#chin').offsetHeight;
+  const ratio = innerHeight > innerWidth * 1.15 ? 3 / 4 : 4 / 3;
+  const availW = innerWidth - 2 * (gap + bz + fr);
+  const availH = innerHeight - 2 * gap - bz - chin - 2 * fr;
+  const w = Math.floor(Math.min(availW, availH * ratio));
+  glass.style.width = w + 'px';
+  glass.style.height = Math.floor(w / ratio) + 'px';
+}
+applyPrefs();
+
+// keep windows inside the screen when the browser is resized / the phone is rotated
+addEventListener('resize', () => {
+  fitMonitor();
+  const W = desktop.clientWidth, H = desktop.clientHeight;
+  for (const k in wins){
+    const el = wins[k].el;
+    if (el.classList.contains('max')) continue;
+    const w = Math.min(el.offsetWidth, W - 8), h = Math.min(el.offsetHeight, H - 8);
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.left = Math.max(0, Math.min(el.offsetLeft, W - w)) + 'px';
+    el.style.top  = Math.max(0, Math.min(el.offsetTop,  H - h)) + 'px';
+  }
+});
+
+/* ==========================================================
+   EASTER EGGS
+   ========================================================== */
+let afterCrash = false;
+
+// Blue screen of death, then a full reboot
+function crash(){
+  if (state !== 'desktop') return;
+  state = 'crashed'; stopSaver(); clearTimeout(idleT); hideBubble(); closeStart();
+  SFX.error();
+  const el = $('#bsod');
+  el.innerHTML = `<div class="box">
+    <div class="ttl"><span>DwarfOS</span></div>
+    <p>A fatal exception 0D has occurred at 0028:C0FFEE42 in VxD PICKAXE(01) + 00001337. The current application will be terminated.</p>
+    <p>* The dwarf tripped over the power cable.<br>
+       * Press any key to reboot your computer. You will lose any unsaved gold in all open mines.</p>
+    <div class="c">Press any key to continue <span class="cur">_</span></div></div>`;
+  el.hidden = false;
+  setTimeout(() => {
+    const go = () => {
+      removeEventListener('keydown', go); el.removeEventListener('click', go);
+      el.hidden = true;
+      Object.keys(wins).forEach(closeWin);
+      desktop.querySelectorAll('.shade').forEach(s => s.remove());
+      afterCrash = true; state = 'off'; powerOn();
+    };
+    addEventListener('keydown', go); el.addEventListener('click', go);
+  }, 700);
+}
+
+// gold coins raining down the screen
+function coinShower(n = 40){
+  const W = desktop.clientWidth, H = desktop.clientHeight;
+  for (let i = 0; i < n; i++){
+    const c = document.createElement('i'); c.className = 'coin';
+    c.style.left = Math.random() * W + 'px';
+    c.style.setProperty('--fall', (H + 24) + 'px');
+    c.style.animationDuration = (1.2 + Math.random() * 1.8) + 's';
+    c.style.animationDelay = (Math.random() * .8) + 's';
+    desktop.appendChild(c); setTimeout(() => c.remove(), 4000);
+  }
+  for (let i = 0; i < 8; i++) tone(1200 + Math.random() * 1600, .06, { vol:.02, when:i * .12 });
+}
+
+// Konami code / PARTY command
+let partyT;
+function party(){
+  inner.classList.add('party'); coinShower(80);
+  [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .16, { vol:.04, when:i * .13 }));
+  assistant('CHEAT ACTIVATED: <b>infinite beer!</b>', [], { ttl:4500 });
+  let k = 0; const hopper = setInterval(() => { anim('hop'); if (++k > 12) clearInterval(hopper); }, 520);
+  clearTimeout(partyT); partyT = setTimeout(() => inner.classList.remove('party'), 7000);
+}
+
+// the knobs on the monitor degauss the CRT (wobble + BWOMMM)
+document.querySelectorAll('.knob').forEach(k => k.onclick = () => {
+  const g = $('#glass');
+  g.classList.remove('degauss'); void g.offsetWidth; g.classList.add('degauss');
+  tone(55, .9, { type:'sine', vol:.3, slide:35 }); tone(110, .6, { type:'sawtooth', vol:.03, slide:60 });
+  setTimeout(() => g.classList.remove('degauss'), 1000);
+  if (Math.random() < .5) setTimeout(() => remark('Whoa. Everything went wobbly.'), 1100);
+});
+
+// secret words typed on the desktop + the Konami code
+const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
+const WORDS = {
+  beer:  () => { anim('hop'); remark('Did someone say BEER?!'); },
+  gold:  () => { coinShower(40); remark('MINE! All of it! Mine!'); },
+  xyzzy: () => remark('Nothing happens.'),
+  hello: () => remark('Well, hello to you too!'),
+  dwarf: () => remark("That's me! Wait... how are you typing on the desktop?"),
+  mithril: () => { anim('hop'); remark("WHERE?! ...oh. You're just saying words."); },
+};
+let keys = [], typed = '';
+addEventListener('keydown', e => {
+  if (state !== 'desktop') return;
+  keys = [...keys, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-10);
+  if (keys.join(' ') === KONAMI){ keys = []; party(); return; }
+  if (e.key.length !== 1 || e.target.closest?.('input, textarea')) return;
+  typed = (typed + e.key.toLowerCase()).slice(-12);
+  for (const w in WORDS) if (typed.endsWith(w)){ typed = ''; WORDS[w](); break; }
+});
+
+function dwarfsay(msg){
+  const m = msg.slice(0, 50), bar = n => ' ' + n.repeat(m.length + 2);
+  return esc(`${bar('_')}\n< ${m} >\n${bar('-')}\n        \\    ____\n         \\  /____\\\n           ( o  o )\n           /\\vvvv/\\\n             |  |\n            _|  |_`);
+}
+
+// Dig.exe — a tiny mining game
+function mountDig(body){
+  const grid = body.querySelector('.dig-grid'), gEl = body.querySelector('.g'), sEl = body.querySelector('.s'), msg = body.querySelector('.msg');
+  // [glyph, points, weight, message, css class]
+  const LOOT = [
+    ['',  0,   55, 'Just rock. Classic.', ''],
+    ['●', 10,  25, 'Gold! +10', 'gold'],
+    ['◆', 50,  10, 'A gem! +50', 'gem'],
+    ['¤', -20,  8, 'A bug! -20. Squash it later.', 'bug'],
+    ['✦', 500,  2, 'MITHRIL!!! +500', 'mithril'],
+  ];
+  let gold = 0, swings = 0, left = 0;
+  const roll = () => { let r = Math.random() * 100; for (let i = 0; i < LOOT.length; i++) if ((r -= LOOT[i][2]) < 0) return i; return 0; };
+  function newMine(){
+    gold = swings = 0; left = 48; gEl.textContent = 0; sEl.textContent = 0;
+    msg.textContent = 'Click a rock to dig. Some take a few swings.';
+    grid.innerHTML = Array.from({ length:48 }, () => `<button class="tile" data-hp="${1 + Math.random() * 3 | 0}" data-loot="${roll()}" aria-label="Rock"></button>`).join('');
+  }
+  grid.onclick = e => {
+    const t = e.target.closest('.tile'); if (!t || t.classList.contains('dug')) return;
+    swings++; sEl.textContent = swings;
+    tone(2000 + Math.random() * 800, .04, { vol:.02 }); noise(.04, { freq:4000, vol:.025 });
+    const hp = +t.dataset.hp - 1; t.dataset.hp = hp;
+    if (hp > 0){ t.className = 'tile c' + Math.min(2, 3 - hp); return; }
+    const i = +t.dataset.loot, [glyph, pts, , txt, cls] = LOOT[i];
+    t.className = 'tile dug ' + cls; t.textContent = glyph; t.setAttribute('aria-label', txt);
+    gold += pts; gEl.textContent = gold; msg.textContent = txt; left--;
+    if (cls === 'mithril'){ coinShower(30); remark('MITHRIL?! Okay, you can stay.'); }
+    else if (cls === 'bug' && Math.random() < .4) remark('Ugh, bugs. Even down here.');
+    if (!left){
+      msg.textContent = `Mine cleared! ${gold} gold in ${swings} swings.`;
+      remark(gold >= 250 ? 'Not bad... for a tall person.' : "That's it? I dig more than that before breakfast.");
+    }
+  };
+  body.querySelector('.new').onclick = newMine;
+  newMine();
+}
+
+/* ==========================================================
+   SCREEN SAVER
+   ========================================================== */
+const saver = $('#saver');
+let saverRAF = 0, saverAt = 0, idleT;
+function startSaver(){
+  if (state !== 'desktop' || reduced) return;
+  saver.hidden = false; saverAt = performance.now();
+  const ctx = saver.getContext('2d');
+  const W = saver.width = Math.max(160, inner.clientWidth / 3 | 0), H = saver.height = Math.max(120, inner.clientHeight / 3 | 0);
+  const cols = ['#f2c14e', '#9cff8a', '#6ab8ff', '#c58bff', '#ffffff'];
+  const S = Array.from({ length:180 }, () => ({ x:(Math.random() - .5) * W, y:(Math.random() - .5) * H, z:Math.random() * W, c:cols[Math.random() * 5 | 0] }));
+  cancelAnimationFrame(saverRAF);
+  const step = () => {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    for (const s of S){
+      s.z -= 1.6;
+      if (s.z < 1){ s.z = W; s.x = (Math.random() - .5) * W; s.y = (Math.random() - .5) * H; }
+      const k = (W * .5) / s.z, px = s.x * k + W / 2, py = s.y * k + H / 2, sz = Math.max(1, (1 - s.z / W) * 3.5);
+      if (px < 0 || px >= W || py < 0 || py >= H) continue;
+      ctx.fillStyle = s.c; ctx.fillRect(px | 0, py | 0, sz | 0 || 1, sz | 0 || 1);
+    }
+    saverRAF = requestAnimationFrame(step);
+  };
+  step();
+}
+function stopSaver(){ cancelAnimationFrame(saverRAF); saver.hidden = true; }
+function resetIdle(){
+  clearTimeout(idleT);
+  if (state === 'desktop') idleT = setTimeout(startSaver, 120000);
+}
+['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, () => {
+  if (!saver.hidden && performance.now() - saverAt > 600){
+    stopSaver();
+    setTimeout(() => remark("I wasn't sleeping! I was... inspecting the ceiling."), 300);
+  }
+  resetIdle();
+}, { passive:true }));
+
+/* ==========================================================
+   POWER / BOOT
+   ========================================================== */
+let state = 'off', skipping = false, waiters = [];
+const offEl = $('#off'), bootEl = $('#boot'), post = $('#post'), splash = $('#splash'), led = $('#led');
+const sleep = ms => new Promise(r => {
+  if (skipping) return r();
+  const done = () => { clearTimeout(t); waiters = waiters.filter(f => f !== done); r(); };
+  const t = setTimeout(done, ms); waiters.push(done);
+});
+function skipBoot(){ if (state === 'boot'){ skipping = true; waiters.slice().forEach(f => f()); } }
+bootEl.addEventListener('click', skipBoot);
+addEventListener('keydown', skipBoot);
+
+function setLed(s){ led.className = s; }
+function showOff(after){
+  offEl.hidden = false;
+  offEl.innerHTML = after
+    ? '<div class="big">It is now safe to turn off<br>your computer.</div><div class="blink">Click to power on again</div>'
+    : `<div style="width:64px">${SPR.dwarf}</div><div class="blink">▶ Click to power on</div><div style="font-size:18px;color:#666">sound on — headphones recommended</div>`;
+}
+offEl.addEventListener('click', powerOn);
+$('#power').onclick = () => state === 'off' ? powerOn() : state === 'desktop' ? powerOff() : null;
+
+async function powerOn(){
+  if (state !== 'off') return;
+  state = 'boot'; skipping = false; setLed('on');
+  offEl.hidden = true; bootEl.hidden = false; splash.hidden = true; post.innerHTML = '';
+  inner.classList.remove('turn-off'); inner.classList.add('turn-on'); SFX.thunk();
+  await sleep(550); inner.classList.remove('turn-on');
+  SFX.post();
+  const line = (h = '') => post.insertAdjacentHTML('beforeend', h + '\n');
+  line('DwarfBIOS v1.0, a Very Small BIOS'); line('Copyright (C) 1984-2026, Underground Forge Ltd.'); line();
+  line('Main Processor : Dwarf 486DX2 66MHz');
+  line('Memory Testing : <span id="mem">0</span>K');
+  const mem = $('#mem');
+  for (let k = 0; k <= 640; k += 32){ if (skipping) break; mem.textContent = k; await sleep(30); }
+  mem.textContent = '640 OK';
+  line(); await sleep(250);
+  line('Detecting IDE Primary Master ... PICKAXE-HD 420MB'); SFX.hdd(6); await sleep(500);
+  line('Detecting IDE Primary Slave .... None'); await sleep(250);
+  line('Floppy Drive A: ................ 1.44M 3.5"'); await sleep(300);
+  line(); line('Press DEL to enter SETUP'); await sleep(800);
+  if (!skipping){ splash.hidden = false; SFX.hdd(14); await sleep(2200); }
+  bootEl.hidden = true; state = 'desktop';
+  try { sessionStorage.setItem('dwarfos-booted', '1'); } catch {}
+  SFX.chime(); reacted.add('about'); openApp('about'); resetIdle();
+  if (afterCrash){ afterCrash = false; setTimeout(() => { anim('shake'); remark('Okay. WHO did that?!', { mood:'angry' }); }, 1500); }
+  else greet();
+}
+
+function powerOff(){
+  if (state !== 'desktop') return;
+  state = 'shutting'; stopSaver(); clearTimeout(idleT); closeStart(); SFX.off();
+  inner.classList.add('turn-off');
+  setTimeout(() => {
+    Object.keys(wins).forEach(closeWin); hideBubble();
+    desktop.querySelectorAll('.shade').forEach(s => s.remove());
+    inner.classList.remove('turn-off');
+    showOff(true); setLed('standby'); state = 'off';
+    try { sessionStorage.removeItem('dwarfos-booted'); } catch {}
+  }, 650);
+}
+
+// first load: skip the boot if already seen in this session
+let seen = false;
+try { seen = sessionStorage.getItem('dwarfos-booted') === '1'; } catch {}
+// deep links: index.html#projects, #skills, #contact... open that window directly (#noboot = just skip the boot)
+const DEEP = { projects:['explorer', ['Projects']], computer:['explorer', []] };
+const hash = decodeURIComponent(location.hash.slice(1));
+const deep = DEEP[hash] || (APPS[hash] || hash.startsWith('proj:') ? [hash] : null);
+if (deep || hash === 'noboot') seen = true;
+if (seen){
+  offEl.hidden = true; state = 'desktop'; setLed('on'); resetIdle();
+  if (deep) openApp(deep[0], null, { path:deep[1] }); else { reacted.add('about'); openApp('about'); greet(); }
+}
+else { showOff(false); setLed('standby'); }
+</script>
+</body>
+</html>
