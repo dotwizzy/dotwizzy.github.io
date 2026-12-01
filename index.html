@@ -550,6 +550,48 @@
   .or-v i{color:#5e3112;font-style:normal}
   @media (max-width:768px){.fb-row{grid-template-columns:48px repeat(16,minmax(14px,1fr));gap:2px}.fb-row span{font-size:14px}.fb-bpm{margin-left:0}}
 
+  /* ---------- Gold, merchant, events, desktop interactions ---------- */
+  .tray #tray-gold{width:auto;display:flex;align-items:center;gap:3px;padding:0 4px;font:18px/1 'VT323',monospace}
+  #tray-gold svg{width:14px;height:14px}
+  .gold-pop{position:absolute;right:120px;bottom:36px;z-index:9700;color:#f2c14e;font:19px/1 'VT323',monospace;text-shadow:1px 1px 0 #000,0 0 6px rgba(242,193,78,.8);animation:goldUp 1.8s steps(12) forwards;white-space:nowrap;pointer-events:none}
+  @keyframes goldUp{to{transform:translateY(-40px);opacity:0}}
+  .shop-top{display:flex;align-items:center;gap:12px;padding:6px 4px 10px;flex:none}
+  .shop-gnome svg{width:54px;height:auto}
+  .shop-hi{flex:1;min-width:0}
+  .shop-hi p{margin:0;color:#6d5a42;font-size:18px;line-height:1.15}
+  .shop-gold{display:flex;align-items:center;gap:6px;background:#120800;color:#f2c14e;padding:4px 10px;font:24px/1 'VT323',monospace;flex:none}
+  .shop-gold svg{width:18px;height:18px}
+  .shop-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-bottom:1px solid #eadfc4}
+  .shop-ic{width:48px;height:42px;display:grid;place-items:center;background:#e8dcc0;box-shadow:inset 1px 1px var(--gr),inset -1px -1px var(--hi)}
+  .shop-ic svg{width:32px;height:auto;max-height:34px}
+  .shop-tx b{display:block;font-weight:normal;font-size:20px}
+  .shop-tx span{color:#6d5a42;font-size:16px;line-height:1.1;display:block}
+  .shop-row .btn98{white-space:nowrap}
+  #dwarf .face{position:absolute;left:16.7%;width:66.7%;top:31.25%;pointer-events:none}
+  #dwarf .face svg{width:100%;height:auto;display:block}
+  #mine-fx{position:absolute;inset:0;pointer-events:none;display:none}
+  .wall-mine #mine-fx{display:block}
+  .fx-nugget{position:absolute;width:24px;height:20px;border:0;padding:0;pointer-events:auto;background:radial-gradient(circle at 40% 40%,#fff1a8 0 20%,#f2c14e 21% 55%,#a8741a 56% 70%,transparent 71%);animation:nug 1s steps(2) infinite;filter:drop-shadow(0 0 6px #f2c14e)}
+  @keyframes nug{50%{transform:scale(1.25) rotate(10deg)}}
+  .fx-star{position:absolute;width:34px;height:4px;border:0;padding:0;pointer-events:auto;background:linear-gradient(90deg,transparent,#fff1a8 70%,#fff);transform:rotate(14deg);transition:left 3s linear,top 3s linear}
+  .fx-merchant{position:absolute;border:0;padding:0;background:none;pointer-events:auto;width:30px;transition:left 45s linear}
+  .fx-merchant svg{width:100%;height:auto;animation:walk .5s steps(2) infinite}
+  @keyframes walk{50%{transform:translateY(-2px)}}
+  .fx-egg{position:absolute;width:12px;height:15px;border:0;padding:0;pointer-events:auto;background:var(--c);border-radius:50% 50% 45% 45%/60% 60% 40% 40%;box-shadow:inset -2px -2px rgba(0,0,0,.25),inset 2px 0 rgba(255,255,255,.5)}
+  .coin.rock{background:#7a6250;box-shadow:2px 2px 0 #3a2c26;width:8px;height:7px}
+  #inner.leet #desktop{filter:sepia(1) hue-rotate(70deg) saturate(4)}
+  #icons.free{position:absolute;inset:0;display:block;pointer-events:none}
+  #icons.free .desk-icon{position:absolute;pointer-events:auto}
+  .desk-icon.dragging{opacity:.7;z-index:5}
+  .desk-icon.sel span{background:var(--navy);outline:1px dotted #fff}
+  .desk-icon.sel svg{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.55)) brightness(.7) sepia(1) hue-rotate(180deg) saturate(2)}
+  .band{position:absolute;border:1px dotted #fff;background:rgba(255,255,255,.08);pointer-events:none;z-index:4}
+  .ctxmenu{position:absolute;z-index:9650;background:var(--face);padding:3px;min-width:190px}
+  .ctxmenu .mi{min-width:0;padding:4px 18px}
+  .ctxmenu hr{border:0;border-top:1px solid var(--gr);border-bottom:1px solid var(--hi);margin:3px 2px}
+  #desktop.refresh{animation:refresh .25s steps(2)}
+  @keyframes refresh{50%{filter:brightness(.4)}}
+
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
   #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
@@ -1125,6 +1167,10 @@ const TROPHIES = [
   ['delver',   'Into Legacy Code',   'Reach level 3 of DeepDelve.exe.'],
   ['dj',       'Forge DJ',           'Keep a beat going for four bars in ForgeBeats.'],
   ['oracle',   'Seer',               'Ask the runes a question.'],
+  ['shopper',  'Valued customer',    'Buy something from Grimble the merchant.'],
+  ['rich',     'Dragon hoard',       'Have 1,000 gold at once.'],
+  ['eggs',     'Egg hunter',         'Find all five Easter eggs in the mine.'],
+  ['moment',   'Right on time',      'Be here at 11:11, 12:34, 13:37, 17:00 or midnight.'],
 ];
 const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
 const toastQ = [];
@@ -1748,6 +1794,9 @@ function mountDos(body){
       PREFS.season = v; savePrefs(); applyPrefs(); print(`Season set to ${v.toUpperCase()}.`);
     },
     calendar: () => { openApp('calendar'); print('Opening the calendar...'); },
+    pi: () => print('3.14159265358979323846264338327950288419716939937510\n  58209749445923078164062862089986280348253421170679\n...and that is all the dwarf remembers.'),
+    gold: () => print(`You have ${wallet} gold. Spend it at the merchant: OPEN SHOP`),
+    moon: () => print(`Moon tonight: ${moonPhase().name}.`),
     trophies: () => { print(`${got.size} of ${TROPHIES.length} trophies found.`); openApp('trophies'); },
   };
   CMDS.modem = CMDS.dial; CMDS.ls = CMDS.dir; CMDS.clear = CMDS.cls; CMDS.contacts = CMDS.contact; CMDS.skill = CMDS.skills; CMDS.deltree = CMDS.del;
@@ -1835,6 +1884,7 @@ const DWARF_FRAMES = {
   blink: dwarfFrame({ eyes:'closed' }),
   talk:  dwarfFrame({ mouth:true }),
   angry: dwarfFrame({ eyes:'angry', mouth:true }),
+  sleepy: dwarfFrame({ eyes:'closed', mouth:true }),
   up:    dwarfFrame({ pick:'up' }),
   down:  dwarfFrame({ pick:'down', eyes:'closed' }),
 };
@@ -2242,6 +2292,7 @@ function mountDig(body){
     const hp = +t.dataset.hp - 1; t.dataset.hp = hp;
     if (hp > 0){ t.className = 'tile c' + Math.min(2, 3 - hp); return; }
     const i = +t.dataset.loot, [glyph, pts, , txt, cls] = LOOT[i];
+    if (pts > 0) earn(Math.max(1, pts / 10), 'Dig.exe');
     t.className = 'tile dug ' + cls; t.textContent = glyph; t.setAttribute('aria-label', txt);
     gold += pts; gEl.textContent = gold; msg.textContent = txt; left--; if (left % 3 === 0) mineDig(1);
     if (cls === 'mithril'){ coinShower(30); remark('MITHRIL?! Okay, you can stay.'); }
@@ -2416,7 +2467,7 @@ function mountSweeper(body){
     left.textContent = pad(0);
     const s = (Date.now() - t0) / 1000 | 0;
     msg.textContent = `Field cleared in ${s} seconds!`;
-    SFX.chime(); unlock('sweeper'); mineDig(15, true);
+    SFX.chime(); unlock('sweeper'); mineDig(15, true); earn(20, 'Dynamite');
     remark(s < 60 ? 'Fast hands! Are you SURE you are not a dwarf?' : 'All dynamite found. My beard is safe.');
   }
   function toggleFlag(i){
@@ -2505,6 +2556,7 @@ function mountCart(body, win){
   }
   function stop(){ running = false; clearInterval(iv); go.textContent = 'Start'; }
   function crashCart(){
+    earn(score / 20, 'Minecart');
     stop(); dead = true;
     noise(.5, { vol:.15, freq:400 }); tone(150, .4, { type:'sawtooth', vol:.05, slide:40 });
     if (score > best){
@@ -2891,7 +2943,7 @@ function mountCalendar(body){
   const iv = setInterval(hands, 1000); hands();
   const md = mood(), act = EVENTS.filter(e => inRange(today, e[2], e[3]));
   body.querySelector('.cal-now').innerHTML = `<b>${esc(today.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }))}</b><br>` +
-    `${SEASON_NAMES[md.season]}${act.length ? ' · ' + act.map(e => esc(e[1])).join(', ') : ''}`;
+    `${SEASON_NAMES[md.season]}${act.length ? ' · ' + act.map(e => esc(e[1])).join(', ') : ''}<br>Moon: ${moonPhase().name}`;
   const up = [...EVENTS.filter(e => !inRange(today, e[2], e[3])).map(e => [e[1], nextStart(e[2])]),
     ...[['Spring', '03-01'], ['Summer', '06-01'], ['Autumn', '09-01'], ['Winter', '12-01']].map(([n, d]) => [n, nextStart(d)])]
     .filter(([, t]) => t > today).sort((a, b) => a[1] - b[1]).slice(0, 4);
@@ -3056,7 +3108,7 @@ function mountPinball(body, win){
     if (!saved && performance.now() - launchedAt < 6000){ saved = true; say('BALL SAVED!'); newBall(); return; }
     balls--; noise(.3, { vol:.08, freq:300 }); tone(200, .4, { type:'sawtooth', vol:.04, slide:60 });
     if (balls <= 0){
-      over = true; ball = null; say('GAME OVER', 99999);
+      over = true; ball = null; say('GAME OVER', 99999); earn(score / 1000, 'Runeball');
       if (score > best){ best = score; hsEl.textContent = best.toLocaleString('en-US'); try { localStorage.setItem('dwarfos-pinball', best); } catch {} remark('A new high score! Carving it in runes.'); }
       msg.textContent = 'Game over. Press Launch (or Space) to play again.';
       return;
@@ -3268,6 +3320,7 @@ function mountDelve(body, win){
   const solid = (x, y) => { const v = S.map[(y | 0) * S.N + (x | 0)]; return v !== 0; };
   function newGame(){ Object.assign(S, { level:1, hp:100, ammo:10, gold:0, weapon:0, dead:false, kills:0 }); build(1); }
   function nextLevel(){
+    earn(10 + S.level * 5, 'DeepDelve');
     S.level++; S.hp = Math.min(100, S.hp + 20); build(S.level); SFX.chime();
     if (S.level >= 3) unlock('delver');
     remark(S.level === 2 ? "Production already? Don't break anything." : 'Deeper and deeper. Watch your step.');
@@ -3353,7 +3406,7 @@ function mountDelve(body, win){
           const v = (1 + S.level * .12) * dt, nx = t.x + dx / d * v, ny = t.y + dy / d * v;
           if (!solid(nx, t.y)) t.x = nx; if (!solid(t.x, ny)) t.y = ny;
         }
-        if (d < .8 && t.cool <= 0){ t.cool = .9; S.hp -= 6 + S.level * 2; S.hurt = .3; noise(.1, { freq:600, vol:.06 }); if (S.hp <= 0){ S.hp = 0; S.dead = true; const sc = S.gold + S.level * 100; if (sc > best){ best = sc; try { localStorage.setItem('dwarfos-delve', best); } catch {} } remark('The bugs got you. Happens to the best of us. Mostly in production.', { mood:'angry' }); } }
+        if (d < .8 && t.cool <= 0){ t.cool = .9; S.hp -= 6 + S.level * 2; S.hurt = .3; noise(.1, { freq:600, vol:.06 }); if (S.hp <= 0){ S.hp = 0; S.dead = true; earn(S.gold / 10, 'DeepDelve'); const sc = S.gold + S.level * 100; if (sc > best){ best = sc; try { localStorage.setItem('dwarfos-delve', best); } catch {} } remark('The bugs got you. Happens to the best of us. Mostly in production.', { mood:'angry' }); } }
       } else if (d < .55 && t.t !== 'dead'){
         if (t.t === 'gold'){ S.gold += 10; tone(1500, .06, { vol:.03 }); }
         if (t.t === 'beer'){ if (S.hp >= 100) return; S.hp = Math.min(100, S.hp + 25); tone(400, .15, { type:'sine', vol:.05, slide:200 }); }
@@ -3812,7 +3865,14 @@ function mineRender(){
   const R = mrand(99);
   if (night) for (let i = 0; i < W / 9; i++) px(R() < .2 ? '#fff6d6' : '#9d8fc0', R() * W | 0, R() * (G - 8) | 0);
   const sx = W * (m.mobile ? .86 : .78) | 0, syy = m.mobile ? G - 30 : Math.max(3, G * .25 | 0);
-  if (night){ px('#fff1a8', sx, syy, 6, 6); px('#fff1a8', sx - 1, syy + 1, 8, 4); px('#140c2a', sx + 3, syy, 4, 4); }
+  if (night){
+    const ph = moonPhase().p, k = Math.cos(ph * Math.PI * 2);
+    for (let yy = -4; yy < 4; yy++) for (let xx = -4; xx < 4; xx++){
+      if (xx * xx + yy * yy > 15) continue;
+      const xn = (xx + .5) / 4, lit = ph < .5 ? xn > k : xn < -k;
+      px(lit ? (Math.abs(xx + 1) + Math.abs(yy) === 2 && (xx + yy) % 3 === 0 ? '#e8dca0' : '#fff1a8') : '#2e2442', sx + 3 + xx, syy + 3 + yy);
+    }
+  }
   else { px('#ffe27a', sx - 1, syy, 8, 6); px('#ffe27a', sx, syy - 1, 6, 8); px('#fff6c0', sx + 1, syy + 1, 3, 3); }
   for (let x = 0; x < W; x++){
     const h = 5 + Math.sin(x / 17) * 3 + Math.sin(x / 6.3) * 1.5;
@@ -3974,7 +4034,7 @@ function mineSync(){ if (mineReady && PREFS.wall === 'mine') mineRender(); }
 function mineFrame(){
   if (!M || PREFS.wall !== 'mine' || state !== 'desktop' || document.hidden || !saver.hidden) return;
   mineTick++;
-  if (mineQueue > 0 && mineTick % 2 === 0){
+  if (mineQueue > 0 && mineTick % 2 === 0 && mineDeco.mood.event !== 'labour'){
     mineQueue--; mineSwing = 4; mineStep(1);
     if (mineLoud){ tone(1800 + Math.random() * 700, .03, { vol:.012 }); noise(.04, { freq:3500, vol:.015 }); }
     if (!mineQueue) mineLoud = false;
@@ -4008,8 +4068,8 @@ function mineFrame(){
     else { put('#9aa3ad', 1, 0, 3); put('#ffe27a', 4, 0); } put('#f1c27d', 1, 1, 3); put('#d9772b', 0, 2, 4); put('#3c6e47', 0, 3); put('#d9772b', 1, 3, 2); put('#3c6e47', 3, 3);
     put('#3c6e47', 1, 4, 3); put('#4a4a6a', 1, 5); put('#4a4a6a', 3, 5); put('#3b2716', 1, 6); put('#3b2716', 3, 6);
     const up = mineSwing > 0 ? mineSwing % 2 === 0 : (mineTick >> 3) % 4 === 0;
-    if (up){ put('#8a5a2b', 4, 2); put('#8a5a2b', 5, 1); put('#c9ced6', 4, 0, 3); }
-    else { put('#8a5a2b', 4, 3); put('#8a5a2b', 5, 4); put('#c9ced6', 6, 3, 1, 3); }
+    if (up){ put('#8a5a2b', 4, 2); put('#8a5a2b', 5, 1); put(mineDeco.pick || '#c9ced6', 4, 0, 3); }
+    else { put('#8a5a2b', 4, 3); put('#8a5a2b', 5, 4); put(mineDeco.pick || '#c9ced6', 6, 3, 1, 3); }
     g.fillStyle = 'rgba(255,230,140,.12)'; g.fillRect(face > 0 ? ox + 6 : ox - 7, oy - 1, 6, 4);
     if (mineSwing > 0) mineSwing--;
     m.minerAt = [cx, cy];
@@ -4024,10 +4084,12 @@ function mineFrame(){
 function mineWeather(g, m){
   const MD = mineDeco.mood, W = m.cols * MC, G = (m.surf + 1) * MC, ev = MD.event, sea = MD.season;
   const hour = new Date().getHours(), night = hour < 7 || hour >= 20;
-  const kind = ev === 'halloween' ? 'bats' : sea === 'winter' ? 'snow' : sea === 'autumn' ? 'leaves' : sea === 'spring' ? 'petals' : night ? 'fireflies' : 'birds';
-  const cap = { snow:W / 3, leaves:14, petals:18, fireflies:16, birds:3, bats:5 }[kind];
+  const EVK = { halloween:'bats', friday13:'bats', valentine:'hearts', carnival:'confetti', liberazione:'tricolore', lunar:'lanterns', piday:'digits', stpatrick:'clovers', earthday:'petals' };
+  const kind = EVK[ev] || (sea === 'winter' ? 'snow' : sea === 'autumn' ? 'leaves' : sea === 'spring' ? 'petals' : night ? 'fireflies' : 'birds');
+  const cap = { snow:W / 3, leaves:14, petals:18, fireflies:16, birds:3, bats:5, hearts:10, confetti:40, tricolore:40, lanterns:8, digits:12, clovers:16 }[kind];
+  const rising = kind === 'hearts' || kind === 'lanterns';
   if (mineWx.length < cap && Math.random() < (kind === 'snow' ? 1 : .3)){
-    const p = { k:kind, x:Math.random() * W, y:kind === 'fireflies' ? G - 4 - Math.random() * G * .5 : kind === 'birds' || kind === 'bats' ? 4 + Math.random() * G * .5 : -2, t:Math.random() * 99 };
+    const p = { k:kind, x:Math.random() * W, y:rising ? G - 2 : kind === 'fireflies' ? G - 4 - Math.random() * G * .5 : kind === 'birds' || kind === 'bats' ? 4 + Math.random() * G * .5 : -2, t:Math.random() * 99, ch:'3.14159265'[Math.random() * 10 | 0] };
     if (kind === 'birds') p.x = -6;
     mineWx.push(p);
   }
@@ -4038,11 +4100,32 @@ function mineWeather(g, m){
     else if (kind === 'leaves' || kind === 'petals'){ p.y += .35; p.x += Math.sin(p.t * .1) * .6 + .2; g.fillStyle = kind === 'leaves' ? ['#e07a2a', '#c8502a', '#f2c14e'][i % 3] : ['#ffb0d4', '#ffffff'][i % 2]; g.fillRect(p.x | 0, p.y | 0, kind === 'leaves' ? 2 : 1, 1); }
     else if (kind === 'fireflies'){ p.x += Math.sin(p.t * .07 + i) * .4; p.y += Math.cos(p.t * .05 + i) * .25; if ((p.t + i * 7) % 20 < 12){ g.fillStyle = '#f4ff7a'; g.fillRect(p.x | 0, p.y | 0, 1, 1); } }
     else if (kind === 'birds'){ p.x += .7; const up = (p.t >> 2) & 1; g.fillStyle = '#2a1d12'; g.fillRect(p.x | 0, p.y | 0, 1, 1); g.fillRect((p.x | 0) - 1, (p.y | 0) - up, 1, 1); g.fillRect((p.x | 0) + 1, (p.y | 0) - up, 1, 1); if (p.x > W + 4) p.y = 99999; }
+    else if (kind === 'hearts'){ p.y -= .3; p.x += Math.sin(p.t * .08) * .4; g.fillStyle = '#ff5a8a'; const x = p.x | 0, y = p.y | 0; g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x - 1, y + 1, 3, 1); g.fillRect(x, y + 2, 1, 1); }
+    else if (kind === 'lanterns'){ p.y -= .2; p.x += Math.sin(p.t * .05) * .2; const x = p.x | 0, y = p.y | 0; g.fillStyle = '#5a1010'; g.fillRect(x - 2, y - 3, 5, 5); g.fillStyle = '#e8251a'; g.fillRect(x - 1, y - 3, 3, 5); g.fillStyle = (p.t >> 2) % 3 ? '#ffe27a' : '#ffb84a'; g.fillRect(x, y - 1, 1, 2); }
+    else if (kind === 'confetti' || kind === 'tricolore'){ p.y += .6; p.x += Math.sin(p.t * .2) * .5; g.fillStyle = (kind === 'tricolore' ? ['#009246', '#ffffff', '#ce2b37'] : ['#ff5a8a', '#ffe27a', '#6ab8ff', '#7ee07e', '#c58bff'])[i % (kind === 'tricolore' ? 3 : 5)]; g.fillRect(p.x | 0, p.y | 0, (p.t >> 2) % 2 + 1, 1); }
+    else if (kind === 'digits'){ p.y += .25; p.x += Math.sin(p.t * .06) * .3; g.fillStyle = '#c9e8ff'; g.font = '5px monospace'; g.fillText(p.ch, p.x | 0, p.y | 0); }
+    else if (kind === 'clovers'){ p.y += .35; p.x += Math.sin(p.t * .1) * .5; const x = p.x | 0, y = p.y | 0; g.fillStyle = '#3cc85a'; g.fillRect(x, y - 1, 1, 1); g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillStyle = '#1d6a2e'; g.fillRect(x, y + 1, 1, 1); }
     else if (kind === 'bats'){ p.x += Math.sin(p.t * .09 + i) * 1.1; p.y += Math.cos(p.t * .13 + i) * .5; const up = (p.t >> 1) & 1; g.fillStyle = '#0a0410'; g.fillRect(p.x | 0, p.y | 0, 2, 1); g.fillRect((p.x | 0) - 2, (p.y | 0) - up, 2, 1); g.fillRect((p.x | 0) + 2, (p.y | 0) - up, 2, 1); }
-    if (p.y >= G - 1 || p.x < -10 || p.x > W + 10) mineWx.splice(i, 1);
+    if (p.y >= G - 1 || p.y < -6 || p.x < -10 || p.x > W + 10) mineWx.splice(i, 1);
   }
-  if (ev === 'newyear'){
-    mineFx(g, W, G);
+  if (ev === 'newyear' || ev === 'ferragosto' || Date.now() < fireworksUntil) mineFx(g, W, G);
+  const T = mineTick;
+  if (ev === 'befana'){   // the Befana on her broom
+    const x = (T * .6) % (W + 80) - 40, y = (G * .3 | 0) + Math.round(Math.sin(T * .08) * 3);
+    g.fillStyle = '#8a5a2b'; g.fillRect(x - 6, y + 4, 16, 1); g.fillStyle = '#f2c14e'; g.fillRect(x - 9, y + 3, 3, 3);
+    g.fillStyle = '#1b140c'; g.fillRect(x, y, 4, 5); g.fillRect(x + 1, y - 4, 2, 2); g.fillRect(x - 1, y - 2, 6, 1);
+    g.fillStyle = '#f1c27d'; g.fillRect(x + 1, y - 2 + 1, 2, 2); g.fillStyle = '#e8251a'; g.fillRect(x - 4, y + 1, 3, 3);
+    if (T % 9 === 0) mineWx.push({ k:kind, x:x - 3, y:y + 5, t:0 });
+  }
+  if (ev === 'repubblica'){   // the Frecce Tricolori, with smoke
+    const x = (T * 1.4) % (W + 160) - 80, y = Math.max(6, G * .35 | 0);
+    ['#009246', '#ffffff', '#ce2b37'].forEach((c, k) => { g.fillStyle = c; g.fillRect(Math.max(0, x - 70), y + k * 3, Math.max(0, Math.min(70, x)), 2); g.fillStyle = '#c9ced6'; g.fillRect(x, y + k * 3 - 1, 4, 2); g.fillRect(x + 1, y + k * 3 - 2, 1, 4); });
+  }
+  if (ev === 'friday13'){     // a black cat strolls across the surface
+    const x = (T * .25) % (W + 20) - 10, y = G - 5, b = (T >> 2) & 1;
+    g.fillStyle = '#0a0a0a'; g.fillRect(x, y + 1, 6, 3); g.fillRect(x + 5, y - 1, 3, 3); g.fillRect(x + 5, y - 2, 1, 1); g.fillRect(x + 7, y - 2, 1, 1); g.fillRect(x - 1, y - b, 1, 2);
+    g.fillRect(x + 1, y + 4, 1, 1 + b); g.fillRect(x + 4, y + 4, 1, 2 - b);
+    if ((T >> 3) % 6) { g.fillStyle = '#ffe27a'; g.fillRect(x + 6, y, 1, 1); }
   }
 }
 const mineFw = [];
@@ -4071,6 +4154,415 @@ let mineRT;
 addEventListener('resize', () => { clearTimeout(mineRT); mineRT = setTimeout(() => { mineSave(true); mineSetup(); }, 250); });
 addEventListener('pagehide', () => mineSave(true));
 mineSetup();
+/* ==========================================================
+   GOLD, THE MERCHANT, RANDOM EVENTS & DESKTOP INTERACTIONS
+   ========================================================== */
+Object.assign(SPR, {
+  coin: pixel(["..yyyy..", ".yYYyyy.", "yYyyyyny", "yYyyyyny", "yyyyyyny", "yyyyyyny", ".yyyynn.", "..nnnn.."], { y:'#f2c14e', Y:'#fff1a8', n:'#a8741a' }),
+  gnome: pixel([
+    "....pp....", "...pppp...", "..pppppp..", ".pppppppp.", "pppppppppp", "..SSSSSS..", "..SESSES..", "..wwSSww..",
+    ".wwwwwwww.", "bwwwwwwwwb", "bggwwwwggb", "bgggwwgggb", ".gggggggg.", ".kk....kk.",
+  ], { p:'#4a2a6a', S:'#f1c27d', E:'#1b1b1b', w:'#fff6d6', g:'#3c6e47', b:'#8a5a2b', k:'#3b2716' }),
+  party: pixel([".....yy.....", ".....pp.....", "....pyyp....", "....pppp....", "...pyyyyp...", "...pppppp...", "..pyyyyyyp.."], { p:'#e8251a', y:'#f2c14e' }),
+  crown: pixel([".y...yy...y.", ".yy..yy..yy.", ".yyyyyyyyyy.", ".yryyybyyry.", ".yyyyyyyyyy."], { y:'#f2c14e', r:'#e8251a', b:'#6ab8ff' }),
+  wizard: pixel(["........kk..", ".......kbbk.", "......kbbyk.", ".....kbbbbk.", "....kbybbbk.", "...kbbbbybk.", "kkkkkkkkkkkk"], { k:'#1b140c', b:'#2a3f9a', y:'#f2c14e' }),
+  viking: pixel(["w..........w", "ww........ww", ".ww.ssss.ww.", "...ssssss...", "..ssSssssSs.", "kkkkkkkkkkkk"], { w:'#fff6d6', s:'#9aa3ad', S:'#5c6470', k:'#5c6470' }),
+  pirate: pixel(["...kkkkkk...", "..kkkkkkkk..", ".kkkkwwkkkk.", "kkkkkkkkkkkk"], { k:'#1b140c', w:'#ffffff' }),
+  shades: pixel([".kkkkkkkkkk.", ".kwkk..kwkk."], { k:'#0a0a0a', w:'#ffffff' }),
+  gpick: pixel(["..yyyyyy....", ".yy....yy...", "yy..nn..yy..", "y...nn...y..", "....nn......", "....nn......", "....nn......", "....nn......"], { y:'#f2c14e', n:'#8a5a2b' }),
+  beer: pixel(["..wwwww.....", ".wwwwwww....", ".nyyyyyn....", ".nyyyyynnn..", ".nyyyyyn.n..", ".nyyyyynnn..", ".nyyyyyn....", ".nnnnnnn...."], { w:'#fffaf0', y:'#f2c14e', n:'#8a5a2b' }),
+  rocket: pixel(["....y.......", ".r..y..r....", "..r.y.r.....", "yyyy.yyyy...", "..r.y.r.....", ".r..y..r....", "....y.......", "............"], { y:'#ffe27a', r:'#e8251a' }),
+});
+
+/* ---------- the gold wallet ---------- */
+let wallet = (() => { try { const v = parseInt(localStorage.getItem('dwarfos-gold')); return isFinite(v) ? v : 25; } catch { return 25; } })();
+const owned = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-owned')) || []; } catch { return []; } })());
+const saveWallet = () => { try { localStorage.setItem('dwarfos-gold', wallet); localStorage.setItem('dwarfos-owned', JSON.stringify([...owned])); } catch {} };
+$('#tray-crt').insertAdjacentHTML('beforebegin', `<button id="tray-gold" data-tip="Your gold. Click to visit the merchant" aria-label="Gold">${SPR.coin}<b></b></button>`);
+const goldEl = $('#tray-gold b');
+const showGold = () => { goldEl.textContent = wallet.toLocaleString('en-US'); if (wins.shop) wins.shop.refresh?.(); };
+$('#tray-gold').onclick = () => openApp('shop');
+function earn(n, why){
+  n = Math.round(n); if (!(n > 0)) return;
+  wallet += n; saveWallet(); showGold();
+  const f = document.createElement('div'); f.className = 'gold-pop'; f.textContent = `+${n} gold${why ? ' · ' + why : ''}`;
+  inner.appendChild(f); setTimeout(() => f.remove(), 1800);
+  tone(1568, .05, { vol:.025 }); tone(2093, .08, { vol:.025, when:.06 });
+  if (wallet >= 1000) unlock('rich');
+}
+function spend(n){ if (wallet < n) return false; wallet -= n; saveWallet(); showGold(); return true; }
+showGold();
+
+/* ---------- the merchant ---------- */
+const WARES = [
+  { id:'party',  slot:'hat',  name:'Party hat',        price:30,  blurb:'For dwarves who know how to celebrate. All of them.' },
+  { id:'shades', slot:'face', name:'Cool shades',      price:60,  blurb:'Too bright down here? No. But they look great.' },
+  { id:'viking', slot:'hat',  name:'Horned helm',      price:100, blurb:'Historically inaccurate. Emotionally accurate.' },
+  { id:'pirate', slot:'hat',  name:'Pirate hat',       price:120, blurb:'Arr. Now every tunnel is a sea.' },
+  { id:'wizard', slot:'hat',  name:'Wizard hat',       price:150, blurb:'+3 to compiling. Results not guaranteed.' },
+  { id:'gpick',  slot:'pick', name:'Golden pickaxe',   price:200, blurb:'For the little miner. Shiny AND useless. Perfect.' },
+  { id:'crown',  slot:'hat',  name:'King under the Mountain', price:300, blurb:'You own the whole mine now. Act like it.' },
+  { id:'beer',   use:true,    name:'A round of beer',  price:10,  blurb:'The dwarf drinks it. Immediately.' },
+  { id:'rocket', use:true,    name:'Box of fireworks', price:25,  blurb:'Twenty seconds of fireworks over the mine.' },
+  { id:'tnt',    use:true,    name:'Stick of dynamite',price:40,  blurb:'Blasts 25 blocks of the mine in one go. Stand back.' },
+];
+let fireworksUntil = 0;
+const USE = {
+  beer: () => { anim('hop'); remark(['*glug glug* AHHH. You are my favourite visitor.', 'Beer! You remembered!', 'Cheers! To deeper tunnels!'][Math.random() * 3 | 0]); tone(400, .2, { type:'sine', vol:.05, slide:200 }); },
+  rocket: () => { fireworksUntil = Date.now() + 20000; remark('Ooooh. Aaaah. Ooooh.'); },
+  tnt: () => { noise(.8, { vol:.3, freq:250 }); tone(60, .8, { type:'sawtooth', vol:.06, slide:30 }); wobble(); anim('shake'); mineDig(25, true); remark('KABOOM! ...I may have overdone it.', { mood:'angry' }); },
+};
+APPS.shop = { title:'Merchant.exe', icon:'gnome', w:560, h:560, fit:true,
+  render: () => `
+    <div class="shop-top">
+      <div class="shop-gnome">${SPR.gnome}</div>
+      <div class="shop-hi"><h1 class="np-h">Grimble's Wares</h1><p>"Finest goods under the mountain. No refunds. No questions. No haggling. Fine, a little haggling."</p></div>
+      <div class="shop-gold sunken">${SPR.coin}<b></b></div>
+    </div>
+    <div class="pane list sunken grow"><div class="rows shop-list"></div></div>
+    <div class="statusbar"><span class="thin-in msg">Earn gold in Dig, Dynamite, Minecart, Runeball, DeepDelve and mine events.</span></div>`,
+  mount: (body, win) => {
+    const list = body.querySelector('.shop-list'), msg = body.querySelector('.msg');
+    win.refresh = () => {
+      body.querySelector('.shop-gold b').textContent = wallet.toLocaleString('en-US');
+      list.innerHTML = WARES.map(w => {
+        const have = owned.has(w.id), on = w.slot && PREFS['wear_' + w.slot] === w.id;
+        const btn = w.use ? `<button class="btn98 raised" data-buy="${w.id}" ${wallet < w.price ? 'disabled' : ''}>Buy · ${w.price}</button>`
+          : have ? `<button class="btn98 raised${on ? ' on' : ''}" data-wear="${w.id}">${on ? 'Take off' : 'Wear'}</button>`
+          : `<button class="btn98 raised" data-buy="${w.id}" ${wallet < w.price ? 'disabled' : ''}>Buy · ${w.price}</button>`;
+        return `<div class="shop-row"><span class="shop-ic">${SPR[w.id]}</span><span class="shop-tx"><b>${esc(w.name)}</b><span>${esc(w.blurb)}</span></span>${btn}</div>`;
+      }).join('');
+    };
+    list.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const w = WARES.find(x => x.id === (b.dataset.buy || b.dataset.wear));
+      if (b.dataset.buy){
+        if (!spend(w.price)){ msg.textContent = 'Not enough gold. Go dig some!'; SFX.error(); return; }
+        SFX.chime(); unlock('shopper');
+        if (w.use){ USE[w.id](); msg.textContent = `Enjoy your ${w.name.toLowerCase()}!`; }
+        else { owned.add(w.id); saveWallet(); PREFS['wear_' + w.slot] = w.id; savePrefs(); applyPrefs(); msg.textContent = `${w.name}: bought and equipped!`; remark(pickLine('dressed')); }
+      } else {
+        PREFS['wear_' + w.slot] = PREFS['wear_' + w.slot] === w.id ? '' : w.id; savePrefs(); applyPrefs(); SFX.click();
+      }
+      win.refresh();
+    };
+    win.refresh();
+  } };
+LINES.react.shop = 'Grimble! Still selling that "authentic" mithril?';
+LINES.dressed = ['How do I look? Be honest. Actually, no, be nice.', 'Fabulous. Simply fabulous.', 'I feel taller already.', 'Do NOT tell the other dwarves about this.'];
+
+/* ---------- dressing the dwarf ---------- */
+const faceEl = document.createElement('span'); faceEl.className = 'face'; dwarfEl.appendChild(faceEl);
+function dressDwarf(ev){
+  const hat = PREFS.wear_hat || (ev === 'xmas' || ev === 'newyear' ? 'santa' : ev === 'halloween' || ev === 'befana' ? 'witch' : ev === 'pirate' ? 'pirate' : ev === 'carnival' ? 'party' : '');
+  const rows = { santa:5, witch:6, party:7, crown:5, wizard:7, viking:6, pirate:4 }[hat] || 5;
+  hatEl.innerHTML = hat ? SPR[hat] : ''; hatEl.className = 'hat'; hatEl.style.top = ((2 - rows) * 6.25) + '%';
+  faceEl.innerHTML = PREFS.wear_face ? SPR[PREFS.wear_face] : '';
+  mineDeco.pick = PREFS.wear_pick === 'gpick' ? '#f2c14e' : '#c9ced6';
+}
+
+/* ---------- random events in the mine ---------- */
+const fxLayer = document.createElement('div'); fxLayer.id = 'mine-fx'; mineLbl.after(fxLayer);
+const P_ = () => MC * MS;
+function dugSpot(){
+  if (!M) return null;
+  const spots = M.branches.flatMap(b => b.path).filter(([x, y]) => mIsDug(x, y));
+  return spots.length ? spots[Math.random() * spots.length | 0] : null;
+}
+const MINE_EVENTS = {
+  goldrush(){
+    const s = dugSpot(); if (!s) return;
+    const b = document.createElement('button'); b.className = 'fx-nugget'; b.setAttribute('aria-label', 'A gold nugget! Click it');
+    b.style.left = (s[0] * P_()) + 'px'; b.style.top = ((s[1] - 1) * P_()) + 'px';
+    b.onclick = () => { b.remove(); earn(15, 'gold rush'); coinShower(20); mineDig(3, true); remark('GOLD RUSH! Grab it, grab it!'); };
+    fxLayer.appendChild(b); setTimeout(() => b.remove(), 15000);
+    remark('Psst! Something is shining down in the tunnels...');
+  },
+  cavein(){
+    wobble(); noise(1.2, { vol:.12, freq:180 }); tone(50, 1, { type:'sine', vol:.25, slide:30 });
+    const W = desktop.clientWidth, H = desktop.clientHeight;
+    for (let i = 0; i < 26; i++){ const r = document.createElement('i'); r.className = 'coin rock'; r.style.left = Math.random() * W + 'px'; r.style.setProperty('--fall', (H + 24) + 'px'); r.style.animationDuration = (.8 + Math.random()) + 's'; r.style.animationDelay = Math.random() * .5 + 's'; desktop.appendChild(r); setTimeout(() => r.remove(), 3000); }
+    setTimeout(() => remark(['CAVE-IN! Everyone okay? ...I am okay.', 'Just the mountain settling. Totally normal. Probably.', 'That rumble? Nothing. Keep browsing.'][Math.random() * 3 | 0], { mood:'angry' }), 600);
+  },
+  star(){
+    if (!M) return;
+    const s = document.createElement('button'); s.className = 'fx-star'; s.setAttribute('aria-label', 'A shooting star! Make a wish');
+    const y = Math.random() * Math.max(30, M.surf * P_() * .5);
+    s.style.top = y + 'px'; s.style.left = '-40px'; fxLayer.appendChild(s);
+    requestAnimationFrame(() => { s.style.left = desktop.clientWidth + 40 + 'px'; s.style.top = y + 60 + 'px'; });
+    s.onclick = () => { s.remove(); earn(5, 'wish'); remark(['Wish granted: your code compiles first try. Once.', 'Wish granted: an extra beer, somewhere, someday.', 'Wish granted. Do not ask which one.'][Math.random() * 3 | 0]); };
+    setTimeout(() => s.remove(), 3200);
+  },
+  merchant(){
+    if (!M || fxLayer.querySelector('.fx-merchant')) return;
+    const g = document.createElement('button'); g.className = 'fx-merchant'; g.innerHTML = SPR.gnome; g.dataset.tip = 'Grimble the merchant. Click to shop';
+    const h = 14 * MS;
+    g.style.top = ((M.surf + 1) * P_() - h * 1.15) + 'px'; g.style.left = '-40px'; fxLayer.appendChild(g);
+    requestAnimationFrame(() => { g.style.left = desktop.clientWidth + 20 + 'px'; });
+    g.onclick = () => { openApp('shop'); remark('Grimble! Do NOT sell them the cursed hat.'); };
+    setTimeout(() => g.remove(), 46000);
+    remark('A travelling merchant up top! Click him before he leaves.');
+  },
+};
+(function eventLoop(){
+  setTimeout(() => {
+    if (state === 'desktop' && !document.hidden && PREFS.wall === 'mine' && saver.hidden && !bubbleHasChoices()){
+      const h = new Date().getHours(), night = h < 7 || h >= 20;
+      const pool = ['goldrush', 'goldrush', 'cavein', 'merchant', ...(night ? ['star', 'star'] : [])];
+      MINE_EVENTS[pool[Math.random() * pool.length | 0]]();
+    }
+    eventLoop();
+  }, 70000 + Math.random() * 80000);
+})();
+
+/* ---------- calendar extras ---------- */
+function easterOf(y){
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 114);
+  return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+}
+{
+  const now = new Date(); let e = easterOf(now.getFullYear());
+  if (e < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2)) e = easterOf(now.getFullYear() + 1);
+  const md = d => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const plus = n => new Date(e.getFullYear(), e.getMonth(), e.getDate() + n);
+  const prog = new Date(now.getFullYear(), 0, 256);
+  // Lunar New Year (table), SysAdmin Day = last Friday of July
+  const LNY = { 2026:'02-17', 2027:'02-06', 2028:'01-26', 2029:'02-13', 2030:'02-03', 2031:'01-23', 2032:'02-11' };
+  let ly = now.getFullYear(), lunar = new Date(ly + '-' + (LNY[ly] || '02-10') + 'T00:00');
+  if (lunar < new Date(now.getFullYear(), now.getMonth(), now.getDate())){ ly++; lunar = new Date(ly + '-' + (LNY[ly] || '02-10') + 'T00:00'); }
+  const sysadm = (() => { const d = new Date(now.getFullYear(), 6, 31); while (d.getDay() !== 5) d.setDate(d.getDate() - 1); return d; })();
+  EVENTS.push(
+    ['befana',      'La Befana',           '01-06', '01-06', 'The Befana flies over the mine with a sack of candy (and coal).'],
+    ['valentine',   "Valentine's Day",     '02-14', '02-14', 'Hearts float over the mine.'],
+    ['carnival',    'Carnevale',           md(plus(-52)), md(plus(-47)), 'Confetti everywhere. The dwarf wears a party hat.'],
+    ['easter',      'Easter',              md(e), md(plus(1)), 'Five eggs are hidden in the tunnels. Find them!'],
+    ['aprilfools',  "April Fools' Day",    '04-01', '04-01', 'Something is... backwards today.'],
+    ['ferragosto',  'Ferragosto',          '08-15', '08-15', 'Fireworks for the middle of summer.'],
+    ['programmers', "Programmers' Day",    md(prog), md(prog), 'Day 256 of the year. 256 gold for every visitor.'],
+    ['pirate',      'Talk Like a Pirate Day', '09-19', '09-19', 'Arr. The dwarf has a hat for this.'],
+    ['lunar',       'Lunar New Year',      md(lunar), md(lunar), 'Red lanterns rise over the mine.'],
+    ['leapday',     'Leap Day',            '02-29', '02-29', 'A bonus day. Bonus gold too.'],
+    ['piday',       'Pi Day',              '03-14', '03-14', '3.14159... digits float over the mine. Try PI in DwarfDOS.'],
+    ['stpatrick',   "St Patrick's Day",    '03-17', '03-17', 'Clovers everywhere, and the beer is green.'],
+    ['earthday',    'Earth Day',           '04-22', '04-22', 'The mine goes green. Well, greener.'],
+    ['liberazione', 'Festa della Liberazione', '04-25', '04-25', 'Tricolore confetti over the mine.'],
+    ['labour',      "Labour Day",          '05-01', '05-01', 'The little miner takes the day off. No digging today.'],
+    ['repubblica',  'Festa della Repubblica', '06-02', '06-02', 'The Frecce Tricolori fly over the mine.'],
+    ['solstice',    'Summer solstice',     '06-21', '06-21', 'The longest day. The sun is showing off.'],
+    ['sysadmin',    'SysAdmin Day',        md(sysadm), md(sysadm), 'Thank your sysadmin. The dwarf thanks you with gold.'],
+    ['wsolstice',   'Winter solstice',     '12-21', '12-21', 'The longest night. Extra stars.'],
+  );
+  SEASON_OPTS.push(['lunar', 'Lunar New Year'], ['piday', 'Pi Day'], ['stpatrick', "St Patrick's Day"], ['earthday', 'Earth Day'], ['liberazione', 'Festa della Liberazione'], ['labour', 'Labour Day'], ['repubblica', 'Festa della Repubblica'], ['solstice', 'Summer solstice'], ['sysadmin', 'SysAdmin Day'], ['leapday', 'Leap Day'], ['wsolstice', 'Winter solstice'], ['fullmoon', 'Full moon'], ['befana', 'La Befana'], ['valentine', "Valentine's Day"], ['carnival', 'Carnevale'], ['easter', 'Easter'], ['aprilfools', "April Fools' Day"], ['ferragosto', 'Ferragosto'], ['programmers', "Programmers' Day"], ['pirate', 'Pirate Day'], ['friday13', 'Friday the 13th']);
+  Object.assign(SEASON_HELLO, {
+    befana:"È arrivata la Befana! She brought candy. And a lump of coal for the bugs.",
+    valentine:"Happy Valentine's Day! I love you all. Almost as much as gold.",
+    carnival:'Carnevale! Every disguise is allowed. I am disguised as a dwarf.',
+    easter:'Happy Easter! I hid five eggs in the tunnels. Good luck finding them.',
+    aprilfools:'Nothing is different today. Nothing at all. Why do you ask?',
+    ferragosto:'Buon Ferragosto! Everyone is at the beach. Except me. I am in a hole.',
+    programmers:"Happy Programmers' Day! Day 256. Here, have 256 gold.",
+    pirate:'ARR! Welcome aboard the good ship Mine-y McMineface.',
+    friday13:'Friday the 13th... Did you hear that? Something meowed.',
+    lunar:'Happy Lunar New Year! I lit some lanterns. Only one caught fire.',
+    leapday:'Leap Day! A whole extra day of digging. Here is some bonus gold.',
+    piday:'Happy Pi Day! 3.14159265... I forget the rest. Try PI in DwarfDOS.',
+    stpatrick:"Happy St Patrick's Day! Why is my beer green? Never mind. Cheers!",
+    earthday:'Happy Earth Day! I love the Earth. I live INSIDE it.',
+    liberazione:'Buona Festa della Liberazione! Bella ciao from the mine.',
+    labour:'Happy Labour Day! The little miner is on strike. Rightly so.',
+    repubblica:'Buona Festa della Repubblica! Look up: the Frecce Tricolori!',
+    solstice:'Summer solstice! The longest day of the year. Way too much sun.',
+    sysadmin:'Happy SysAdmin Day! Have you hugged your sysadmin today? Here, gold.',
+    wsolstice:'Winter solstice. The longest night. My favourite.',
+    fullmoon:'Full moon tonight. The miners howl. AWOOOO. ...Sorry.',
+  });
+}
+const EVENT_PRIORITY = ['newyear', 'befana', 'lunar', 'xmas', 'halloween', 'easter', 'carnival', 'valentine', 'aprilfools', 'ferragosto', 'repubblica', 'liberazione', 'stpatrick', 'piday', 'labour', 'pirate', 'programmers', 'sysadmin', 'leapday', 'earthday', 'solstice', 'wsolstice', 'friday13', 'fullmoon'];
+const EVENT_SEASON = { lunar:'winter', piday:'spring', stpatrick:'spring', earthday:'spring', liberazione:'spring', labour:'spring', repubblica:'summer', solstice:'summer', sysadmin:'summer', leapday:'winter', wsolstice:'winter', halloween:'autumn', easter:'spring', aprilfools:'spring', ferragosto:'summer', pirate:'autumn', programmers:'autumn', valentine:'winter', carnival:'winter', befana:'winter', xmas:'winter', newyear:'winter' };
+// richer mood(): every event above, plus Friday the 13th
+mood = function(){
+  const d = new Date(), f = PREFS.season || 'auto';
+  if (f === 'auto'){
+    const ev = eventsOn(d); if (d.getDay() === 5 && d.getDate() === 13) ev.push('friday13');
+    if (moonPhase(d).full && (d.getHours() >= 18 || d.getHours() < 6)) ev.push('fullmoon');
+    return { season:seasonOf(d), event:EVENT_PRIORITY.find(e => ev.includes(e)) || null };
+  }
+  if (EVENT_PRIORITY.includes(f)) return { season:EVENT_SEASON[f] || seasonOf(d), event:f };
+  return { season:f, event:null };
+};
+
+// April Fools: every desktop label backwards, and Start says Stop
+function aprilFools(on){
+  document.querySelectorAll('.desk-icon span').forEach(s => { s.dataset.orig ??= s.textContent; s.textContent = on ? [...s.dataset.orig].reverse().join('') : s.dataset.orig; });
+  const t = [...$('#start').childNodes].find(n => n.nodeType === 3); if (t) t.textContent = on ? 'Stop' : 'Start';
+}
+// Easter: five eggs hidden in the tunnels
+function easterEggs(on){
+  fxLayer.querySelectorAll('.fx-egg').forEach(e => e.remove());
+  if (!on || !M) return;
+  const key = 'dwarfos-eggs-' + new Date().getFullYear();
+  let found = []; try { found = JSON.parse(localStorage.getItem(key)) || []; } catch {}
+  const R = mrand(4242), spots = M.branches.flatMap(b => b.path);
+  for (let i = 0; i < 5; i++){
+    if (found.includes(i)) continue;
+    const s = spots[(R() * spots.length) | 0]; if (!s) continue;
+    const b = document.createElement('button'); b.className = 'fx-egg'; b.style.setProperty('--c', ['#ff8ac8', '#6ab8ff', '#7ee07e', '#f2c14e', '#c58bff'][i]);
+    b.style.left = (s[0] * P_()) + 'px'; b.style.top = ((s[1]) * P_() - 6) + 'px'; b.setAttribute('aria-label', 'An Easter egg');
+    b.onclick = () => {
+      b.remove(); found.push(i); try { localStorage.setItem(key, JSON.stringify(found)); } catch {}
+      tone(1046, .1, { vol:.04 }); tone(1318, .12, { vol:.04, when:.08 });
+      if (found.length >= 5){ earn(50, 'egg hunt'); unlock('eggs'); remark('All five eggs! You are the best egg hunter in the mountain.'); }
+      else remark(`Egg ${found.length} of 5! Keep looking.`);
+    };
+    fxLayer.appendChild(b);
+  }
+}
+let lastEvent = null;
+const _seasonSync = seasonSync;
+seasonSync = function(){
+  if (!seasonReady) return;
+  const ev = mood().event;
+  dressDwarf(ev);
+  aprilFools(ev === 'aprilfools');
+  if (ev !== lastEvent){ lastEvent = ev; setTimeout(() => easterEggs(ev === 'easter'), 50); }
+  const once = (k, fn) => { k = 'dwarfos-' + k + '-' + new Date().getFullYear(); try { if (!localStorage.getItem(k)){ localStorage.setItem(k, '1'); setTimeout(fn, 3000); } } catch {} };
+  if (ev === 'sysadmin') once('sysadmin', () => earn(100, 'SysAdmin Day'));
+  if (ev === 'leapday') once('leap', () => earn(29, 'Leap Day'));
+  if (ev === 'programmers'){ const k = 'dwarfos-256-' + new Date().getFullYear(); try { if (!localStorage.getItem(k)){ localStorage.setItem(k, '1'); setTimeout(() => earn(256, "Programmers' Day"), 3000); } } catch {} }
+};
+
+/* ---------- desktop: drag icons, rubber band, right-click menu ---------- */
+const iconsEl = $('#icons');
+let iconPos = (() => { try { return JSON.parse(localStorage.getItem('dwarfos-icons')) || {}; } catch { return {}; } })();
+const saveIcons = () => { try { localStorage.setItem('dwarfos-icons', JSON.stringify(iconPos)); } catch {} };
+const labelOf = b => b.querySelector('span').dataset.orig || b.querySelector('span').textContent;
+function freeIcons(){
+  if (iconsEl.classList.contains('free')) return;
+  const d = desktop.getBoundingClientRect();
+  const pos = [...iconsEl.children].map(b => { const r = b.getBoundingClientRect(); return [r.left - d.left, r.top - d.top]; });
+  iconsEl.classList.add('free');
+  [...iconsEl.children].forEach((b, i) => { b.style.left = pos[i][0] + 'px'; b.style.top = pos[i][1] + 'px'; });
+}
+function arrangeIcons(){ iconPos = {}; saveIcons(); iconsEl.classList.remove('free'); [...iconsEl.children].forEach(b => { b.style.left = b.style.top = ''; }); }
+function applyIconPos(){
+  if (isMobile() || !Object.keys(iconPos).length){ if (isMobile()) { iconsEl.classList.remove('free'); [...iconsEl.children].forEach(b => b.style.left = b.style.top = ''); } return; }
+  freeIcons();
+  const W = desktop.clientWidth - 100, H = desktop.clientHeight - 100;
+  [...iconsEl.children].forEach(b => { const p = iconPos[labelOf(b)]; if (p){ b.style.left = Math.max(0, Math.min(W, p[0])) + 'px'; b.style.top = Math.max(0, Math.min(H, p[1])) + 'px'; } });
+}
+let swallowClick = false;
+document.addEventListener('click', e => { if (swallowClick){ swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+const BIN_LINES = ["It's load-bearing.", 'It is being used by a dwarf.', 'The dwarf is sitting on it.', 'Deleting this would void the warranty of the mountain.'];
+iconsEl.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.desk-icon'); if (!b || e.button !== 0 || e.pointerType !== 'mouse' || isMobile()) return;
+  const sx = e.clientX, sy = e.clientY; let dragging = false, ox = 0, oy = 0, start = null;
+  const move = ev => {
+    if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+    if (!dragging){ dragging = true; freeIcons(); ox = b.offsetLeft; oy = b.offsetTop; start = [ox, oy]; b.classList.add('dragging'); }
+    b.style.left = ox + ev.clientX - sx + 'px'; b.style.top = oy + ev.clientY - sy + 'px';
+  };
+  const up = () => {
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+    if (!dragging) return;
+    swallowClick = true; setTimeout(() => swallowClick = false, 0); b.classList.remove('dragging');
+    const bin = [...iconsEl.children].find(x => labelOf(x) === 'Recycle Bin'), br = bin.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (bin !== b && r.left < br.right - 20 && r.right > br.left + 20 && r.top < br.bottom - 20 && r.bottom > br.top + 20){
+      b.style.left = start[0] + 'px'; b.style.top = start[1] + 'px';
+      const name = labelOf(b);
+      dialog({ title:'Confirm File Delete', icon:'info', text:`Are you sure you want to send '${esc(name)}' to the Recycle Bin?`, buttons:[
+        { label:'Yes', action:() => setTimeout(() => dialog({ title:'Error Deleting File', icon:'error', text:`Cannot delete ${esc(name)}: ${BIN_LINES[Math.random() * BIN_LINES.length | 0]}` }), 150) }, { label:'No' }] });
+      return;
+    }
+    const x = Math.round(b.offsetLeft / 4) * 4, y = Math.round(b.offsetTop / 4) * 4;
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+    [...iconsEl.children].forEach(x2 => { iconPos[labelOf(x2)] = [x2.offsetLeft, x2.offsetTop]; }); saveIcons();
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+});
+// rubber-band selection on the empty desktop
+const isBg = t => t === desktop || t === mineCv || t === iconsEl || t.id === 'mine-labels' || t.id === 'mine-fx' || t.id === 'stars' || t.id === 'mountains';
+desktop.addEventListener('pointerdown', e => {
+  if (!isBg(e.target) || e.button !== 0 || e.pointerType !== 'mouse') return;
+  document.querySelectorAll('.desk-icon.sel').forEach(x => x.classList.remove('sel'));
+  const d = desktop.getBoundingClientRect(), sx = e.clientX - d.left, sy = e.clientY - d.top + desktop.scrollTop;
+  let band = null;
+  const move = ev => {
+    const x = ev.clientX - d.left, y = ev.clientY - d.top + desktop.scrollTop;
+    if (!band){ if (Math.hypot(x - sx, y - sy) < 5) return; band = document.createElement('div'); band.className = 'band'; desktop.appendChild(band); }
+    const l = Math.min(x, sx), t = Math.min(y, sy), w = Math.abs(x - sx), h = Math.abs(y - sy);
+    Object.assign(band.style, { left:l + 'px', top:t + 'px', width:w + 'px', height:h + 'px' });
+    document.querySelectorAll('.desk-icon').forEach(ic => { const r = ic.getBoundingClientRect(), il = r.left - d.left, it = r.top - d.top + desktop.scrollTop; ic.classList.toggle('sel', il < l + w && il + r.width > l && it < t + h && it + r.height > t); });
+  };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); if (band){ band.remove(); swallowClick = true; setTimeout(() => swallowClick = false, 0); } };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+});
+// right-click (or long-press) context menu
+const ctxEl = document.createElement('div'); ctxEl.className = 'ctxmenu raised'; ctxEl.hidden = true; inner.appendChild(ctxEl);
+let folders = 0;
+const CTX = [
+  ['Arrange Icons', () => { arrangeIcons(); remark('Tidy. I like tidy.'); }],
+  ['Refresh', () => { desktop.classList.remove('refresh'); void desktop.offsetWidth; desktop.classList.add('refresh'); if (Math.random() < .3) remark('Refreshing! Like a cold beer.'); }],
+  ['New Folder', () => {
+    folders++; const name = folders === 1 ? 'New Folder' : `New Folder (${folders})`;
+    iconsEl.insertAdjacentHTML('beforeend', `<button class="desk-icon" data-err="This folder is empty. Like my beer mug." data-name="${name}">${SPR.folder}<span>${name}</span></button>`);
+    if (iconsEl.classList.contains('free')){ const b = iconsEl.lastElementChild; b.style.left = (40 + folders * 20) + 'px'; b.style.top = (60 + folders * 20) + 'px'; }
+    if (folders === 3) remark('Three empty folders? What are you, a project manager?');
+  }],
+  null,
+  ['Visit the merchant...', () => openApp('shop')],
+  ['Ask the dwarf...', () => dwarfMenu()],
+  null,
+  ['Properties', () => openApp('display')],
+];
+function openCtx(cx, cy){
+  ctxEl.innerHTML = CTX.map((c, i) => c ? `<button class="mi" data-c="${i}">${c[0]}</button>` : '<hr>').join('');
+  ctxEl.hidden = false;
+  const r = inner.getBoundingClientRect(), sc = r.width / inner.offsetWidth || 1;
+  let x = (cx - r.left) / sc, y = (cy - r.top) / sc;
+  x = Math.min(x, inner.clientWidth - ctxEl.offsetWidth - 4); y = Math.min(y, inner.clientHeight - ctxEl.offsetHeight - 34);
+  ctxEl.style.left = x + 'px'; ctxEl.style.top = y + 'px';
+}
+ctxEl.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; ctxEl.hidden = true; SFX.click(); CTX[+b.dataset.c][1](); };
+desktop.addEventListener('contextmenu', e => { if (!isBg(e.target)) return; e.preventDefault(); openCtx(e.clientX, e.clientY); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.ctxmenu')) ctxEl.hidden = true; }, true);
+let lpT = 0;
+desktop.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' || !isBg(e.target)) return;
+  const x = e.clientX, y = e.clientY; clearTimeout(lpT);
+  lpT = setTimeout(() => { openCtx(x, y); navigator.vibrate?.(15); }, 600);
+  const cancel = () => { clearTimeout(lpT); removeEventListener('pointerup', cancel); removeEventListener('pointermove', mv); };
+  const mv = ev => { if (Math.hypot(ev.clientX - x, ev.clientY - y) > 10) cancel(); };
+  addEventListener('pointerup', cancel); addEventListener('pointermove', mv);
+});
+addEventListener('resize', () => setTimeout(applyIconPos, 300));
+applyIconPos();
+
+
+/* ---------- the real moon, and moments of the day ---------- */
+function moonPhase(d = new Date()){
+  const p = (((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1 + 1) % 1;
+  const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
+  return { p, name:names[Math.round(p * 8) % 8], full:Math.abs(p - .5) < .034 };
+}
+const MOMENTS = [
+  ['11:11', () => { remark('11:11. Make a wish! Quick, before it is 11:12.'); MINE_EVENTS.star(); }],
+  ['12:34', () => remark('12:34. One, two, three, four. Very satisfying.')],
+  ['13:37', () => { remark('13:37. LEET TIME. I am in. Hacking the mainframe.'); inner.classList.add('leet'); setTimeout(() => inner.classList.remove('leet'), 8000); }],
+  ['17:00', () => { anim('hop'); remark("17:00. Beer o'clock! Pickaxes down, mugs up."); }],
+  ['00:00', () => { remark('Midnight. The mine is quiet. Too quiet.'); tone(523, .6, { type:'sine', vol:.05 }); tone(392, .9, { type:'sine', vol:.05, when:.6 }); }],
+];
+const momentsDone = new Set();
+setInterval(() => {
+  if (state !== 'desktop' || document.hidden) return;
+  const d = new Date(), hm = d.toTimeString().slice(0, 5), key = d.toDateString() + hm;
+  const m = MOMENTS.find(x => x[0] === hm);
+  if (m && !momentsDone.has(key)){ momentsDone.add(key); m[1](); unlock('moment'); }
+  const wk = d.toDateString();
+  if (d.getDay() === 5 && d.getHours() >= 15 && !momentsDone.has('fri' + wk)){ momentsDone.add('fri' + wk); remark('Friday afternoon. Remember: no deploys on Friday. NONE.'); }
+  if (d.getDay() === 1 && d.getHours() < 11 && !momentsDone.has('mon' + wk)){ momentsDone.add('mon' + wk); remark(['*yaaawn* Monday already? Five more minutes... zzz.', 'Mmh? Oh. Monday. I was resting my eyes. Totally awake now. Zzz...', 'Coffee. Need coffee. Or a very small nap on this rock.'][Math.random() * 3 | 0], { mood:'sleepy' }); }
+}, 15000);
+seasonSync();
 // first load: skip the boot if already seen in this session
 let seen = false;
 try { seen = sessionStorage.getItem('dwarfos-booted') === '1'; } catch {}
