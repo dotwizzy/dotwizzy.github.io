@@ -452,7 +452,26 @@
     .tb-btn{width:28px;height:24px}
     .list.details .hdr.cols,.list.details .lrow{grid-template-columns:minmax(0,1fr) 92px 50px}
     .list.details .hdr span:nth-child(4),.list.details .lrow>span:nth-child(4){display:none}
+    .win:not(.dialog){position:fixed;height:calc(100% - 44px)!important}
+    .shade{position:fixed;bottom:44px}
+    .toast{position:fixed}
+    #desktop #dwarf{position:fixed;bottom:50px}
+    #desktop #bubble{position:fixed;bottom:60px}
   }
+
+  /* ---------- Living mine wallpaper ---------- */
+  .wall-mine{background:#120c09}
+  #mine{position:absolute;left:0;top:0;image-rendering:pixelated;display:none}
+  #mine-labels{position:absolute;inset:0;pointer-events:none;display:none}
+  .wall-mine #mine,.wall-mine #mine-labels{display:block}
+  .msign{position:absolute;background:#5e3112;color:var(--r,#f2c14e);font:9px/1 'Press Start 2P';padding:5px 6px 4px;box-shadow:inset 0 0 0 1px #2a1d12,inset 2px 2px #8a5a2b,2px 2px 0 rgba(0,0,0,.5);white-space:nowrap}
+  .msign.l{transform:translateX(-100%)}
+  .msign.big{color:#fff1a8;font-size:8px;line-height:1.3;text-align:center;padding:6px 8px 4px}
+  .msign.big small{display:block;font:17px/1 'VT323',monospace;color:#f2c14e;margin-top:2px}
+  .mroom{position:absolute;transform:translateX(-50%);pointer-events:auto;background:rgba(14,9,7,.82);color:#fff6d6;border:1px solid #f2c14e;font:17px/1 'VT323',monospace;padding:2px 7px 3px;white-space:nowrap}
+  .mroom:hover,.mroom:focus-visible{background:#f2c14e;color:#1b140c;outline:none}
+  .mroom.future{border-style:dashed;border-color:#9cf;color:#cfe8ff;pointer-events:none}
+  @media (max-width:768px),(max-height:500px){#desktop{overflow-x:hidden}}
 
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
@@ -1024,6 +1043,7 @@ const TROPHIES = [
   ['cart',     'Gold rush',          'Haul 100 gold in Minecart.exe.'],
   ['artist',   'Starving artist',    'Hang your own painting on the desktop.'],
   ['off',      'Goodnight',          'Shut the computer down properly.'],
+  ['rockbottom','Rock bottom',       'Help the little miner dig out the whole mine.'],
 ];
 const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
 const toastQ = [];
@@ -1052,7 +1072,7 @@ function flushToasts(){
 /* ==========================================================
    PREFS & SOUND
    ========================================================== */
-const PREFS = Object.assign({ wall:'night', crt:true, frame:true, sound:true, tint:'none', theme:'classic' },
+const PREFS = Object.assign({ wall:'mine', crt:true, frame:true, sound:true, tint:'none', theme:'classic' },
   (() => { try { return JSON.parse(localStorage.getItem('dwarfos-prefs')) || {}; } catch { return {}; } })());
 const savePrefs = () => { try { localStorage.setItem('dwarfos-prefs', JSON.stringify(PREFS)); } catch {} };
 
@@ -1230,7 +1250,7 @@ const APPS = {
       <div class="grow" style="overflow:auto">
         <div class="mini-mon raised"><div class="mini-scr sunken wall-${PREFS.wall}"></div></div>
         <div class="group"><span class="lg">Wallpaper</span><div class="walls">
-          ${[['teal','Classic teal'],['night','Night mine'],['tiles','Pickaxes'],['navy','Midnight'],['dither','Gold vein'], ...(customImg() ? [['custom','My painting']] : [])].map(([v,l]) =>
+          ${[['mine','Living mine'],['teal','Classic teal'],['night','Night mine'],['tiles','Pickaxes'],['navy','Midnight'],['dither','Gold vein'], ...(customImg() ? [['custom','My painting']] : [])].map(([v,l]) =>
             `<label><input type="radio" name="wall" value="${v}" ${PREFS.wall === v ? 'checked' : ''}>${l}</label>`).join('')}
         </div></div>
         <div class="group"><span class="lg">Theme</span>
@@ -1624,6 +1644,14 @@ function mountDos(body){
     joke: () => print(pickLine('jokes')),
     matrix: () => { print('Wake up, dwarf...'); setTimeout(runeRain, 700); },
     dial: () => dialUp(print),
+    mine: () => {
+      if (!M) return print('No mine down here yet. Try a bigger screen.', 'err');
+      const N = M.order.length, deep = Math.max(0, ...M.order.slice(0, mineDug).map(k => k / M.cols | 0)) - M.surf;
+      print(` DWARF MINE CO. survey\n\n  Dug ........ ${Math.round(mineDug / N * 100)}%  (${mineDug} of ${N} blocks)\n  Depth ...... ${deep * 2} m\n  Chambers ... ${M.rooms.filter(r => mineDug >= r.end).length} of ${M.rooms.length} opened\n\n` +
+        M.branches.map(b => { const k = b.path.filter(([x, y]) => mIsDug(x, y)).length / Math.max(1, b.path.length); return `  ${b.sk.code.padEnd(4)} ${'█'.repeat(Math.round(k * 12)).padEnd(12, '░')}  ${esc(b.sk.name)}`; }).join('\n') +
+        '\n\nThe miner digs while you watch. Click him to cheer him on.');
+      if (PREFS.wall !== 'mine') print('Tip: Settings > Wallpaper > Living mine.');
+    },
     trophies: () => { print(`${got.size} of ${TROPHIES.length} trophies found.`); openApp('trophies'); },
   };
   CMDS.modem = CMDS.dial; CMDS.ls = CMDS.dir; CMDS.clear = CMDS.cls; CMDS.contacts = CMDS.contact; CMDS.skill = CMDS.skills; CMDS.deltree = CMDS.del;
@@ -1817,6 +1845,7 @@ async function dig(times = 3){
     setFrame('down'); tone(2400, .05, { vol:.025 }); noise(.05, { freq:5000, vol:.03 }); await wait(220);
   }
   setFrame('idle'); dwBusy = false;
+  mineDig(times * 2);
 }
 
 /* --- speech bubble --- */
@@ -1964,6 +1993,7 @@ function applyPrefs(){
   const wp = PREFS.wall === 'custom' ? customImg() : null;
   desktop.style.backgroundImage = wp ? `url("${wp}")` : '';
   ['amber', 'green', 'mono'].forEach(t => inner.classList.toggle('tint-' + t, PREFS.tint === t));
+  mineSync();
   THEMES.forEach(([t]) => inner.classList.toggle('theme-' + t, PREFS.theme === t && t !== 'classic'));
   $('#tray-snd').innerHTML = PREFS.sound ? SPR.spkOn : SPR.spkOff;
 }
@@ -2116,7 +2146,7 @@ function mountDig(body){
     if (hp > 0){ t.className = 'tile c' + Math.min(2, 3 - hp); return; }
     const i = +t.dataset.loot, [glyph, pts, , txt, cls] = LOOT[i];
     t.className = 'tile dug ' + cls; t.textContent = glyph; t.setAttribute('aria-label', txt);
-    gold += pts; gEl.textContent = gold; msg.textContent = txt; left--;
+    gold += pts; gEl.textContent = gold; msg.textContent = txt; left--; mineDig(1);
     if (cls === 'mithril'){ coinShower(30); remark('MITHRIL?! Okay, you can stay.'); }
     else if (cls === 'bug' && Math.random() < .4) remark('Ugh, bugs. Even down here.');
     if (!left){
@@ -2288,7 +2318,7 @@ function mountSweeper(body){
     left.textContent = pad(0);
     const s = (Date.now() - t0) / 1000 | 0;
     msg.textContent = `Field cleared in ${s} seconds!`;
-    SFX.chime(); unlock('sweeper');
+    SFX.chime(); unlock('sweeper'); mineDig(40, true);
     remark(s < 60 ? 'Fast hands! Are you SURE you are not a dwarf?' : 'All dynamite found. My beard is safe.');
   }
   function toggleFlag(i){
@@ -2634,6 +2664,320 @@ if (seen){
   if (deep) openApp(deep[0], null, { path:deep[1] }); else { reacted.add('about'); openApp('about'); greet(); }
 }
 else { showOff(false); setLed('standby'); }
+/* ==========================================================
+   LIVING MINE: the wallpaper is a cross-section of the dwarf's mine.
+   Every skill digs a tunnel off the main shaft (longer = higher level,
+   coloured by rarity); every project is a chamber on the tunnel of its
+   main skill, sized by its repo. A tiny miner digs it out block by block.
+   ========================================================== */
+var mineReady = false;
+const MC = 4, MS = 3;   // one block = 4 art pixels, one art pixel = 3 screen pixels
+const mineCv = document.createElement('canvas'), mineLbl = document.createElement('div');
+mineCv.id = 'mine'; mineLbl.id = 'mine-labels';
+desktop.prepend(mineLbl); desktop.prepend(mineCv);
+const mineG = mineCv.getContext('2d');
+const strHash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const mrand = seed => { let s = seed % 2147483646 + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+let M = null, mineDug = 0, mineStatic = document.createElement('canvas'), mineQueue = 0, mineLoud = false, mineSaved = 0;
+let mineFrac = (() => { try { const v = parseFloat(localStorage.getItem('dwarfos-mine')); return isFinite(v) ? v : .38; } catch { return .38; } })();
+const mineDust = [], mineLamps = [];
+let mineTick = 0, mineSwing = 0;
+LINES.cheer = ["Thanks! That's the spirit!", 'Faster? FASTER?! Fine!', '*tink tink tink* Look at me go!', 'Every block counts. Especially the shiny ones.'];
+
+function mineBuild(){
+  const B = MC * MS, vw = desktop.clientWidth, vh = desktop.clientHeight;
+  const cols = Math.ceil(vw / B), mobile = isMobile();
+  let rows = Math.ceil(vh / B), surf = Math.max(5, Math.round(rows * .16));
+  if (mobile){
+    // phones: the icons sit in the sky, the mine opens below them and you scroll down into it
+    const ic = $('#icons');
+    surf = Math.ceil((ic.offsetTop + ic.offsetHeight) / B) + 6;
+    rows = surf + Math.max(42, Math.ceil(vh * .95 / B));
+  }
+  if (cols < 12 || rows < 16) return null;
+  const R = mrand(strHash(JSON.stringify([SKILLS, PROJECTS.map(p => [p.id, p.skills.map(s => s[0])])])) + cols * 7919 + rows);
+  const ex = mobile ? (cols >> 1) - 1 : Math.max(24, Math.round(cols * .34));
+  const bottom = rows - 3;
+  const idx = new Int32Array(cols * rows).fill(-1), order = [];
+  const carve = (x, y) => {
+    if (x < 1 || x >= cols - 1 || y <= surf || y >= rows - 1) return;
+    const k = y * cols + x; if (idx[k] < 0){ idx[k] = order.length; order.push(k); }
+  };
+  const branches = [], rooms = [], ores = [], supports = [];
+  for (let y = surf + 1; y <= surf + 2; y++) for (let x = ex - 1; x <= ex + 2; x++) carve(x, y);
+  const skills = [...SKILLS].sort((a, b) => b.lvl - a.lvl);
+  const gap = (bottom - surf - 8) / skills.length;
+  let sy = surf + 1;
+  skills.forEach((sk, i) => {
+    const by = Math.round(surf + 5 + gap * i + gap * .45);
+    for (; sy <= by; sy++){ carve(ex, sy); carve(ex + 1, sy); }
+    const right = mobile ? i % 2 === 0 : i % 3 !== 1;
+    const space = right ? cols - ex - 6 : ex - 5;
+    const len = Math.max(5, Math.round(space * (.35 + .12 * sk.lvl) * (.85 + R() * .15)));
+    const dir = right ? 1 : -1, band = Math.max(1, Math.floor(gap / 3)), path = [];
+    let x = right ? ex + 2 : ex - 1, y = by;
+    for (let s = 0; s < len && x > 1 && x < cols - 2; s++){
+      carve(x, y); carve(x, y - 1); path.push([x, y]);
+      if (s % 7 === 4) supports.push([x, y]);
+      if (s > 2 && R() < .16){
+        const ny = y + (R() < .5 ? -1 : 1);
+        if (Math.abs(ny - by) <= band && ny - 1 > surf + 2 && ny < bottom - 1){ y = ny; carve(x, y); carve(x, y - 1); }
+      }
+      x += dir;
+    }
+    const r = RARITY[sk.lvl];
+    branches.push({ sk, color:r.c, path, right });
+    for (let k = 0; k < 5 + sk.lvl * 2 && path.length; k++){
+      const p = path[R() * path.length | 0];
+      ores.push({ x:p[0] + (R() * 7 | 0) - 3, y:p[1] + (R() < .5 ? -3 - (R() * 3 | 0) : 2 + (R() * 3 | 0)), c:r.c });
+    }
+    const projs = PROJECTS.filter(p => p.skills[0]?.[0] === sk.code);
+    projs.forEach((p, j) => {
+      const a = path[Math.min(path.length - 1, Math.round((path.length - 1) * (j + 1) / (projs.length + .6)))]; if (!a) return;
+      const size = p.stats?.size || 300;
+      const rx = Math.max(3, Math.min(6, Math.round(Math.log10(size + 10) + .5))), ry = rx > 4 ? 3 : 2;
+      let down = (j + i) % 2 === 0;
+      let cy = down ? a[1] + 3 + ry : a[1] - 4 - ry;
+      if (cy - ry <= surf + 2 || cy + ry >= bottom){ down = !down; cy = down ? a[1] + 3 + ry : a[1] - 4 - ry; }
+      if (cy - ry <= surf + 2 || cy + ry >= bottom) return;
+      if (down) for (let yy = a[1] + 1; yy < cy - ry + 1; yy++) carve(a[0], yy);
+      else for (let yy = a[1] - 2; yy > cy + ry - 1; yy--) carve(a[0], yy);
+      const start = order.length;
+      for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++)
+        if (xx * xx / (rx * rx) + yy * yy / (ry * ry) <= 1.05) carve(a[0] + xx, cy + yy);
+      rooms.push({ p, cx:a[0], cy, rx, ry, start, end:order.length,
+        colors:p.skills.map(s => RARITY[(SKILLS.find(k => k.code === s[0]) || { lvl:1 }).lvl].c) });
+    });
+  });
+  for (; sy <= bottom; sy++){ carve(ex, sy); carve(ex + 1, sy); }
+  { // the deepest chamber, waiting for the next project
+    const cy = bottom - 2, start = order.length;
+    for (let yy = -2; yy <= 1; yy++) for (let xx = -4; xx <= 5; xx++) if (xx * xx / 25 + yy * yy / 4 <= 1.05) carve(ex + xx, cy + yy);
+    rooms.push({ p:null, cx:ex + 1, cy, rx:4, ry:2, start, end:order.length, colors:['#e8f4ff', '#9cf'] });
+  }
+  return { cols, rows, surf, ex, idx, order, branches, rooms, ores, supports, mobile };
+}
+
+const mIsDug = (x, y) => { const m = M; if (x < 0 || y < 0 || x >= m.cols || y >= m.rows) return false; const v = m.idx[y * m.cols + x]; return v >= 0 && v < mineDug; };
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const ABGR = c => { const n = parseInt(c.slice(1), 16); return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
+
+function mineRender(){
+  const m = M; if (!m) return;
+  const W = m.cols * MC, H = m.rows * MC, G = (m.surf + 1) * MC;
+  mineStatic.width = W; mineStatic.height = H;
+  const g = mineStatic.getContext('2d'), img = g.createImageData(W, H), d = new Uint32Array(img.data.buffer);
+  const STRATA = [['#7a5432', '#6b4a2b', '#5e3f24'], ['#5e3f26', '#523620', '#47301c'], ['#4a3a30', '#41332a', '#382c25'],
+                  ['#3a2e29', '#332824', '#2b221e'], ['#29201c', '#231b18', '#1c1513']].map(a => a.map(ABGR));
+  const TUN = ['#21180f', '#1b130d', '#170f0b'].map(ABGR), GRASS = ['#5a9a3a', '#4a8a3a', '#3c6e47'].map(ABGR);
+  const hour = new Date().getHours(), night = hour < 7 || hour >= 20, dusk = (hour >= 18 && hour < 20) || hour === 7;
+  const SKY = (night ? ['#0b0718', '#140c2a', '#24163d', '#36204f'] : dusk ? ['#36204f', '#8a3b2e', '#c45a2e', '#e0782f'] : ['#3f7fc8', '#5b96d8', '#7fb4e6', '#a8d0f0']).map(ABGR);
+  const wave = new Float32Array(W);
+  for (let x = 0; x < W; x++) wave[x] = Math.sin(x * .07 + 1.3) * .1 + Math.sin(x * .021) * .18;
+  for (let py = 0; py < H; py++){
+    const cy = py / MC | 0, row = py * W;
+    for (let px = 0; px < W; px++){
+      const n = ((px * 73856093) ^ (py * 19349663)) >>> 0;
+      let c;
+      if (py < G){
+        const t = py / G * 4 + BAYER[(py & 3) * 4 + (px & 3)] / 16 - .5;
+        c = SKY[Math.max(0, Math.min(3, Math.floor(t)))];
+      } else {
+        const v = M.idx[cy * m.cols + (px / MC | 0)];
+        if (v >= 0 && v < mineDug) c = TUN[n % 3];
+        else if (py - G < 2 + (n % 2)) c = GRASS[n % 3];
+        else c = STRATA[Math.max(0, Math.min(4, ((py - G) / (H - G)) * 5 + wave[px] | 0))][n % 3];
+      }
+      d[row + px] = c;
+    }
+  }
+  // lit rock faces around every dug block
+  const FACE = { up:ABGR('#0c0806'), down:ABGR('#6b5238'), side:ABGR('#4f3b28') };
+  for (let k = 0; k < mineDug; k++){
+    const cell = m.order[k], cx = cell % m.cols, cy = cell / m.cols | 0, x0 = cx * MC, y0 = cy * MC;
+    if (!mIsDug(cx, cy - 1)) for (let i = 0; i < MC; i++) d[y0 * W + x0 + i] = FACE.up;
+    if (!mIsDug(cx, cy + 1)) for (let i = 0; i < MC; i++) d[(y0 + MC - 1) * W + x0 + i] = FACE.down;
+    if (!mIsDug(cx - 1, cy)) for (let i = 0; i < MC; i++) d[(y0 + i) * W + x0] = FACE.side;
+    if (!mIsDug(cx + 1, cy)) for (let i = 0; i < MC; i++) d[(y0 + i) * W + x0 + MC - 1] = FACE.side;
+  }
+  g.putImageData(img, 0, 0);
+  const px = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  // sky: stars or sun, far hills
+  const R = mrand(99);
+  if (night) for (let i = 0; i < W / 9; i++) px(R() < .2 ? '#fff6d6' : '#9d8fc0', R() * W | 0, R() * (G - 8) | 0);
+  const sx = W * (m.mobile ? .86 : .78) | 0, syy = m.mobile ? G - 30 : Math.max(3, G * .25 | 0);
+  if (night){ px('#fff1a8', sx, syy, 6, 6); px('#fff1a8', sx - 1, syy + 1, 8, 4); px('#140c2a', sx + 3, syy, 4, 4); }
+  else { px('#ffe27a', sx - 1, syy, 8, 6); px('#ffe27a', sx, syy - 1, 6, 8); px('#fff6c0', sx + 1, syy + 1, 3, 3); }
+  for (let x = 0; x < W; x++){
+    const h = 5 + Math.sin(x / 17) * 3 + Math.sin(x / 6.3) * 1.5;
+    px(night ? '#24163d' : dusk ? '#5a2a45' : '#5f8fb8', x, G - h | 0, 1, h | 0);
+  }
+  // headframe over the shaft, and the dwarf's hut
+  const hx = m.ex * MC, top = Math.max(2, G - 20);
+  px('#5e3112', hx - 3, top, 2, G - top); px('#5e3112', hx + 9, top, 2, G - top);
+  px('#8a5a2b', hx - 4, top, 16, 2); px('#8a5a2b', hx - 2, top + 8, 12, 1);
+  for (let i = 0; i < 7; i++){ px('#5e3112', hx + 1 + i, top + 2 + Math.abs(3 - i) * 0, 1, 1); }
+  px('#9aa3ad', hx + 2, top - 4, 5, 1); px('#9aa3ad', hx + 1, top - 3, 1, 3); px('#9aa3ad', hx + 7, top - 3, 1, 3); px('#9aa3ad', hx + 2, top - 1, 5, 1); px('#5c6470', hx + 4, top - 2, 1, 1);
+  px('#3b2716', hx + 4, top + 2, 1, G - top - 2);
+  const cx0 = hx - (m.mobile ? 30 : 40);
+  if (cx0 > 4){
+    px('#8a5a2b', cx0, G - 10, 18, 10); px('#5e3112', cx0, G - 10, 18, 1);
+    for (let i = 0; i < 6; i++) px('#a8541a', cx0 - 2 + i, G - 11 - i, 22 - i * 2, 1);
+    px('#3b2716', cx0 + 3, G - 6, 4, 6);
+    px(night || dusk ? '#ffd56a' : '#1c140f', cx0 + 11, G - 7, 4, 3);
+    px('#5c6470', cx0 + 13, G - 19, 3, 4);
+  }
+  // ladder down the shaft, rails and timber supports in the tunnels
+  for (let k = 0; k < mineDug; k++){
+    const cell = m.order[k], cx = cell % m.cols, cy = cell / m.cols | 0;
+    if (cx === m.ex && cy > m.surf + 2 && mIsDug(cx + 1, cy)){
+      px('#8a5a2b', cx * MC + 1, cy * MC, 1, MC); px('#8a5a2b', cx * MC + 6, cy * MC, 1, MC); px('#a8741a', cx * MC + 1, cy * MC + 2, 6, 1);
+    }
+  }
+  m.branches.forEach(b => b.path.forEach(([x, y], i) => {
+    if (!mIsDug(x, y)) return;
+    px('#7a8590', x * MC, y * MC + 2, MC, 1); if (i % 2) px('#5e3112', x * MC + 1, y * MC + 3, 2, 1);
+  }));
+  mineLamps.length = 0;
+  m.supports.forEach(([x, y]) => {
+    if (!mIsDug(x, y) || !mIsDug(x, y - 1)) return;
+    px('#8a5a2b', x * MC, (y - 1) * MC, 1, MC * 2 - 1); px('#8a5a2b', x * MC + 3, (y - 1) * MC, 1, MC * 2 - 1);
+    px('#a8741a', x * MC - 1, (y - 1) * MC, MC + 2, 1);
+    mineLamps.push([x * MC + 2, (y - 1) * MC + 2]);
+  });
+  // ore veins: dull in the rock, bright once a tunnel reaches them
+  m.ores.forEach(o => {
+    if (o.x < 1 || o.y <= m.surf + 1 || o.x >= m.cols - 1 || o.y >= m.rows - 1 || mIsDug(o.x, o.y)) return;
+    let near = false;
+    for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) if (mIsDug(o.x + dx, o.y + dy)){ near = true; break; }
+    const x = o.x * MC + 1, y = o.y * MC + 1;
+    g.globalAlpha = near ? 1 : .35; px(o.c, x, y, 2, 2); px(o.c, x - 1, y + 1, 1, 1); px(o.c, x + 2, y, 1, 1);
+    if (near) px('#ffffff', x, y, 1, 1);
+    g.globalAlpha = 1; o.lit = near;
+  });
+  // finished chambers show their loot: crystals in the project's skill colours, and a chest
+  m.rooms.forEach(r => {
+    if (mineDug < r.end) return;
+    let fy = r.cy; while (mIsDug(r.cx, fy + 1)) fy++;
+    const floor = fy * MC + MC - 1, x0 = r.cx * MC;
+    r.colors.forEach((c, i) => {
+      const cxp = x0 + (i % 2 ? 1 : -1) * (5 + i * 3) - 1;
+      px(c, cxp, floor - 5 - (i % 2), 2, 5 + (i % 2)); px(c, cxp - 1, floor - 3, 1, 3); px(c, cxp + 2, floor - 2, 1, 2); px('#ffffff', cxp, floor - 4 - (i % 2), 1, 1);
+    });
+    if (r.p){ px('#5e3112', x0 - 2, floor - 4, 6, 4); px('#8a5a2b', x0 - 2, floor - 4, 6, 1); px('#f2c14e', x0, floor - 3, 2, 1); }
+    else { px('#e8f4ff', x0 - 1, floor - 3, 3, 3); px('#9cf', x0 - 2, floor - 2, 1, 2); px('#9cf', x0 + 2, floor - 2, 1, 2); }
+  });
+  mineCv.width = W; mineCv.height = H;
+  mineCv.style.width = W * MS + 'px'; mineCv.style.height = H * MS + 'px';
+  mineLabelsDraw();
+}
+
+function mineLabelsDraw(){
+  const m = M, P = MC * MS, pct = Math.round(mineDug / m.order.length * 100), taken = [];
+  const free = (x, y, w, hh = 22) => {
+    for (let i = 0; i < 8 && taken.some(t => x < t[0] + t[2] && x + w > t[0] && y < t[1] + t[3] && y + hh > t[1]); i++) y += 24;
+    taken.push([x, y, w, hh]); return y;
+  };
+  const sx = Math.max(4, Math.min((m.ex + 4) * P, desktop.clientWidth - 140));
+  let h = `<div class="msign big" style="left:${sx}px;top:${Math.max(4, (m.surf - 4) * P)}px">DWARF MINE CO.<small>${pct}% dug</small></div>`;
+  m.branches.forEach(b => {
+    const p = b.path[0]; if (!p || !mIsDug(p[0], p[1])) return;
+    h += `<span class="msign${b.right ? '' : ' l'}" style="--r:${b.color};left:${(p[0] + (b.right ? 1 : 0)) * P}px;top:${(p[1] - 2) * P - 18}px">${esc(b.sk.code)}</span>`;
+  });
+  m.rooms.forEach(r => {
+    const done = (mineDug - r.start) / (r.end - r.start);
+    if (done < .7) return;
+    const label = r.p ? r.p.file : 'Next project: ???', w = label.length * 8 + 16, x = (r.cx + .5) * P;
+    const y = free(x - w / 2, r.p ? (r.cy + r.ry + 1) * P + 2 : (r.cy - r.ry - 1) * P - 24, w);
+    const style = `left:${x}px;top:${y}px`;
+    h += r.p ? `<button class="mroom" data-open="proj:${r.p.id}" style="${style}">${esc(r.p.file)}</button>`
+             : `<span class="mroom future" style="${style}">Next project: ???</span>`;
+  });
+  mineLbl.innerHTML = h;
+}
+
+function mineSetup(){
+  M = mineBuild(); if (!M) return;
+  mineDug = Math.max(1, Math.min(M.order.length, Math.round(mineFrac * M.order.length)));
+  mineReady = true; mineRender();
+}
+function mineSave(force){
+  if (!M) return;
+  mineFrac = mineDug / M.order.length;
+  if (!force && Date.now() - mineSaved < 2000) return;
+  mineSaved = Date.now();
+  try { localStorage.setItem('dwarfos-mine', mineFrac.toFixed(4)); } catch {}
+}
+// dig n more blocks (queued, so the miner digs them one by one)
+function mineDig(n, loud){
+  if (!M){ mineFrac = Math.min(1, mineFrac + n / 1500); return; }
+  mineQueue += n; if (loud) mineLoud = true;
+  if (reduced || PREFS.wall !== 'mine'){ mineStep(mineQueue); mineQueue = 0; }
+}
+function mineStep(n){
+  const m = M, before = mineDug;
+  mineDug = Math.min(m.order.length, mineDug + n);
+  if (mineDug === before) return;
+  const k = m.order[mineDug - 1], x = (k % m.cols) * MC + 2, y = (k / m.cols | 0) * MC + 2;
+  for (let i = 0; i < 6; i++) mineDust.push({ x, y, vx:(Math.random() - .5) * 1.6, vy:-Math.random() * 1.2, life:6 + Math.random() * 6 });
+  mineRender(); mineSave();
+  if (mineDug >= m.order.length){ mineSave(true); unlock('rockbottom'); remark('ROCK BOTTOM! The whole mine is dug. ...Time for a new project.'); }
+}
+function mineSync(){ if (mineReady && PREFS.wall === 'mine') mineRender(); }
+
+function mineFrame(){
+  if (!M || PREFS.wall !== 'mine' || state !== 'desktop' || document.hidden || !saver.hidden) return;
+  mineTick++;
+  if (mineQueue > 0 && mineTick % 2 === 0){
+    mineQueue--; mineSwing = 4; mineStep(1);
+    if (mineLoud){ tone(1800 + Math.random() * 700, .03, { vol:.012 }); noise(.04, { freq:3500, vol:.015 }); }
+    if (!mineQueue) mineLoud = false;
+  }
+  const g = mineG, m = M;
+  g.drawImage(mineStatic, 0, 0);
+  g.globalCompositeOperation = 'lighter';
+  mineLamps.forEach(([x, y], i) => {
+    const a = .1 + .05 * Math.sin(mineTick * .9 + i * 2.1) + Math.random() * .03;
+    g.fillStyle = `rgba(255,170,70,${a})`; g.fillRect(x - 5, y - 3, 10, 7); g.fillRect(x - 3, y - 5, 6, 11);
+    g.fillStyle = `rgba(255,200,110,${a * 1.6})`; g.fillRect(x - 2, y - 1, 4, 4);
+  });
+  g.globalCompositeOperation = 'source-over';
+  mineLamps.forEach(([x, y]) => { g.fillStyle = '#fff1a8'; g.fillRect(x - 1, y, 2, 2); });
+  if (mineTick % 3 === 0){ const lit = m.ores.filter(o => o.lit); const o = lit[Math.random() * lit.length | 0]; if (o){ g.fillStyle = '#fff'; g.fillRect(o.x * MC + 1, o.y * MC, 1, 1); g.fillRect(o.x * MC, o.y * MC + 1, 3, 1); } }
+  // the miner, standing at the dig face
+  if (mineDug < m.order.length){
+    const cur = m.order[mineDug - 1], nxt = m.order[mineDug];
+    const cx = cur % m.cols, cy = cur / m.cols | 0, face = (nxt % m.cols) < cx ? -1 : 1;
+    const ox = cx * MC + (face > 0 ? -1 : 0), oy = cy * MC + MC - 7;
+    const put = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(face > 0 ? ox + x : ox + 4 - x - w + 1, oy + y, w, h); };
+    put('#9aa3ad', 1, 0, 3); put('#ffe27a', 4, 0); put('#f1c27d', 1, 1, 3); put('#d9772b', 0, 2, 4); put('#3c6e47', 0, 3); put('#d9772b', 1, 3, 2); put('#3c6e47', 3, 3);
+    put('#3c6e47', 1, 4, 3); put('#4a4a6a', 1, 5); put('#4a4a6a', 3, 5); put('#3b2716', 1, 6); put('#3b2716', 3, 6);
+    const up = mineSwing > 0 ? mineSwing % 2 === 0 : (mineTick >> 3) % 4 === 0;
+    if (up){ put('#8a5a2b', 4, 2); put('#8a5a2b', 5, 1); put('#c9ced6', 4, 0, 3); }
+    else { put('#8a5a2b', 4, 3); put('#8a5a2b', 5, 4); put('#c9ced6', 6, 3, 1, 3); }
+    g.fillStyle = 'rgba(255,230,140,.12)'; g.fillRect(face > 0 ? ox + 6 : ox - 7, oy - 1, 6, 4);
+    if (mineSwing > 0) mineSwing--;
+    m.minerAt = [cx, cy];
+  }
+  for (let i = mineDust.length - 1; i >= 0; i--){
+    const p = mineDust[i]; p.x += p.vx; p.y += p.vy; p.vy += .25;
+    g.fillStyle = '#9a7a58'; g.fillRect(p.x | 0, p.y | 0, 1, 1);
+    if (--p.life <= 0) mineDust.splice(i, 1);
+  }
+}
+setInterval(mineFrame, 125);
+// slow, steady progress while someone is looking
+setInterval(() => { if (state === 'desktop' && !document.hidden && PREFS.wall === 'mine') mineDig(2); }, 20000);
+// click the little miner to cheer him on
+mineCv.addEventListener('click', e => {
+  if (!M?.minerAt) return;
+  const r = mineCv.getBoundingClientRect(), cx = (e.clientX - r.left) / (MC * MS), cy = (e.clientY - r.top) / (MC * MS);
+  if (Math.abs(cx - M.minerAt[0] - .5) < 3 && Math.abs(cy - M.minerAt[1]) < 3){ mineDig(14, true); anim('hop'); remark(pickLine('cheer')); }
+});
+let mineRT;
+addEventListener('resize', () => { clearTimeout(mineRT); mineRT = setTimeout(() => { mineSave(true); mineSetup(); }, 250); });
+addEventListener('pagehide', () => mineSave(true));
+mineSetup();
 </script>
 </body>
 </html>
