@@ -7,7 +7,7 @@
 <meta name="description" content="wizzydwarf's personal site, disguised as a 90s operating system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
   :root{
     --face:#e2d1a8; --hi:#fff8e6; --lt:#f3e6c8; --gr:#7a6243; --dk:#3d2f1e;
@@ -316,15 +316,158 @@
   .tile.dug{background:#241a14;box-shadow:inset 3px 3px #120c08}
   .tile.gold{color:#f2c14e} .tile.gem{color:#6ab8ff} .tile.bug{color:#9cff8a} .tile.mithril{color:#e8f4ff;text-shadow:0 0 6px #9cf}
 
+  /* ---------- Monitor colour, extra wallpapers ---------- */
+  #inner.tint-amber{filter:grayscale(1) sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.02)}
+  #inner.tint-green{filter:grayscale(1) sepia(1) saturate(4) hue-rotate(62deg) brightness(.95)}
+  #inner.tint-mono{filter:grayscale(1) contrast(1.08)}
+  .wall-dither{background:linear-gradient(160deg,transparent 38%,rgba(242,193,78,.32) 39% 41%,transparent 42% 60%,rgba(242,193,78,.18) 61% 62%,transparent 63%),repeating-conic-gradient(#2a1d12 0 25%,#3b2a1d 0 50%) 0 0/4px 4px}
+  .wall-custom{background:#000 center/cover no-repeat;image-rendering:pixelated}
+
+  /* ---------- Trophies ---------- */
+  .toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:9600;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;background:var(--face);white-space:nowrap;animation:toastIn .3s steps(4)}
+  .toast svg{width:32px;height:32px;flex:none}
+  .toast small{display:block;font-size:16px;color:#6d5a42}
+  .toast b{display:block;font-family:'Press Start 2P';font-size:10px;font-weight:normal;margin-top:3px}
+  .toast.out{animation:toastOut .3s steps(4) forwards}
+  @keyframes toastIn{from{transform:translate(-50%,-90px)}}
+  @keyframes toastOut{to{transform:translate(-50%,-90px)}}
+  .tro{background:#1c1a18;color:#fff6d6;padding:12px;overflow:auto}
+  .tro-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .tro h3{font-family:'Press Start 2P';font-size:11px;font-weight:normal;color:#f2c14e;margin:0;line-height:1.5}
+  .tro-n{font-size:22px;color:#f2c14e;white-space:nowrap}
+  .tro-sub{margin:4px 0 0;color:#cbbd9c}
+  .tro-bar{height:10px;background:#3a2c20;margin:8px 0 12px;box-shadow:inset 0 0 0 1px #000}
+  .tro-bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#f2c14e 0 6px,#c9822b 6px 8px)}
+  .tro-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+  .tro-list li{display:flex;gap:10px;align-items:center;padding:7px 8px;background:#2a2018;border:2px solid #3a2c20}
+  .tro-list li.on{border-color:#f2c14e;background:#3a2c1a}
+  .tro-list svg{width:32px;height:32px;flex:none}
+  .tro-list b{display:block;font-weight:normal;font-size:20px}
+  .tro-list li:not(.on) b{color:#8a7a64}
+  .tro-list span{display:block;font-size:16px;line-height:1.1;color:#cbbd9c}
+
+  /* ---------- Dynamite.exe ---------- */
+  .ms{display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--face);align-self:center}
+  .ms-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px}
+  .led{background:#120800;color:#ff3b1f;font:30px/1 'VT323',monospace;padding:0 4px;letter-spacing:2px;text-shadow:0 0 6px rgba(255,59,31,.6)}
+  .ms-face{width:36px;height:36px;border:0;padding:0;background:var(--face);font:11px 'Press Start 2P'}
+  .ms-face:active{box-shadow:inset 1px 1px var(--dk),inset -1px -1px var(--hi)}
+  .ms-grid{display:grid;grid-template-columns:repeat(9,28px);padding:3px;background:#a99a7c}
+  .ms-c{width:28px;height:28px;border:0;padding:0;background:var(--face);box-shadow:inset -2px -2px var(--dk),inset 2px 2px var(--hi);font:26px/1 'VT323',monospace;display:grid;place-items:center}
+  .ms-c:hover:not(.open){background:#ecdcb4}
+  .ms-c svg{width:18px;height:18px}
+  .ms-c.open{background:#d8c8a0;box-shadow:inset 1px 1px #a99a7c}
+  .ms-c.hit{background:#e8251a}
+  .ms-c.wrong{background:#f0a090}
+  .n1{color:#1a3fd0}.n2{color:#1d7a1d}.n3{color:#d01a1a}.n4{color:#0a1a70}.n5{color:#7a1010}.n6{color:#0a7a7a}.n7{color:#000}.n8{color:#666}
+  .btn98.on{background:repeating-conic-gradient(var(--face) 0 25%,#fff 0 50%) 0 0/2px 2px;box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--dk),inset -2px -2px var(--lt),inset 2px 2px var(--gr)}
+  .statusbar>.btn98{flex:none;min-width:0}
+
+  /* ---------- Minecart.exe ---------- */
+  .cart-box{background:#000;padding:3px;display:flex;justify-content:center;flex:none}
+  .cart-box canvas{width:100%;height:auto;image-rendering:pixelated;touch-action:none}
+  .pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,40px);gap:4px;justify-content:center;flex:none;padding:2px 0}
+  .pad .btn98{min-width:0;height:auto;padding:0;touch-action:manipulation}
+  .pad [data-d=up]{grid-column:2}
+  .pad [data-d=left]{grid-column:1;grid-row:2}
+  .pad [data-d=down]{grid-column:2;grid-row:2}
+  .pad [data-d=right]{grid-column:3;grid-row:2}
+  @media (hover:hover) and (pointer:fine){.pad{display:none}}
+
+  /* ---------- DwarfPaint ---------- */
+  .pt{display:flex;gap:6px;flex:1;min-height:0}
+  .pt-tools{display:flex;flex-direction:column;gap:3px;flex:none}
+  .pt-tools .btn98{min-width:64px}
+  .pt-canvas{flex:1;min-width:0;background:#7a6243;display:grid;place-items:center;padding:8px;overflow:hidden}
+  .pt-canvas canvas{width:100%;max-width:384px;aspect-ratio:4/3;height:auto;image-rendering:pixelated;touch-action:none;box-shadow:3px 3px 0 #2a1d12;background:#fff}
+  .pt-canvas canvas{cursor:crosshair}
+  .pt-pal{display:flex;align-items:center;gap:8px;flex:none;padding:2px}
+  .pt-cur{width:36px;height:36px;flex:none;border:3px solid var(--face)}
+  .pt-sw{display:grid;grid-template-columns:repeat(8,22px);gap:2px;flex:none}
+  .pt-sw button{width:22px;height:16px;border:0;padding:0;box-shadow:inset 1px 1px var(--gr),inset -1px -1px var(--hi)}
+  .pt-sw button.on{outline:2px solid var(--ink);outline-offset:-1px}
+  .pt-hint{color:#6d5a42;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pt-act{display:flex;gap:6px;flex-wrap:wrap;flex:none;padding:2px}
+  @media (max-width:768px){.pt{flex-direction:column}.pt-tools{flex-direction:row;flex-wrap:wrap}.pt-tools .btn98{min-width:0;flex:1}.pt-hint{display:none}}
+
+  /* ---------- Rune rain ---------- */
+  .runes{position:absolute;inset:0;width:100%;height:100%;z-index:9400;background:#000}
+
+  /* ---------- Project properties ---------- */
+  .list.details .hdr.cols,.list.details .lrow{grid-template-columns:minmax(0,1fr) 92px 56px 104px;column-gap:8px}
+  .list.details .lrow>span:last-child,.list.details .hdr span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list .r{text-align:right;padding-right:12px}
+  .lrow .st{color:#a8741a}
+  .tabs{display:flex;padding:4px 6px 0;flex:none;position:relative;z-index:1;margin-bottom:-2px}
+  .tab{background:var(--face);border:0;padding:3px 12px;margin-top:2px;box-shadow:inset 1px 1px var(--hi),inset 2px 2px var(--lt),inset -1px 0 var(--dk),inset -2px 0 var(--gr)}
+  .tab.on{margin-top:0;padding-bottom:5px;margin-inline:-2px;position:relative;z-index:2}
+  .tab.on:first-child{margin-left:0}
+  .tabpanel{padding:12px 14px;overflow:auto;background:var(--face)}
+  .pp-head{display:flex;align-items:center;gap:12px}
+  .pp-head svg{width:40px;height:40px;flex:none}
+  .pp-head h2{font-family:'Press Start 2P';font-weight:normal;font-size:12px;line-height:1.5;margin:0 0 2px;overflow-wrap:anywhere}
+  .pp-head span{color:#6d5a42;overflow-wrap:anywhere}
+  .pp-hr{border:0;border-top:1px solid var(--gr);border-bottom:1px solid var(--hi);margin:10px 0}
+  .tabpanel p{margin:0 0 10px;font-size:20px}
+  .tabpanel .group{margin:18px 2px 12px}
+  .tabpanel .tags{margin:12px 0}
+  .pp-feat{margin:0;padding-left:20px}
+  .pp-feat li{padding:1px 0}
+  .pp-dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;margin:0}
+  .pp-dl dt{color:#6d5a42}
+  .pp-dl dd{margin:0;overflow-wrap:anywhere}
+  .pp-commit{background:var(--paper);padding:8px 10px;margin-top:12px;display:grid;gap:2px}
+  .pp-commit span{font-size:16px;color:#6d5a42}
+  .pp-commit code{font-family:inherit;color:#a8541a}
+  .tabpanel .pp-src{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:17px;color:#6d5a42}
+  .dot{width:8px;height:8px;background:#8c836a;display:inline-block;flex:none}
+  .dot.on{background:#43ff5a;box-shadow:0 0 6px #43ff5a}
+  .pp-skills .inv{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .slot .use{font-size:16px;line-height:1.1;margin-top:7px;color:#cbbd9c}
+
+  /* ---------- Phones: full screen, like a real handheld ---------- */
+  @media (max-width:768px),(max-height:500px){
+    #desktop{bottom:44px;overflow-y:auto}
+    #icons{position:relative;inset:auto;padding:10px;grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:100px;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+    .desk-icon{width:auto;font-size:16px}
+    #icons{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+    #taskbar{height:44px;padding:6px}
+    #start{height:32px;font-size:11px}
+    .task,.tray{height:32px}
+    .task{flex:0 0 40px}
+    #startmenu{bottom:42px}
+    .mi{padding:10px 18px 10px 8px}
+    .titlebar{height:32px}
+    .tb-btn{width:28px;height:24px}
+    .list.details .hdr.cols,.list.details .lrow{grid-template-columns:minmax(0,1fr) 92px 50px}
+    .list.details .hdr span:nth-child(4),.list.details .lrow>span:nth-child(4){display:none}
+  }
+
+  /* ---------- Silly themes ---------- */
+  #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
+  #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
+  #inner.theme-mithril{--face:#c9d3dd;--hi:#ffffff;--lt:#e6edf3;--gr:#6f7f90;--dk:#2b3440;--navy:#3a5a80;--title:linear-gradient(90deg,#1e2c40,#8fb3d9);--paper:#f4f8fb;--ink:#10161e}
+  #inner.theme-goblin{--face:#7fae4a;--hi:#d8f5a8;--lt:#a8d070;--gr:#3e5e1e;--dk:#1a2a0a;--navy:#5a2a6a;--title:linear-gradient(90deg,#3a0f4a,#9cff3a);--paper:#eaffd4;--ink:#102000}
+  #inner.theme-bubblegum{--face:#ffb6d9;--hi:#fff0f8;--lt:#ffd3e9;--gr:#c2569a;--dk:#5a1040;--navy:#ff3fa4;--title:linear-gradient(90deg,#ff3fa4,#7ad8ff);--paper:#fff8fc;--ink:#4a0a30}
+  #inner.theme-vapor{--face:#c9b3ff;--hi:#f4eeff;--lt:#ddd0ff;--gr:#7a5ac9;--dk:#2a1460;--navy:#ff5fd2;--title:linear-gradient(90deg,#ff5fd2,#5ff0ff);--paper:#f8f4ff;--ink:#1e0e48}
+  #inner.theme-cave{--face:#3a3540;--hi:#6a6475;--lt:#4b4552;--gr:#1e1a22;--dk:#000;--navy:#c9822b;--title:linear-gradient(90deg,#000,#5e3112);--paper:#1e1b22;--ink:#efe6ff}
+  #inner.theme-cave .np-list span,#inner.theme-cave .np-foot,#inner.theme-cave .btn98.lk span{color:#b9a98f}
+  #inner.theme-cave .lnk{color:#f2c14e}
+  #inner.theme-office,#inner.theme-office *{font-family:'Comic Neue','Comic Sans MS',cursive!important}
+  #inner.theme-office{--face:#c0c0c0;--hi:#fff;--lt:#dfdfdf;--gr:#808080;--dk:#000;--navy:#000080;--title:linear-gradient(90deg,#ff0000,#ff9900,#ffee00,#33cc33,#3399ff,#9933ff);--paper:#fff;--ink:#000}
+  #inner.theme-office .titlebar,#inner.theme-office #start{font-size:13px;font-weight:700}
+  #inner.theme-flip{transform:rotate(180deg)}
+  .in98.sel{height:26px;padding:0 4px;width:100%}
+
   /* ---------- Mobile ---------- */
-  @media (max-width:700px){
+  @media (max-width:768px){
     #icons{right:6px;bottom:auto;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(auto-fill,100px);justify-content:center}
     .desk-icon{width:100px}
   }
-  @media (max-width:700px),(max-height:500px){
+  @media (max-width:768px),(max-height:500px){
     #dwarf{width:66px;right:0;bottom:8px}
     #bubble{right:62px;bottom:12px;width:min(320px,calc(100% - 76px))}
-    .win:not(.dialog){left:0!important;top:0!important;width:100%!important;height:100%!important}
+    .win:not(.dialog){left:0!important;top:0!important;width:100%!important;height:100%!important;max-height:none!important}
     .tb-btn[data-act="max"]{display:none}
     .task span{display:none}
     .task{flex:0 0 34px;justify-content:center}
@@ -408,24 +551,44 @@ const ABOUT = `
   </ul>
   <p class="np-foot">Lost? Click the dwarf in the corner. That's me.</p>`;
 
+// stats: public repos are read live from GitHub; private ones show the figures below
+// skills: [code from SKILLS, what it was used for]
 const PROJECTS = [
-  { id:'dwarfos', file:'DwarfOS.exe', name:'DwarfOS',
+  { id:'dwarfos', file:'DwarfOS.exe', name:'DwarfOS', repo:'dotwizzy/dotwizzy.github.io',
     desc:"The website you're looking at: a tiny 90s operating system built from scratch with plain HTML, CSS and JavaScript. No frameworks, no build step. Just pixels and stubbornness.",
+    features:['A fake BIOS boot, a CRT monitor and a screen saver', 'Windows you can drag, minimise and maximise', 'DwarfDOS, a prompt with more commands than it needs', 'Games, a paint program, desktop themes and a trophy shelf', 'Fits on a phone as well as a desktop'],
+    skills:[['</>', 'Layout, CRT effects and every pixel bevel'], ['JS', 'Window manager, games and Web Audio sounds'], ['AI', 'Pair-programmed with AI, line by line']],
+    stats:{ created:'2026-12-01', updated:'2026-12-01', lang:'HTML' },
     tags:['HTML','CSS','JavaScript'], links:[{label:'Source code', url:'https://github.com/dotwizzy/dotwizzy.github.io'}] },
   { id:'ananke', file:'Ananke.exe', name:'Project Ananke',
     desc:'A native control panel for HP OMEN laptops, built to replace the bloated official one. 153 KB on disk, around 20 MB of RAM at idle, no background service, no driver.',
+    features:['Replaces the official OMEN control app', 'A single 153 KB executable', 'Around 20 MB of RAM at idle', 'No background service and no driver to install'],
+    skills:[['C#', 'The whole app, from the UI to the hardware calls'], ['AI', 'Vibe-coded and debugged with AI']],
+    stats:{ created:'2026-08-19', updated:'2026-08-19', lang:'C#', size:633, private:true },
     tags:['C#','Windows'], links:[] },
   { id:'ananke-legion', file:'Ananke_Legion.exe', name:'Ananke: Legion Edition',
     desc:'The same idea for Lenovo Legion laptops: power profiles and limits, a real fan curve, the Spectrum RGB keyboard, battery care, and every global AMD Adrenalin setting without installing Adrenalin. One executable, nothing else.',
+    features:['Power profiles and power limits', 'A real, editable fan curve', 'Spectrum RGB keyboard control', 'Battery care modes', 'Global AMD Adrenalin settings without installing Adrenalin'],
+    skills:[['C#', 'App, hardware control and the AMD settings'], ['AI', 'Vibe-coded and debugged with AI']],
+    stats:{ created:'2026-08-20', updated:'2026-11-21', lang:'C#', size:7418, private:true },
     tags:['C#','Windows'], links:[] },
   { id:'lego', file:'LeGo_Gaming.sh', name:'LeGo Gaming', kind:'Shell Script',
     desc:'Scripts that turn a hybrid AMD + NVIDIA Legion 5 into a proper Linux gaming machine, on both Fedora and Kubuntu: tuned kernels (CachyOS and XanMod), open NVIDIA drivers and the firmware power limits Lenovo forgot to expose on Linux.',
+    features:['Works on Fedora and Kubuntu', 'Installs tuned CachyOS and XanMod kernels', 'Sets up the open NVIDIA drivers', 'Unlocks the firmware power limits on Linux'],
+    skills:[['$_', 'The scripts, kernels and drivers'], ['AI', 'Research and script reviews with AI']],
+    stats:{ lang:'Shell', private:true },
     tags:['Shell','Linux'], links:[] },
   { id:'mochi', file:'Mochi_Plasma.py', name:'Mochi for Plasma', kind:'Python Script',
     desc:'Mochi, a tiny desktop pet, patched to run properly on KDE Plasma 6 under Fedora. Every desktop deserves a buddy.',
+    features:['Runs on KDE Plasma 6', 'Tested on Fedora', 'Every desktop deserves a buddy'],
+    skills:[['PY', 'Patching the pet itself'], ['$_', 'Getting it running on Fedora']],
+    stats:{ created:'2026-11-09', updated:'2026-11-10', lang:'Python', size:22396, private:true },
     tags:['Python','KDE'], links:[] },
-  { id:'omenctl', file:'OmenCtl.py', name:'OmenCtl', kind:'Python Script',
+  { id:'omenctl', file:'OmenCtl.py', name:'OmenCtl', kind:'Python Script', repo:'dotwizzy/OmenCtl',
     desc:"A lightweight Linux alternative to HP's OMEN Command Center for OMEN and Victus laptops. My fork, where I tinker with it.",
+    features:['Controls OMEN and Victus laptops from Linux', "A light replacement for HP's Command Center", 'My fork, where I try out changes'],
+    skills:[['PY', 'Reading and changing the tool'], ['$_', 'Testing it on my own laptop']],
+    stats:{ lang:'Python' },
     tags:['Python','Linux'], links:[{label:'View on GitHub', url:'https://github.com/dotwizzy/OmenCtl'}] },
 ];
 
@@ -711,6 +874,100 @@ const GLYPH = {
   max:'<svg viewBox="0 0 9 9" style="width:9px;height:9px"><path fill-rule="evenodd" d="M0 0h9v9H0zM1 2v6h7V2z"/></svg>',
   close:'<svg viewBox="0 0 8 7"><path d="M0 0h2l2 2 2-2h2L5 3.5 8 7H6L4 5 2 7H0l3-3.5z"/></svg>',
 };
+// icons for the games, trophies and themes
+Object.assign(SPR, {
+  tnt: pixel([
+    "...........y....",
+    "..........yoy...",
+    "...........o....",
+    "..........k.....",
+    ".........k......",
+    "...kkkkkkkkk....",
+    "..kRrkRrkRrk....",
+    "..kRrkRrkRrk....",
+    "..kRrkRrkRrk....",
+    "..kwwwwwwwwk....",
+    "..kkkkkkkkkk....",
+    "..kRrkRrkRrk....",
+    "..kRrkRrkRrk....",
+    "..kRrkRrkRrk....",
+    "..kRrkRrkRrk....",
+    "...kkkkkkkkk....",
+  ], {k:'#1b140c', R:'#e85a3a', r:'#a8241a', w:'#fff1a8', o:'#ff8a1c', y:'#f2c14e'}),
+  cart: pixel([
+    "................",
+    "....y.yy.y......",
+    "...yyYyyyyy.....",
+    "..yyyyyyYyyy....",
+    "kkkkkkkkkkkkkkkk",
+    "knnnnnnnnnnnnnnk",
+    "knNnnnnNnnnnNnnk",
+    "knnnnnnnnnnnnnnk",
+    ".knNnnnnnnnNnnk.",
+    ".knnnnnnnnnnnnk.",
+    "..kkkkkkkkkkkk..",
+    "...ss......ss...",
+    "..sKKs....sKKs..",
+    "..sKKs....sKKs..",
+    "...ss......ss...",
+    "kkkkkkkkkkkkkkkk",
+  ], {k:'#1b140c', n:'#8a5a2b', N:'#5e3112', y:'#f2c14e', Y:'#fff1a8', s:'#9aa3ad', K:'#3b3b3b'}),
+  paint: pixel([
+    "............kk..",
+    "...........knnk.",
+    "..........knnk..",
+    "...kkkkkkknnk...",
+    "..kwwwwwwkkk....",
+    ".kwrrwwuuwkk....",
+    ".kwrrwwuuwwwk...",
+    "kwwwwwwwwwwwwk..",
+    "kwyywwkkkwvvwk..",
+    "kwyywk...kvvwk..",
+    "kwwwwk...kwwwk..",
+    ".kwwwwkkkwwwk...",
+    ".kwgggwwwwwk....",
+    "..kgggwwwkk.....",
+    "...kkkkkk.......",
+    "................",
+  ], {k:'#1b140c', w:'#f3e6c8', r:'#e8251a', u:'#2a5bd7', y:'#f2c14e', v:'#3c8e47', g:'#c58bff', n:'#8a5a2b'}),
+  trophy: pixel([
+    "...kkkkkkkkkk...",
+    ".kkkyYYyyyyyykk.",
+    "k.kyYyyyyyyyyk.k",
+    "k.kyYyyyyyyyyk.k",
+    "k..kyYyyyyyyk..k",
+    ".k.kyyyyyyyyk.k.",
+    "..kkyyyyyyyykk..",
+    "....kyyyyyyk....",
+    ".....kyyyyk.....",
+    "......kyyk......",
+    "......kyyk......",
+    ".....kyyyyk.....",
+    "....kkkkkkkk....",
+    "....knnnnnnk....",
+    "....knYYYYnk....",
+    "....kkkkkkkk....",
+  ], {k:'#1b140c', y:'#f2c14e', Y:'#fff1a8', n:'#5e3112'}),
+  lock: pixel([
+    "................",
+    ".....kkkkkk.....",
+    "....kssssssk....",
+    "...ksk....ksk...",
+    "...ksk....ksk...",
+    "...ksk....ksk...",
+    "..kkkkkkkkkkkk..",
+    "..kgggggggggGk..",
+    "..kgggggggggGk..",
+    "..kggggkkggggk..",
+    "..kggggkkggggk..",
+    "..kgggggkggggk..",
+    "..kgggggggggGk..",
+    "..kGGGGGGGGGGk..",
+    "..kkkkkkkkkkkk..",
+    "................",
+  ], {k:'#3b3b3b', s:'#9aa3ad', g:'#a59a85', G:'#6f6556'}),
+});
+
 // tiled wallpaper made of pickaxes
 (() => {
   const { r, w, h } = rects(MAPS.pick, PICK_PAL);
@@ -719,9 +976,72 @@ const GLYPH = {
 })();
 
 /* ==========================================================
+   THEMES
+   ========================================================== */
+const THEMES = [
+  ['classic',   'DwarfOS Classic',   'Back to basics. Good choice.'],
+  ['ketchup',   'Ketchup & Mustard', 'MY EYES. Who designs these things?!'],
+  ['beer',      'Beer Hall',         'Ahh. Finally, a theme with taste.'],
+  ['mithril',   'Mithril',           'Shiny. Expensive. Worth every coin.'],
+  ['goblin',    'Goblin Slime',      'It smells like goblin in here now.'],
+  ['bubblegum', 'Bubblegum',         "Pink. Fine. I'm secure in my dwarfhood."],
+  ['vapor',     'Vaporwave 1995',    'A E S T H E T I C  P I C K A X E'],
+  ['cave',      'Cave Dark',         'Dark mode. Like home, but with pixels.'],
+  ['office',    'Office Party',      'Comic Sans? In MY mine? Fine. Just this once.'],
+  ['flip',      'Down Under',        "G'day! Why is everything upside down?"],
+];
+const triedThemes = new Set();
+
+/* ==========================================================
+   TROPHIES
+   ========================================================== */
+const TROPHIES = [
+  ['konami',   'Cheat code',         'Up, up, down, down... you know the rest.'],
+  ['bsod',     'Fatal exception',    'Break the computer. Any way you like.'],
+  ['diary',    'Snoop',              'Read something you really should not.'],
+  ['degauss',  'Wobbly',             'Fiddle with the knobs on the monitor.'],
+  ['gold',     'Gold fever',         'Type a shiny word on the desktop.'],
+  ['sandwich', 'Make me a sandwich', 'Ask DwarfDOS nicely. As root.'],
+  ['pest',     'Pest',               'Poke the dwarf until he snaps.'],
+  ['trash',    'Hoarder',            'Try to empty the Recycle Bin.'],
+  ['saver',    'Insomnia',           'Catch the screen saver.'],
+  ['matrix',   'Wake up, dwarf',     'Some say the mine is a simulation. Ask DOS.'],
+  ['modem',    'Online!',            'Dial into DwarfNet. Mind the screeching.'],
+  ['y2k',      'Millennium bug',     'The clock hides a bug. Click it. A lot.'],
+  ['fashion',  'Fashion victim',     'Try five desktop themes.'],
+  ['sweeper',  'Bomb squad',         'Clear a field in Dynamite.exe.'],
+  ['cart',     'Gold rush',          'Haul 100 gold in Minecart.exe.'],
+  ['artist',   'Starving artist',    'Hang your own painting on the desktop.'],
+  ['off',      'Goodnight',          'Shut the computer down properly.'],
+];
+const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
+const toastQ = [];
+let toasting = false;
+function unlock(id){
+  if (got.has(id)) return;
+  const t = TROPHIES.find(x => x[0] === id); if (!t) return;
+  got.add(id);
+  try { localStorage.setItem('dwarfos-trophies', JSON.stringify([...got])); } catch {}
+  toastQ.push(t); flushToasts();
+  wins.trophies?.refresh?.();
+}
+function flushToasts(){
+  if (toasting || !toastQ.length || state !== 'desktop') return;
+  toasting = true;
+  const [, name] = toastQ.shift();
+  const el = document.createElement('button'); el.className = 'toast raised';
+  el.innerHTML = `${SPR.trophy}<div><small>Trophy unlocked! ${got.size}/${TROPHIES.length}</small><b>${esc(name)}</b></div>`;
+  el.onclick = () => openApp('trophies');
+  desktop.appendChild(el);
+  [784, 988, 1175, 1568].forEach((f, i) => tone(f, .12, { vol:.035, when:.08 + i * .09 }));
+  setTimeout(() => el.classList.add('out'), 3400);
+  setTimeout(() => { el.remove(); toasting = false; flushToasts(); }, 3800);
+}
+
+/* ==========================================================
    PREFS & SOUND
    ========================================================== */
-const PREFS = Object.assign({ wall:'night', crt:true, frame:true, sound:true },
+const PREFS = Object.assign({ wall:'night', crt:true, frame:true, sound:true, tint:'none', theme:'classic' },
   (() => { try { return JSON.parse(localStorage.getItem('dwarfos-prefs')) || {}; } catch { return {}; } })());
 const savePrefs = () => { try { localStorage.setItem('dwarfos-prefs', JSON.stringify(PREFS)); } catch {} };
 
@@ -765,7 +1085,7 @@ const SFX = {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isMobile = () => matchMedia('(max-width:700px), (max-height:500px)').matches;
+const isMobile = () => matchMedia('(max-width:768px), (max-height:500px)').matches;
 const inner = $('#inner'), desktop = $('#desktop'), tasks = $('#tasks');
 
 const RARITY = [null,
@@ -783,10 +1103,14 @@ const FS = { name:'C:', kids:[
   ]},
   { name:'Games', kids:[
     { name:'Dig.exe', open:'dig', kind:'Game', icon:'pick' },
+    { name:'Dynamite.exe', open:'sweeper', kind:'Game', icon:'tnt' },
+    { name:'Minecart.exe', open:'cart', kind:'Game', icon:'cart' },
   ]},
   { name:'System', kids:[
     { name:'Inventory.exe', open:'skills', kind:'Application', icon:'chest' },
     { name:'DwarfDOS.exe', open:'terminal', kind:'Application', icon:'dos' },
+    { name:'DwarfPaint.exe', open:'paint', kind:'Application', icon:'paint' },
+    { name:'Trophies.exe', open:'trophies', kind:'Application', icon:'trophy' },
     { name:'Display.cpl', open:'display', kind:'Control Panel', icon:'display' },
     { name:'System.cpl', open:'pc', kind:'Control Panel', icon:'pc' },
   ]},
@@ -801,7 +1125,7 @@ const APPS = {
   about: { title:'About_me.txt - Notepad', icon:'doc', w:560, h:560, menu:true, fit:true,
     render: () => `<div class="field sunken grow np">${ABOUT}</div>` },
 
-  explorer: { title:'My Computer', icon:'folder', w:640, h:430,
+  explorer: { title:'My Computer', icon:'folder', w:700, h:440,
     render: () => `
       <div class="toolbar">
         <button class="btn98 raised up" style="min-width:48px">Up</button><span class="vsep"></span>
@@ -872,7 +1196,7 @@ const APPS = {
       </div></div>
       <div class="statusbar"><span class="thin-in">3 object(s)</span><span class="thin-in">Never emptied</span></div>`,
     mount: body => body.querySelector('.empty-bin').onclick = () => {
-      anim('shake'); assistant('Absolutely not. Those are <b>memories</b>.', [], { mood:'angry' });
+      unlock('trash'); anim('shake'); assistant('Absolutely not. Those are <b>memories</b>.', [], { mood:'angry' });
     } },
 
   pc: { title:'System Properties', icon:'pc', w:460, h:420, fit:true,
@@ -895,8 +1219,15 @@ const APPS = {
       <div class="grow" style="overflow:auto">
         <div class="mini-mon raised"><div class="mini-scr sunken wall-${PREFS.wall}"></div></div>
         <div class="group"><span class="lg">Wallpaper</span><div class="walls">
-          ${[['teal','Classic teal'],['night','Night mine'],['tiles','Pickaxes'],['navy','Midnight']].map(([v,l]) =>
+          ${[['teal','Classic teal'],['night','Night mine'],['tiles','Pickaxes'],['navy','Midnight'],['dither','Gold vein'], ...(customImg() ? [['custom','My painting']] : [])].map(([v,l]) =>
             `<label><input type="radio" name="wall" value="${v}" ${PREFS.wall === v ? 'checked' : ''}>${l}</label>`).join('')}
+        </div></div>
+        <div class="group"><span class="lg">Theme</span>
+          <select class="in98 sel sunken" name="theme" aria-label="Desktop theme">${THEMES.map(([v, l]) => `<option value="${v}" ${PREFS.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        </div>
+        <div class="group"><span class="lg">Monitor colour</span><div class="walls">
+          ${[['none','Full colour'],['amber','Amber'],['green','Green phosphor'],['mono','Greyscale']].map(([v,l]) =>
+            `<label><input type="radio" name="tint" value="${v}" ${PREFS.tint === v ? 'checked' : ''}>${l}</label>`).join('')}
         </div></div>
         <div class="group"><span class="lg">Effects</span>
           <label><input type="checkbox" name="crt" ${PREFS.crt ? 'checked' : ''}>CRT scanlines</label>
@@ -908,17 +1239,145 @@ const APPS = {
     mount: mountDisplay },
 };
 
+Object.assign(APPS, {
+  sweeper: { title:'Dynamite.exe', icon:'tnt', w:330, h:430, fit:true,
+    render: () => `
+      <div class="ms raised">
+        <div class="ms-hud sunken"><span class="led left">010</span><button class="ms-face raised" aria-label="New game">:)</button><span class="led time">000</span></div>
+        <div class="ms-grid sunken"></div>
+      </div>
+      <div class="statusbar"><span class="thin-in msg"></span><button class="btn98 raised flagmode" aria-pressed="false">Mark: off</button></div>`,
+    mount: mountSweeper },
+
+  cart: { title:'Minecart.exe', icon:'cart', w:400, h:470, fit:true,
+    render: () => `
+      <div class="dig-hud"><span>Gold: <b class="sc">0</b></span><span>Best: <b class="hs">0</b></span><button class="btn98 raised go">Start</button></div>
+      <div class="cart-box sunken"><canvas width="320" height="240" aria-label="Minecart game"></canvas></div>
+      <div class="pad"><button class="btn98 raised" data-d="up" aria-label="Up">▲</button><button class="btn98 raised" data-d="left" aria-label="Left">◀</button><button class="btn98 raised" data-d="down" aria-label="Down">▼</button><button class="btn98 raised" data-d="right" aria-label="Right">▶</button></div>
+      <div class="statusbar"><span class="thin-in msg">Arrows or WASD to steer. Space to start.</span></div>`,
+    mount: mountCart },
+
+  paint: { title:'DwarfPaint', icon:'paint', w:540, h:470, fit:true,
+    render: () => `
+      <div class="pt">
+        <div class="pt-tools">${[['pen','Pencil'],['brush','Brush'],['fill','Fill'],['erase','Eraser']].map(([t, l], i) =>
+          `<button class="btn98 raised${i ? '' : ' on'}" data-t="${t}">${l}</button>`).join('')}</div>
+        <div class="pt-canvas sunken"><canvas width="96" height="72" aria-label="Drawing canvas"></canvas></div>
+      </div>
+      <div class="pt-pal"><div class="pt-cur sunken"></div><div class="pt-sw"></div><span class="pt-hint">Pick a colour, then draw.</span></div>
+      <div class="pt-act"><button class="btn98 raised" data-a="new">New</button><button class="btn98 raised" data-a="undo">Undo</button><button class="btn98 raised" data-a="save">Save .png</button><button class="btn98 raised" data-a="wall">Set as wallpaper</button></div>`,
+    mount: mountPaint },
+
+  trophies: { title:'Trophies.exe', icon:'trophy', w:540, h:540, fit:true,
+    render: () => `
+      <div class="tro sunken grow">
+        <div class="tro-top"><h3>Trophy room</h3><span class="tro-n"></span></div>
+        <p class="tro-sub">Every secret in DwarfOS leaves a trophy on this shelf. Locked ones come with a clue.</p>
+        <div class="tro-bar"><i></i></div>
+        <ul class="tro-list"></ul>
+      </div>`,
+    mount: (body, win) => {
+      const list = body.querySelector('.tro-list');
+      win.refresh = () => {
+        body.querySelector('.tro-n').textContent = `${got.size} / ${TROPHIES.length}`;
+        body.querySelector('.tro-bar i').style.width = (got.size / TROPHIES.length * 100) + '%';
+        list.innerHTML = TROPHIES.map(([id, n, h]) => { const on = got.has(id); return `
+          <li class="${on ? 'on' : ''}">${on ? SPR.trophy : SPR.lock}<div><b>${on ? esc(n) : '???'}</b><span>${esc(h)}</span></div></li>`; }).join('');
+      };
+      win.refresh();
+    } },
+});
+
+/* ---------- Project stats (live from GitHub for public repos) ---------- */
+const GH = {};
+function ghStats(repo){
+  if (GH[repo]) return GH[repo];
+  const key = 'dwarfos-gh:' + repo;
+  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 36e5) return GH[repo] = Promise.resolve(c.d); } catch {}
+  const get = u => fetch('https://api.github.com/repos/' + repo + u).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  return GH[repo] = Promise.all([get(''), get('/commits?per_page=1').catch(() => [])]).then(([r, c]) => {
+    const d = { stars:r.stargazers_count, forks:r.forks_count, watchers:r.subscribers_count, created:r.created_at, updated:r.pushed_at, size:r.size, lang:r.language,
+      commit:c[0] ? { msg:c[0].commit.message.split('\n')[0], date:c[0].commit.author.date, sha:c[0].sha.slice(0, 7) } : null };
+    try { sessionStorage.setItem(key, JSON.stringify({ t:Date.now(), d })); } catch {}
+    return d;
+  }).catch(() => { delete GH[repo]; return null; });
+}
+const projStats = p => (p.repo ? ghStats(p.repo) : Promise.resolve(null)).then(d => ({ ...p.stats, ...(d || {}), live:!!d }));
+const fmtDate = iso => iso ? new Date(iso).toLocaleDateString('en-GB', { day:'2-digit', month:'2-digit', year:'numeric' }) : '—';
+const fmtSize = kb => kb == null ? '—' : kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
+function ago(iso){
+  if (!iso) return '';
+  const d = Math.floor((Date.now() - new Date(iso)) / 864e5);
+  return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 30 ? d + ' days ago' : d < 365 ? Math.floor(d / 30) + ' month(s) ago' : Math.floor(d / 365) + ' year(s) ago';
+}
+const statusOf = s => !s.updated ? 'Unknown' : (Date.now() - new Date(s.updated)) / 864e5 < 30 ? 'Active' : 'Resting';
+
+function projWindow(p){
+  const skills = p.skills.map(([code, use]) => {
+    const sk = SKILLS.find(x => x.code === code) || { code, name:code, lvl:1 }, r = RARITY[sk.lvl];
+    return `<div class="slot" style="--r:${r.c}"><div class="code">${esc(sk.code)}</div><div class="nm">${esc(sk.name)}</div>
+      <div class="lv">${[1,2,3,4,5].map(i => `<i class="${i <= sk.lvl ? 'on' : ''}"></i>`).join('')}</div><div class="use">${esc(use)}</div></div>`;
+  }).join('');
+  const row = (k, l) => `<dt>${l}:</dt><dd data-k="${k}">…</dd>`;
+  return { title:`${p.file} Properties`, icon:'exe', w:500, h:560, fit:true, render: () => `
+    <div class="tabs" role="tablist">${['General', 'Details', 'Skills'].map((t, i) =>
+      `<button class="tab${i ? '' : ' on'}" role="tab" aria-selected="${!i}" data-tab="${i}">${t}</button>`).join('')}</div>
+    <div class="tabpanel raised grow">
+      <section data-pane="0">
+        <div class="pp-head">${SPR.exe}<div><h2>${esc(p.name)}</h2><span>${esc(p.kind || 'Application')} · <b class="pp-st">…</b></span></div></div>
+        <hr class="pp-hr">
+        <p>${p.desc}</p>
+        <div class="group"><span class="lg">What it does</span><ul class="pp-feat">${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+        <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        ${p.links.length ? `<div class="row">${p.links.map(l => `<a class="btn98 raised" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>` : ''}
+      </section>
+      <section data-pane="1" hidden>
+        <div class="pp-head">${SPR.exe}<div><h2>${esc(p.file)}</h2><span>C:\\Projects\\${esc(p.file)}</span></div></div>
+        <hr class="pp-hr">
+        <dl class="pp-dl">${row('kind', 'Type')}${row('lang', 'Language')}${row('size', 'Size')}</dl>
+        <hr class="pp-hr">
+        <dl class="pp-dl">${row('created', 'Created')}${row('updated', 'Modified')}${row('status', 'Status')}</dl>
+        <hr class="pp-hr">
+        <dl class="pp-dl">${row('stars', 'Stars')}${row('forks', 'Forks')}${row('watchers', 'Watchers')}</dl>
+        <div class="pp-commit sunken" hidden></div>
+        <p class="pp-src"></p>
+      </section>
+      <section data-pane="2" hidden>
+        <div class="inv-wrap pp-skills"><h3>Tools used</h3><p class="inv-sub">Straight from my inventory. Same colours, same rarity.</p><div class="inv">${skills}</div></div>
+      </section>
+    </div>
+    <div class="dlg-btns"><button class="btn98 raised" data-close>OK</button></div>`,
+    mount: body => {
+      const tabs = body.querySelectorAll('.tab'), panes = body.querySelectorAll('[data-pane]');
+      body.querySelector('.tabs').onclick = e => {
+        const t = e.target.closest('.tab'); if (!t) return; SFX.click();
+        tabs.forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t); });
+        panes.forEach(x => x.hidden = x.dataset.pane !== t.dataset.tab);
+      };
+      projStats(p).then(s => {
+        if (!body.isConnected) return;
+        const priv = s.private ? 'private repo' : '—';
+        const v = {
+          kind:p.kind || 'Application', lang:s.lang || '—', size:fmtSize(s.size),
+          created:fmtDate(s.created), updated:s.updated ? `${fmtDate(s.updated)} (${ago(s.updated)})` : '—', status:statusOf(s),
+          stars:s.stars != null ? '★ ' + s.stars : priv, forks:s.forks ?? priv, watchers:s.watchers ?? priv,
+        };
+        body.querySelectorAll('[data-k]').forEach(d => d.textContent = v[d.dataset.k]);
+        body.querySelector('.pp-st').textContent = v.status;
+        if (s.commit){
+          const c = body.querySelector('.pp-commit'); c.hidden = false;
+          c.innerHTML = `<span>Last commit · ${esc(fmtDate(s.commit.date))}</span><b>${esc(s.commit.msg)}</b><code>${esc(s.commit.sha)}</code>`;
+        }
+        body.querySelector('.pp-src').innerHTML = s.live ? '<i class="dot on"></i>Live from GitHub' :
+          s.private ? '<i class="dot"></i>Private repository: figures as of the last site update' : '<i class="dot"></i>GitHub is not answering right now';
+      });
+    } };
+}
+
 function getApp(id){
   if (id.startsWith('proj:')){
     const p = PROJECTS.find(x => x.id === id.slice(5));
-    if (!p) return null;
-    return { title:p.file, icon:'exe', w:520, h:440, fit:true, render: () => `
-      <div class="field sunken grow proj">
-        <h2>${esc(p.name)}</h2>
-        <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-        <p>${p.desc}</p>
-        <div class="row">${p.links.map(l => `<a class="btn98 raised" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>
-      </div>` };
+    return p ? projWindow(p) : null;
   }
   return APPS[id] || null;
 }
@@ -1085,6 +1544,7 @@ function mountExplorer(body, win, opts){
   let path = opts.path || [];
   const addr = body.querySelector('.addr'), rows = body.querySelector('.rows'), tree = body.querySelector('.tree ul');
   const up = body.querySelector('.up'), st = body.querySelector('.st-count');
+  const list = body.querySelector('.pane.list'), hdr = list.querySelector('.hdr');
   tree.innerHTML = [['', 'My Computer (C:)']].concat(FS.kids.filter(k => k.kids).map(k => [k.name, k.name]))
     .map(([p, l]) => `<li><button data-p="${esc(p)}">${esc(l)}</button></li>`).join('');
   function nav(p){
@@ -1092,9 +1552,20 @@ function mountExplorer(body, win, opts){
     path = p;
     addr.textContent = 'C:\\' + p.join('\\');
     up.disabled = !p.length;
+    const isProj = p.length === 1 && p[0] === 'Projects';
+    list.classList.toggle('details', isProj);
+    hdr.innerHTML = isProj ? '<span>Name</span><span>Modified</span><span class="r">Stars</span><span>Type</span>' : '<span>Name</span><span>Type</span>';
     rows.innerHTML = n.kids.length
-      ? n.kids.map((k, i) => `<button class="lrow" data-i="${i}"><span class="nm">${SPR[k.kids ? 'folder' : k.icon]}<span>${esc(k.name)}</span></span><span>${k.kids ? 'File Folder' : esc(k.kind)}</span></button>`).join('')
+      ? n.kids.map((k, i) => `<button class="lrow" data-i="${i}"><span class="nm">${SPR[k.kids ? 'folder' : k.icon]}<span>${esc(k.name)}</span></span>${isProj
+          ? `<span class="dt" data-u="${i}">…</span><span class="r st" data-s="${i}">…</span>` : ''}<span>${k.kids ? 'File Folder' : esc(k.kind)}</span></button>`).join('')
       : '<div class="empty">This folder is empty.</div>';
+    if (isProj) n.kids.forEach((k, i) => {
+      const pr = PROJECTS.find(x => 'proj:' + x.id === k.open); if (!pr) return;
+      projStats(pr).then(s => {
+        const u = rows.querySelector(`[data-u="${i}"]`), st = rows.querySelector(`[data-s="${i}"]`); if (!u) return;
+        u.textContent = fmtDate(s.updated); st.textContent = s.stars != null ? '★ ' + s.stars : '—';
+      });
+    });
     st.textContent = `${n.kids.length} object(s)`;
     tree.querySelectorAll('button').forEach(b => b.classList.toggle('cur', b.dataset.p === p.join('/')));
     win.setTitle(p.length ? p[p.length - 1] : 'My Computer');
@@ -1127,7 +1598,7 @@ function mountDos(body){
     date: () => print(new Date().toLocaleString('en-GB')),
     cls: () => { out.innerHTML = ''; },
     exit: () => closeWin('terminal'),
-    sudo: a => /sandwich/i.test(a.join(' ')) ? print('Fine. Here is your sandwich: [rock][rock][rock]') : print('Access denied: you are not tall enough.', 'err'),
+    sudo: a => /sandwich/i.test(a.join(' ')) ? (print('Fine. Here is your sandwich: [rock][rock][rock]'), unlock('sandwich')) : print('Access denied: you are not tall enough.', 'err'),
     format: a => /^c/i.test(a[0] || '') ? nuke() : print('Nice try.', 'err'),
     del: a => /c:/i.test(a.join(' ')) ? nuke() : print('File not found', 'err'),
     rm: a => /-rf/i.test(a.join(' ')) ? nuke() : print("This isn't Linux. But I like your style.", 'err'),
@@ -1137,10 +1608,13 @@ function mountDos(body){
     dig: () => { print('You dig... and dig... and find: ' + ['a gold nugget', 'a bug', 'another bug', "someone's beer", 'MITHRIL!'][Math.random() * 5 | 0]); dig(3); },
     dwarf: () => { print('The dwarf waves at you from the corner of the screen.'); remark('Hi there, command-line hero!'); },
     joke: () => print(pickLine('jokes')),
+    matrix: () => { print('Wake up, dwarf...'); setTimeout(runeRain, 700); },
+    dial: () => dialUp(print),
+    trophies: () => { print(`${got.size} of ${TROPHIES.length} trophies found.`); openApp('trophies'); },
   };
-  CMDS.ls = CMDS.dir; CMDS.clear = CMDS.cls; CMDS.contacts = CMDS.contact; CMDS.skill = CMDS.skills; CMDS.deltree = CMDS.del;
+  CMDS.modem = CMDS.dial; CMDS.ls = CMDS.dir; CMDS.clear = CMDS.cls; CMDS.contacts = CMDS.contact; CMDS.skill = CMDS.skills; CMDS.deltree = CMDS.del;
   const baseHelp = CMDS.help;
-  CMDS.help = a => /secret/i.test(a[0] || '') ? print('Secrets are secret.\nBut the dwarf knows at least ten of them.\nHint: ↑ ↑ ↓ ↓ ← → ← → B A') : baseHelp();
+  CMDS.help = a => /secret/i.test(a[0] || '') ? print(`Secrets are secret.\nThere are ${TROPHIES.length} trophies to find: type TROPHIES.\nHint: ↑ ↑ ↓ ↓ ← → ← → B A`) : baseHelp();
   function nuke(){
     print('Deleting C:\\ ...');
     const files = ['C:\\MINE\\GOLD.DAT', 'C:\\MINE\\BEER.SYS', 'C:\\SYSTEM\\DWARF.DLL', 'C:\\SYSTEM\\PICKAXE.VXD', 'C:\\COMMAND.COM'];
@@ -1173,6 +1647,12 @@ function mountDisplay(body){
   body.addEventListener('change', e => {
     const t = e.target;
     if (t.name === 'wall'){ PREFS.wall = t.value; scr.className = 'mini-scr sunken wall-' + t.value; }
+    else if (t.name === 'tint') PREFS.tint = t.value;
+    else if (t.name === 'theme'){
+      PREFS.theme = t.value; triedThemes.add(t.value);
+      const th = THEMES.find(x => x[0] === t.value); if (th) setTimeout(() => remark(th[2]), 200);
+      if (triedThemes.size >= 5) unlock('fashion');
+    }
     else PREFS[t.name] = t.checked;
     savePrefs(); applyPrefs();
   });
@@ -1188,6 +1668,9 @@ const ICONS = [
   ['skills', 'Inventory.exe', 'chest'],
   ['contact', 'Contacts', 'mail'],
   ['terminal', 'DwarfDOS', 'dos'],
+  ['explorer', 'Games', 'folder', 'Games'],
+  ['paint', 'DwarfPaint', 'paint'],
+  ['trophies', 'Trophies', 'trophy'],
   ['trash', 'Recycle Bin', 'trash'],
 ];
 const openAttrs = (id, path) => `data-open="${id}"${path !== undefined ? ` data-path="${path}"` : ''}`;
@@ -1340,6 +1823,7 @@ function remark(text, opts){ if (state === 'desktop' && !bubbleHasChoices()) ass
 
 const reacted = new Set();
 function reactTo(id){
+  if (id === 'diary') unlock('diary');
   const key = id.startsWith('proj:') ? 'proj' : id;
   if (reacted.has(key) || !LINES.react[key]) return;
   if (key !== 'diary') reacted.add(key);   // he never gets used to people reading his diary
@@ -1408,7 +1892,7 @@ dwarfEl.onclick = () => {
   const now = Date.now();
   pokes = pokes.filter(t => now - t < 2500); pokes.push(now);
   if (pokes.length >= 4){
-    pokes = []; anim('shake');
+    pokes = []; anim('shake'); unlock('pest');
     assistant(pickLine('poked'), [], { mood:'angry', ttl:3000 });
     return;
   }
@@ -1450,6 +1934,7 @@ document.addEventListener('keydown', e => {
 
 // clock
 const tick = () => {
+  if (y2k) return;
   const d = new Date();
   const c = $('#clock');
   c.textContent = d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
@@ -1462,17 +1947,24 @@ function applyPrefs(){
   fitMonitor();
   document.body.classList.toggle('no-crt', !PREFS.crt);
   desktop.className = 'wall-' + PREFS.wall;
+  const wp = PREFS.wall === 'custom' ? customImg() : null;
+  desktop.style.backgroundImage = wp ? `url("${wp}")` : '';
+  ['amber', 'green', 'mono'].forEach(t => inner.classList.toggle('tint-' + t, PREFS.tint === t));
+  THEMES.forEach(([t]) => inner.classList.toggle('theme-' + t, PREFS.theme === t && t !== 'classic'));
   $('#tray-snd').innerHTML = PREFS.sound ? SPR.spkOn : SPR.spkOff;
 }
 // size the CRT so it always fits the page without being stretched:
 // 4:3 like a real monitor, rotated to 3:4 on portrait phones (like old pivot displays)
 function fitMonitor(){
   const glass = $('#glass');
-  if (!PREFS.frame) return;
+  document.body.classList.toggle('flat', !PREFS.frame || isMobile());
+  if (document.body.classList.contains('flat')){ glass.style.width = glass.style.height = ''; return; }
   const px = (sel, prop) => parseFloat(getComputedStyle($(sel))[prop]) || 0;
   const gap = px('#room', 'paddingLeft'), bz = px('#monitor', 'paddingLeft'), fr = px('#frame', 'paddingLeft');
   const chin = $('#chin').offsetHeight;
-  const ratio = innerHeight > innerWidth * 1.15 ? 3 / 4 : 4 / 3;
+  // 4:3 like an old CRT, stretched up to 16:10 on wide screens so there's room to play
+  const fitR = (innerWidth - 2 * (gap + bz + fr)) / (innerHeight - 2 * gap - bz - $('#chin').offsetHeight - 2 * fr);
+  const ratio = fitR < 1 ? 3 / 4 : Math.min(16 / 10, Math.max(4 / 3, fitR));
   const availW = innerWidth - 2 * (gap + bz + fr);
   const availH = innerHeight - 2 * gap - bz - chin - 2 * fr;
   const w = Math.floor(Math.min(availW, availH * ratio));
@@ -1503,7 +1995,7 @@ let afterCrash = false;
 // Blue screen of death, then a full reboot
 function crash(){
   if (state !== 'desktop') return;
-  state = 'crashed'; stopSaver(); clearTimeout(idleT); hideBubble(); closeStart();
+  state = 'crashed'; unlock('bsod'); stopSaver(); clearTimeout(idleT); hideBubble(); closeStart();
   SFX.error();
   const el = $('#bsod');
   el.innerHTML = `<div class="box">
@@ -1555,6 +2047,7 @@ document.querySelectorAll('.knob').forEach(k => k.onclick = () => {
   g.classList.remove('degauss'); void g.offsetWidth; g.classList.add('degauss');
   tone(55, .9, { type:'sine', vol:.3, slide:35 }); tone(110, .6, { type:'sawtooth', vol:.03, slide:60 });
   setTimeout(() => g.classList.remove('degauss'), 1000);
+  unlock('degauss');
   if (Math.random() < .5) setTimeout(() => remark('Whoa. Everything went wobbly.'), 1100);
 });
 
@@ -1562,7 +2055,7 @@ document.querySelectorAll('.knob').forEach(k => k.onclick = () => {
 const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
 const WORDS = {
   beer:  () => { anim('hop'); remark('Did someone say BEER?!'); },
-  gold:  () => { coinShower(40); remark('MINE! All of it! Mine!'); },
+  gold:  () => { coinShower(40); remark('MINE! All of it! Mine!'); unlock('gold'); },
   xyzzy: () => remark('Nothing happens.'),
   hello: () => remark('Well, hello to you too!'),
   dwarf: () => remark("That's me! Wait... how are you typing on the desktop?"),
@@ -1572,7 +2065,7 @@ let keys = [], typed = '';
 addEventListener('keydown', e => {
   if (state !== 'desktop') return;
   keys = [...keys, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-10);
-  if (keys.join(' ') === KONAMI){ keys = []; party(); return; }
+  if (keys.join(' ') === KONAMI){ keys = []; party(); unlock('konami'); return; }
   if (e.key.length !== 1 || e.target.closest?.('input, textarea')) return;
   typed = (typed + e.key.toLowerCase()).slice(-12);
   for (const w in WORDS) if (typed.endsWith(w)){ typed = ''; WORDS[w](); break; }
@@ -1622,13 +2115,403 @@ function mountDig(body){
 }
 
 /* ==========================================================
+   MORE EASTER EGGS
+   ========================================================== */
+var customWall = null, y2k = false;
+function customImg(){
+  if (customWall) return customWall;
+  try { return localStorage.getItem('dwarfos-wallpaper'); } catch { return null; }
+}
+function wobble(){
+  const g = $('#glass');
+  g.classList.remove('degauss'); void g.offsetWidth; g.classList.add('degauss');
+  setTimeout(() => g.classList.remove('degauss'), 1000);
+}
+
+// DOS: MATRIX → rain of dwarven runes
+function runeRain(){
+  unlock('matrix');
+  if (reduced) return remark('Whoa. For a second I saw the code behind the rocks.');
+  const cv = document.createElement('canvas'); cv.className = 'runes'; inner.appendChild(cv);
+  const W = cv.width = inner.clientWidth, H = cv.height = inner.clientHeight, g = cv.getContext('2d'), F = 18;
+  const R = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+  const cols = Array.from({ length:Math.ceil(W / F) }, () => Math.random() * -30 | 0);
+  let raf, done = false, lastStep = 0; const t0 = performance.now();
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const end = () => {
+    if (done) return; done = true;
+    cancelAnimationFrame(raf); cv.remove();
+    remark('Whoa. For a second I saw the code behind the rocks.');
+  };
+  const frame = now => {
+    if (now - lastStep > 55){
+      lastStep = now;
+      g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, 0, W, H);
+      g.font = F + 'px monospace';
+      cols.forEach((y, i) => {
+        g.fillStyle = Math.random() < .1 ? '#eaffe0' : '#43ff5a';
+        g.fillText(R[Math.random() * R.length | 0], i * F, y * F);
+        cols[i] = y * F > H && Math.random() > .95 ? 0 : y + 1;
+      });
+    }
+    if (now - t0 > 8000) return end();
+    raf = requestAnimationFrame(frame);
+  };
+  cv.onclick = end;
+  raf = requestAnimationFrame(frame);
+}
+
+// DOS: DIAL → 14.4k modem handshake into DwarfNet
+function dialUp(print){
+  const L = [
+    [0, 'ATDT 555-3937'], [1500, 'CARRIER 14400'], [3800, 'CONNECT 14400/ARQ/V42BIS'],
+    [4600, '\n  ***  Welcome to DwarfNet BBS  ***\n\n  Users online ..... 1 (you)\n  New messages ..... 0  (3 about beer)\n  Downloads ........ PICKAXE.ZIP  (14 hours at 14.4k)\n'],
+    [8500, 'Someone picked up the phone.'], [9200, 'NO CARRIER'],
+  ];
+  L.forEach(([t, s]) => setTimeout(() => print(esc(s), s === 'NO CARRIER' ? 'err' : ''), t));
+  const KEYP = { 5:[770, 1336], 3:[697, 1477], 9:[852, 1477], 7:[852, 1209] };
+  '5553937'.split('').forEach((d, i) => KEYP[d].forEach(f => tone(f, .09, { type:'sine', vol:.05, when:.2 + i * .14 })));
+  tone(2100, .9, { type:'sine', vol:.04, when:1.5 });
+  tone(1200, .5, { type:'square', vol:.02, when:2.4, slide:2400 });
+  noise(1.4, { vol:.06, freq:2200, when:2.8 });
+  tone(980, .4, { type:'sine', vol:.03, when:2.9 });
+  tone(1650, .6, { type:'square', vol:.02, when:3.3 });
+  noise(.8, { vol:.05, freq:1200, when:3.4 });
+  setTimeout(() => { unlock('modem'); remark('We are ONLINE! Quick, download something before Mum picks up!'); }, 4700);
+  setTimeout(() => tone(480, .6, { type:'sine', vol:.04 }), 8600);
+}
+
+// click the clock five times quickly: Y2K
+let clockClicks = [];
+$('#clock').onclick = () => {
+  const now = Date.now();
+  clockClicks = clockClicks.filter(t => now - t < 3000); clockClicks.push(now);
+  if (clockClicks.length < 5 || y2k) return;
+  clockClicks = []; y2k = true;
+  const c = $('#clock'); let s = 55;
+  remark('Wait... why is the clock doing that?');
+  const iv = setInterval(() => {
+    if (s < 60){ c.textContent = `11:59:${s++} PM`; tone(1000, .03, { vol:.02 }); return; }
+    clearInterval(iv);
+    c.textContent = '01/01/1900';
+    wobble(); SFX.error(); anim('shake');
+    remark("It's 1900?! I haven't even been BORN yet!", { mood:'angry' });
+    unlock('y2k');
+    setTimeout(() => { y2k = false; tick(); }, 6000);
+  }, 1000);
+};
+
+LINES.boom = [
+  'BOOM. And there goes my eyebrows. Again.',
+  "That was the last stick! Who's paying for that?!",
+  'Rule one of mining: do NOT click the dynamite.',
+];
+Object.assign(LINES.react, {
+  sweeper:  "Careful with that. It's not a toy. Well, it IS a toy.",
+  cart:     'Wheee! Keep your arms inside the cart.',
+  paint:    'Draw me! My good side is both sides.',
+  trophies: 'My trophy shelf. Mostly empty. Like my beer mug.',
+});
+
+/* ==========================================================
+   GAMES
+   ========================================================== */
+// Dynamite.exe: find the 10 sticks of dynamite hidden in a 9x9 mine
+function mountSweeper(body){
+  const N = 9, M = 10;
+  const grid = body.querySelector('.ms-grid'), face = body.querySelector('.ms-face'), left = body.querySelector('.left'),
+    time = body.querySelector('.time'), msg = body.querySelector('.msg'), fm = body.querySelector('.flagmode');
+  let cells, started, over, flags, opened, t0, iv, flagMode = false, lp, lpFired = false;
+  const pad = n => String(Math.max(0, Math.min(999, n))).padStart(3, '0');
+  const btn = i => grid.children[i];
+  const around = i => {
+    const x = i % N, y = i / N | 0, r = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+      const nx = x + dx, ny = y + dy;
+      if ((dx || dy) && nx >= 0 && ny >= 0 && nx < N && ny < N) r.push(ny * N + nx);
+    }
+    return r;
+  };
+  function reset(){
+    clearInterval(iv); started = over = false; flags = opened = 0;
+    cells = Array.from({ length:N * N }, () => ({ bomb:false, open:false, flag:false, n:0 }));
+    grid.innerHTML = cells.map((_, i) => `<button class="ms-c" data-i="${i}" aria-label="Rock"></button>`).join('');
+    face.textContent = ':)'; left.textContent = pad(M); time.textContent = pad(0);
+    msg.textContent = 'Right-click (or Mark) flags dynamite.';
+  }
+  function plant(safe){
+    const no = new Set([safe, ...around(safe)]);
+    for (let k = 0; k < M;){ const i = Math.random() * N * N | 0; if (!no.has(i) && !cells[i].bomb){ cells[i].bomb = true; k++; } }
+    cells.forEach((c, i) => c.n = around(i).filter(j => cells[j].bomb).length);
+    started = true; t0 = Date.now();
+    iv = setInterval(() => { if (!body.isConnected) return clearInterval(iv); time.textContent = pad((Date.now() - t0) / 1000 | 0); }, 250);
+  }
+  function reveal(i){
+    const stack = [i];
+    while (stack.length){
+      const j = stack.pop(), c = cells[j];
+      if (c.open || c.flag) continue;
+      c.open = true; opened++;
+      const b = btn(j); b.className = 'ms-c open n' + c.n; b.textContent = c.n || '';
+      b.setAttribute('aria-label', c.n ? c.n + ' nearby' : 'Empty');
+      if (!c.n) stack.push(...around(j));
+    }
+  }
+  function boom(i){
+    over = true; clearInterval(iv); face.textContent = 'X(';
+    cells.forEach((c, j) => {
+      if (c.bomb){ const b = btn(j); b.className = 'ms-c open' + (j === i ? ' hit' : ''); b.innerHTML = SPR.tnt; }
+      else if (c.flag) btn(j).classList.add('wrong');
+    });
+    noise(.7, { vol:.25, freq:300 }); tone(80, .6, { type:'sawtooth', vol:.06, slide:30 });
+    wobble(); anim('shake');
+    msg.textContent = 'KA-BOOM. Click the face to try again.';
+    remark(pickLine('boom'), { mood:'angry' });
+  }
+  function won(){
+    over = true; clearInterval(iv); face.textContent = 'B)';
+    cells.forEach((c, j) => { if (c.bomb && !c.flag){ c.flag = true; btn(j).innerHTML = SPR.pick; } });
+    left.textContent = pad(0);
+    const s = (Date.now() - t0) / 1000 | 0;
+    msg.textContent = `Field cleared in ${s} seconds!`;
+    SFX.chime(); unlock('sweeper');
+    remark(s < 60 ? 'Fast hands! Are you SURE you are not a dwarf?' : 'All dynamite found. My beard is safe.');
+  }
+  function toggleFlag(i){
+    const c = cells[i]; if (c.open || over) return;
+    c.flag = !c.flag; flags += c.flag ? 1 : -1;
+    btn(i).innerHTML = c.flag ? SPR.pick : '';
+    left.textContent = pad(M - flags); SFX.click();
+  }
+  function act(i){
+    if (over) return;
+    const c = cells[i]; if (c.flag) return;
+    if (!started) plant(i);
+    if (c.bomb) return boom(i);
+    if (c.open){
+      // chord: a number with all its flags placed opens the rest around it
+      const nb = around(i);
+      if (nb.filter(j => cells[j].flag).length !== c.n) return;
+      for (const j of nb) if (!cells[j].flag && !cells[j].open){ if (cells[j].bomb) return boom(j); reveal(j); }
+    } else reveal(i);
+    tone(1400 + Math.random() * 600, .03, { vol:.02 });
+    if (opened === N * N - M) won();
+  }
+  grid.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.ms-c'); if (!b || over) return;
+    face.textContent = ':O'; lpFired = false;
+    if (e.pointerType !== 'mouse'){ clearTimeout(lp); lp = setTimeout(() => { lpFired = true; toggleFlag(+b.dataset.i); }, 420); }
+  });
+  const release = () => { clearTimeout(lp); if (!over) face.textContent = ':)'; };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => grid.addEventListener(ev, release));
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.ms-c'); if (!b || lpFired) return;
+    flagMode ? toggleFlag(+b.dataset.i) : act(+b.dataset.i);
+  });
+  grid.addEventListener('contextmenu', e => { e.preventDefault(); const b = e.target.closest('.ms-c'); if (b) toggleFlag(+b.dataset.i); });
+  face.onclick = () => { SFX.click(); reset(); };
+  fm.onclick = () => { flagMode = !flagMode; fm.textContent = 'Mark: ' + (flagMode ? 'on' : 'off'); fm.setAttribute('aria-pressed', flagMode); fm.classList.toggle('on', flagMode); };
+  reset();
+}
+
+// Minecart.exe: steer the cart, grab gold, don't crash into your own wagons
+function mountCart(body, win){
+  const cv = body.querySelector('canvas'), g = cv.getContext('2d');
+  const C = 16, GW = 20, GH = 15;
+  const sc = body.querySelector('.sc'), hs = body.querySelector('.hs'), msg = body.querySelector('.msg'), go = body.querySelector('.go');
+  let best = 0; try { best = +localStorage.getItem('dwarfos-cart') || 0; } catch {}
+  hs.textContent = best;
+  // the rock wall, drawn once
+  const bg = document.createElement('canvas'); bg.width = 320; bg.height = 240;
+  {
+    const b = bg.getContext('2d'); let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    b.fillStyle = '#241a14'; b.fillRect(0, 0, 320, 240);
+    for (let i = 0; i < 900; i++){ b.fillStyle = rnd() < .5 ? '#2e221a' : '#1a120d'; b.fillRect(rnd() * 320 | 0, rnd() * 240 | 0, 2, 2); }
+    for (let i = 0; i < 26; i++){ b.fillStyle = '#3a2c20'; b.fillRect(rnd() * 300 | 0, rnd() * 225 | 0, 6 + rnd() * 10 | 0, 3); }
+  }
+  const DIRS = { up:[0, -1], down:[0, 1], left:[-1, 0], right:[1, 0] };
+  const OPP = { up:'down', down:'up', left:'right', right:'left' };
+  let snake, dir, next, food, score, running = false, dead = false, iv, speed = 130;
+  function place(){
+    let p;
+    do p = { x:Math.random() * GW | 0, y:Math.random() * GH | 0, gem:Math.random() < .15 };
+    while (snake.some(s => s.x === p.x && s.y === p.y));
+    food = p;
+  }
+  function init(){ snake = [{ x:8, y:7 }, { x:7, y:7 }, { x:6, y:7 }, { x:5, y:7 }]; dir = next = 'right'; score = 0; sc.textContent = 0; dead = false; speed = 130; place(); }
+  function draw(){
+    g.drawImage(bg, 0, 0);
+    const fx = food.x * C, fy = food.y * C;
+    if (food.gem){ g.fillStyle = '#6ab8ff'; g.fillRect(fx + 5, fy + 3, 6, 10); g.fillRect(fx + 3, fy + 5, 10, 6); g.fillStyle = '#d8f0ff'; g.fillRect(fx + 6, fy + 5, 2, 2); }
+    else { g.fillStyle = '#a8741a'; g.fillRect(fx + 3, fy + 6, 10, 7); g.fillStyle = '#f2c14e'; g.fillRect(fx + 3, fy + 4, 9, 7); g.fillStyle = '#fff1a8'; g.fillRect(fx + 5, fy + 6, 2, 2); }
+    for (let i = snake.length - 1; i >= 0; i--){
+      const x = snake[i].x * C, y = snake[i].y * C;
+      g.fillStyle = '#0a0a0a'; g.fillRect(x + 3, y + 12, 4, 4); g.fillRect(x + 9, y + 12, 4, 4);
+      g.fillStyle = i ? '#8a5a2b' : '#9aa3ad'; g.fillRect(x + 1, y + 4, 14, 9);
+      g.fillStyle = i ? '#5e3112' : '#5c6470'; g.fillRect(x + 1, y + 11, 14, 2); g.fillRect(x + 1, y + 4, 14, 1);
+      if (i){ g.fillStyle = '#f2c14e'; g.fillRect(x + 3, y + 2, 10, 3); g.fillStyle = '#fff1a8'; g.fillRect(x + 5, y + 2, 2, 1); }
+      else { g.fillStyle = '#9aa3ad'; g.fillRect(x + 4, y - 1, 8, 3); g.fillStyle = '#f1c27d'; g.fillRect(x + 5, y + 1, 6, 3); g.fillStyle = '#d9772b'; g.fillRect(x + 4, y + 3, 8, 2); }
+    }
+    if (!running){
+      g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 90, 320, 60);
+      g.textAlign = 'center';
+      g.fillStyle = dead ? '#ff7a6a' : '#f2c14e'; g.font = '14px "Press Start 2P"';
+      g.fillText(dead ? 'CAVE-IN!' : score ? 'PAUSED' : 'MINECART', 160, 116);
+      g.fillStyle = '#fff6d6'; g.font = '20px VT323';
+      g.fillText(dead ? `${score} gold. Space to ride again` : 'Press Space or Start to ride', 160, 138);
+    }
+  }
+  function stop(){ running = false; clearInterval(iv); go.textContent = 'Start'; }
+  function crashCart(){
+    stop(); dead = true;
+    noise(.5, { vol:.15, freq:400 }); tone(150, .4, { type:'sawtooth', vol:.05, slide:40 });
+    if (score > best){
+      best = score; hs.textContent = best; msg.textContent = 'New record!';
+      try { localStorage.setItem('dwarfos-cart', best); } catch {}
+      remark('A new record! I will carve it into the wall.');
+    } else msg.textContent = 'Cave-in! Space to ride again.';
+    draw();
+  }
+  function step(){
+    if (!body.isConnected) return stop();
+    dir = next;
+    const [dx, dy] = DIRS[dir], h = { x:snake[0].x + dx, y:snake[0].y + dy };
+    if (h.x < 0 || h.y < 0 || h.x >= GW || h.y >= GH || snake.slice(0, -1).some(s => s.x === h.x && s.y === h.y)) return crashCart();
+    snake.unshift(h);
+    if (h.x === food.x && h.y === food.y){
+      score += food.gem ? 50 : 10; sc.textContent = score;
+      if (food.gem) [1200, 1600, 2000].forEach((f, i) => tone(f, .06, { vol:.03, when:i * .05 }));
+      else tone(1500, .05, { vol:.03 });
+      if (score >= 100) unlock('cart');
+      place(); speed = Math.max(65, speed - 3); clearInterval(iv); iv = setInterval(step, speed);
+    } else snake.pop();
+    draw();
+  }
+  function start(){
+    if (running){ stop(); msg.textContent = 'Paused.'; draw(); return; }
+    if (dead) init();
+    running = true; go.textContent = 'Pause';
+    msg.textContent = 'Grab the gold. Avoid the walls and your own wagons.';
+    clearInterval(iv); iv = setInterval(step, speed); draw();
+  }
+  const turn = d => { if (d !== OPP[dir]) next = d; if (!running) start(); };
+  const KEYS = { ArrowUp:'up', w:'up', W:'up', ArrowDown:'down', s:'down', S:'down', ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right' };
+  const onKey = e => {
+    if (!body.isConnected) return removeEventListener('keydown', onKey);
+    if (state !== 'desktop' || win.el.hidden || !win.el.classList.contains('active')) return;
+    if (KEYS[e.key]){ e.preventDefault(); e.stopImmediatePropagation(); turn(KEYS[e.key]); }
+    else if (e.key === ' '){ e.preventDefault(); start(); }
+  };
+  addEventListener('keydown', onKey, true);
+  let sw = null;
+  cv.addEventListener('pointerdown', e => { sw = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointerup', e => {
+    if (!sw) return;
+    const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return start();
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+  body.querySelector('.pad').addEventListener('pointerdown', e => { const b = e.target.closest('[data-d]'); if (b){ e.preventDefault(); turn(b.dataset.d); } });
+  go.onclick = start;
+  init(); draw();
+  document.fonts?.ready.then(() => { if (!running) draw(); });
+}
+
+// DwarfPaint: a 96x72 pixel canvas with a 16-colour palette
+function mountPaint(body){
+  const cv = body.querySelector('canvas'), g = cv.getContext('2d', { willReadFrequently:true }), W = cv.width, H = cv.height;
+  const PAL = ['#000000', '#5e3112', '#a8541a', '#d9772b', '#f2c14e', '#fff1a8', '#ffffff', '#9aa3ad',
+               '#5c6470', '#3c6e47', '#7ee07e', '#008080', '#6ab8ff', '#2a3f9a', '#c58bff', '#e8251a'];
+  const sw = body.querySelector('.pt-sw'), cur = body.querySelector('.pt-cur'), hint = body.querySelector('.pt-hint');
+  const HINTS = { pen:'Pencil: one pixel at a time.', brush:'Brush: chunky strokes.', fill:'Fill: click an area to flood it.', erase:'Eraser: back to white.' };
+  let col = '#f2c14e', tool = 'pen', last = null; const undo = [];
+  sw.innerHTML = PAL.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join('');
+  const setCol = c => { col = c; cur.style.background = c; sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === c)); };
+  function scene(){
+    const sky = ['#140c2a', '#24163d', '#36204f', '#5a2a45', '#8a3b2e', '#c45a2e', '#e0782f'];
+    for (let y = 0; y < H; y++){ g.fillStyle = sky[Math.min(sky.length - 1, y / 7 | 0)]; g.fillRect(0, y, W, 1); }
+    let s = 3; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    g.fillStyle = '#fff6d6'; for (let i = 0; i < 18; i++) g.fillRect(rnd() * W | 0, rnd() * 24 | 0, 1, 1);
+    g.fillStyle = '#fff1a8'; g.fillRect(74, 8, 6, 6); g.fillRect(73, 9, 8, 4); g.fillRect(75, 7, 4, 8);
+    for (let x = 0; x < W; x++){ const h = 24 + 7 * Math.sin(x / 9) + 4 * Math.sin(x / 3.7 + 1); g.fillStyle = '#3a2440'; g.fillRect(x, H - h, 1, h); }
+    for (let x = 0; x < W; x++){ const h = 15 + 5 * Math.sin(x / 6 + 2) + 2 * Math.sin(x / 2.3); g.fillStyle = '#24162a'; g.fillRect(x, H - h, 1, h); }
+    g.fillStyle = '#3b2716'; g.fillRect(0, H - 8, W, 8); g.fillStyle = '#5a3a1e'; g.fillRect(0, H - 8, W, 1);
+    DWARF_MAP.forEach((row, y) => [...row].forEach((c, x) => { if (DWARF_PAL[c]){ g.fillStyle = DWARF_PAL[c]; g.fillRect(40 + x, H - 24 + y, 1, 1); } }));
+  }
+  const dot = (x, y) => {
+    const n = tool === 'brush' ? 3 : tool === 'erase' ? 4 : 1, o = n >> 1;
+    g.fillStyle = tool === 'erase' ? '#ffffff' : col; g.fillRect(x - o, y - o, n, n);
+  };
+  const line = ([x0, y0], [x1, y1]) => {
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let e = dx + dy;
+    for (let k = 0; k < 400; k++){
+      dot(x0, y0);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * e;
+      if (e2 >= dy){ e += dy; x0 += sx; }
+      if (e2 <= dx){ e += dx; y0 += sy; }
+    }
+  };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) * W / r.width), Math.floor((e.clientY - r.top) * H / r.height)]; };
+  const snap = () => { undo.push(g.getImageData(0, 0, W, H)); if (undo.length > 25) undo.shift(); };
+  function fill([x, y]){
+    const img = g.getImageData(0, 0, W, H), d = new Uint32Array(img.data.buffer), tgt = d[y * W + x];
+    g.fillStyle = col; g.fillRect(x, y, 1, 1);
+    const rep = new Uint32Array(g.getImageData(x, y, 1, 1).data.buffer)[0];
+    if (tgt === rep) return;
+    const st = [y * W + x];
+    while (st.length){
+      const i = st.pop(); if (d[i] !== tgt) continue;
+      d[i] = rep; const px = i % W;
+      if (px > 0) st.push(i - 1); if (px < W - 1) st.push(i + 1);
+      if (i >= W) st.push(i - W); if (i < W * (H - 1)) st.push(i + W);
+    }
+    g.putImageData(img, 0, 0);
+  }
+  cv.addEventListener('pointerdown', e => {
+    const p = pos(e); if (p[0] < 0 || p[1] < 0 || p[0] >= W || p[1] >= H) return;
+    snap();
+    if (tool === 'fill'){ fill(p); tone(600, .05, { vol:.02 }); return; }
+    cv.setPointerCapture(e.pointerId); last = p; dot(...p);
+  });
+  cv.addEventListener('pointermove', e => { if (!last) return; const p = pos(e); line(last, p); last = p; });
+  ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { last = null; }));
+  sw.onclick = e => { const b = e.target.closest('[data-c]'); if (b){ setCol(b.dataset.c); SFX.click(); if (tool === 'erase') body.querySelector('[data-t=pen]').click(); } };
+  body.querySelector('.pt-tools').onclick = e => {
+    const b = e.target.closest('[data-t]'); if (!b) return;
+    tool = b.dataset.t; SFX.click(); hint.textContent = HINTS[tool];
+    body.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b));
+  };
+  body.querySelector('.pt-act').onclick = e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    SFX.click();
+    if (a === 'new'){ snap(); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); }
+    if (a === 'undo' && undo.length) g.putImageData(undo.pop(), 0, 0);
+    if (a === 'save'){
+      const big = document.createElement('canvas'); big.width = W * 8; big.height = H * 8;
+      const b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(cv, 0, 0, big.width, big.height);
+      const l = document.createElement('a'); l.download = 'masterpiece.png'; l.href = big.toDataURL('image/png'); l.click();
+      remark('Framing that one for the cave wall.');
+    }
+    if (a === 'wall'){
+      customWall = cv.toDataURL('image/png');
+      try { localStorage.setItem('dwarfos-wallpaper', customWall); } catch {}
+      PREFS.wall = 'custom'; savePrefs(); applyPrefs(); unlock('artist');
+      remark("Ooh, very... modern. I'll pretend I get it.");
+    }
+  };
+  scene(); setCol(col);
+}
+
+/* ==========================================================
    SCREEN SAVER
    ========================================================== */
 const saver = $('#saver');
 let saverRAF = 0, saverAt = 0, idleT;
 function startSaver(){
   if (state !== 'desktop' || reduced) return;
-  saver.hidden = false; saverAt = performance.now();
+  saver.hidden = false; saverAt = performance.now(); unlock('saver');
   const ctx = saver.getContext('2d');
   const W = saver.width = Math.max(160, inner.clientWidth / 3 | 0), H = saver.height = Math.max(120, inner.clientHeight / 3 | 0);
   const cols = ['#f2c14e', '#9cff8a', '#6ab8ff', '#c58bff', '#ffffff'];
@@ -1704,7 +2587,7 @@ async function powerOn(){
   line('Floppy Drive A: ................ 1.44M 3.5"'); await sleep(300);
   line(); line('Press DEL to enter SETUP'); await sleep(800);
   if (!skipping){ splash.hidden = false; SFX.hdd(14); await sleep(2200); }
-  bootEl.hidden = true; state = 'desktop';
+  bootEl.hidden = true; state = 'desktop'; flushToasts();
   try { sessionStorage.setItem('dwarfos-booted', '1'); } catch {}
   SFX.chime(); reacted.add('about'); openApp('about'); resetIdle();
   if (afterCrash){ afterCrash = false; setTimeout(() => { anim('shake'); remark('Okay. WHO did that?!', { mood:'angry' }); }, 1500); }
@@ -1713,7 +2596,7 @@ async function powerOn(){
 
 function powerOff(){
   if (state !== 'desktop') return;
-  state = 'shutting'; stopSaver(); clearTimeout(idleT); closeStart(); SFX.off();
+  state = 'shutting'; unlock('off'); stopSaver(); clearTimeout(idleT); closeStart(); SFX.off();
   inner.classList.add('turn-off');
   setTimeout(() => {
     Object.keys(wins).forEach(closeWin); hideBubble();

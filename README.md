@@ -12,6 +12,6 @@ All the content (bio, projects, skills, links, email) lives in the `CONTENT` sec
 
 ## Deep links
 
-`#projects`, `#skills`, `#contact`, `#terminal`, `#pc`, `#display`, `#trash`, `#dig`, `#noboot` open a window directly and skip the boot sequence.
+`#projects`, `#skills`, `#contact`, `#terminal`, `#pc`, `#display`, `#trash`, `#dig`, `#sweeper`, `#cart`, `#paint`, `#trophies`, `#noboot` open a window directly and skip the boot sequence.
 
 There may also be a few secrets. Ask the dwarf.
