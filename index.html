@@ -473,6 +473,38 @@
   .mroom.future{border-style:dashed;border-color:#9cf;color:#cfe8ff;pointer-events:none}
   @media (max-width:768px),(max-height:500px){#desktop{overflow-x:hidden}}
 
+  /* ---------- Calendar, tooltips, quick launch, hats ---------- */
+  .cal{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:start}
+  .cal .group{margin:10px 2px 6px}
+  .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .cal-nav .btn98{min-width:30px;padding:0}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--paper);padding:3px;gap:1px}
+  .cal-grid b{font-weight:normal;text-align:center;color:#6d5a42;font-size:16px}
+  .cal-grid button{border:0;background:none;padding:3px 0;font:18px/1 'VT323',monospace;position:relative}
+  .cal-grid button:hover{background:#f6e3b0}
+  .cal-grid button.today{background:var(--navy);color:#fff}
+  .cal-grid button.ev::after{content:"";position:absolute;right:3px;top:3px;width:4px;height:4px;background:var(--e)}
+  .cal-msg{min-height:2.4em;margin:6px 0 0;font-size:17px;line-height:1.15;color:#6d5a42}
+  .cal-clock{width:96px;height:96px;margin:2px auto 6px}
+  .cal-time{background:#120800;color:#43ff5a;text-align:center;font:24px/1.1 'VT323',monospace;text-shadow:0 0 6px rgba(67,255,90,.5)}
+  .cal-now{font-size:18px;line-height:1.2}
+  .cal-up{list-style:none;margin:8px 0 0;padding:0;font-size:17px}
+  .cal-up li{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #d8ccae;padding:2px 0}
+  .cal-up li span:last-child{color:#6d5a42;white-space:nowrap}
+  @media (max-width:768px){.cal{grid-template-columns:1fr}}
+  #tip{position:absolute;z-index:9700;background:#ffffe1;color:#000;border:1px solid #000;font:16px/1.1 'VT323',monospace;padding:2px 6px;white-space:nowrap;pointer-events:none;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+  #quick{display:flex;align-items:center;gap:1px;flex:none;padding:0 2px}
+  #quick button{width:24px;height:24px;border:0;background:none;padding:3px}
+  #quick button:hover{box-shadow:inset -1px -1px var(--gr),inset 1px 1px var(--hi)}
+  #quick button:active{box-shadow:inset 1px 1px var(--gr),inset -1px -1px var(--hi)}
+  #quick svg{width:100%;height:100%}
+  #quick .grip{width:3px;height:20px;margin:0 3px;border-left:1px solid var(--hi);border-right:1px solid var(--gr)}
+  #clock .d{margin-right:8px;color:#6d5a42}
+  #dwarf .hat{position:absolute;left:16.7%;width:66.7%;top:-14%;pointer-events:none}
+  #dwarf .hat.witch{top:-24%}
+  #dwarf .hat svg{width:100%;height:auto;display:block;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.5))}
+  @media (max-width:768px),(max-height:500px){#quick{display:none}}
+
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
   #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
@@ -1072,7 +1104,7 @@ function flushToasts(){
 /* ==========================================================
    PREFS & SOUND
    ========================================================== */
-const PREFS = Object.assign({ wall:'mine', crt:true, frame:true, sound:true, tint:'none', theme:'classic' },
+const PREFS = Object.assign({ wall:'mine', crt:true, frame:true, sound:true, tint:'none', theme:'classic', season:'auto' },
   (() => { try { return JSON.parse(localStorage.getItem('dwarfos-prefs')) || {}; } catch { return {}; } })());
 const savePrefs = () => { try { localStorage.setItem('dwarfos-prefs', JSON.stringify(PREFS)); } catch {} };
 // v2: everyone gets the Living mine once, even if they had picked another wallpaper before it existed
@@ -1258,6 +1290,9 @@ const APPS = {
         <div class="group"><span class="lg">Theme</span>
           <select class="in98 sel sunken" name="theme" aria-label="Desktop theme">${THEMES.map(([v, l]) => `<option value="${v}" ${PREFS.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         </div>
+        <div class="group"><span class="lg">Season</span>
+          <select class="in98 sel sunken" name="season" aria-label="Season">${SEASON_OPTS.map(([v, l]) => `<option value="${v}" ${(PREFS.season || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        </div>
         <div class="group"><span class="lg">Monitor colour</span><div class="walls">
           ${[['none','Full colour'],['amber','Amber'],['green','Green phosphor'],['mono','Greyscale']].map(([v,l]) =>
             `<label><input type="radio" name="tint" value="${v}" ${PREFS.tint === v ? 'checked' : ''}>${l}</label>`).join('')}
@@ -1331,6 +1366,7 @@ function ghStats(repo){
   return GH[repo] = Promise.all([get(''), get('/commits?per_page=1').catch(() => [])]).then(([r, c]) => {
     const d = { stars:r.stargazers_count, forks:r.forks_count, watchers:r.subscribers_count, created:r.created_at, updated:r.pushed_at, size:r.size, lang:r.language,
       commit:c[0] ? { msg:c[0].commit.message.split('\n')[0], date:c[0].commit.author.date, sha:c[0].sha.slice(0, 7) } : null };
+    d.at = Date.now();
     try { sessionStorage.setItem(key, JSON.stringify({ t:Date.now(), d })); } catch {}
     return d;
   }).catch(() => { delete GH[repo]; return null; });
@@ -1404,7 +1440,7 @@ function projWindow(p){
           const c = body.querySelector('.pp-commit'); c.hidden = false;
           c.innerHTML = `<span>Last commit · ${esc(fmtDate(s.commit.date))}</span><b>${esc(s.commit.msg)}</b><code>${esc(s.commit.sha)}</code>`;
         }
-        body.querySelector('.pp-src').innerHTML = s.live ? '<i class="dot on"></i>Live from GitHub' :
+        body.querySelector('.pp-src').innerHTML = s.live ? `<i class="dot on"></i>Fetched from GitHub when you opened the site (${new Date(s.at || Date.now()).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' })})` :
           s.private ? '<i class="dot"></i>Private repository: figures as of the last site update' : '<i class="dot"></i>GitHub is not answering right now';
       });
     } };
@@ -1602,7 +1638,7 @@ function mountExplorer(body, win, opts){
         u.textContent = fmtDate(s.updated); st.textContent = s.stars != null ? '★ ' + s.stars : '—';
       });
     });
-    st.textContent = `${n.kids.length} object(s)`;
+    st.textContent = `${n.kids.length} object(s)` + (p.length === 1 && p[0] === 'Projects' ? ' · GitHub stats refreshed on opening' : '');
     tree.querySelectorAll('button').forEach(b => b.classList.toggle('cur', b.dataset.p === p.join('/')));
     win.setTitle(p.length ? p[p.length - 1] : 'My Computer');
   }
@@ -1654,6 +1690,13 @@ function mountDos(body){
         '\n\nThe miner digs while you watch. Click him to cheer him on.');
       if (PREFS.wall !== 'mine') print('Tip: Settings > Wallpaper > Living mine.');
     },
+    season: a => {
+      const v = (a[0] || '').toLowerCase();
+      if (!v){ const md = mood(); return print(`It is ${SEASON_NAMES[md.season]}${md.event ? ' (' + EVENTS.find(e => e[0] === md.event)[1] + ')' : ''} in the mine.\nSEASON AUTO | WINTER | SPRING | SUMMER | AUTUMN | XMAS | HALLOWEEN | NEWYEAR`); }
+      if (!SEASON_OPTS.some(o => o[0] === v)) return print('Unknown season. Try SEASON XMAS.', 'err');
+      PREFS.season = v; savePrefs(); applyPrefs(); print(`Season set to ${v.toUpperCase()}.`);
+    },
+    calendar: () => { openApp('calendar'); print('Opening the calendar...'); },
     trophies: () => { print(`${got.size} of ${TROPHIES.length} trophies found.`); openApp('trophies'); },
   };
   CMDS.modem = CMDS.dial; CMDS.ls = CMDS.dir; CMDS.clear = CMDS.cls; CMDS.contacts = CMDS.contact; CMDS.skill = CMDS.skills; CMDS.deltree = CMDS.del;
@@ -1692,6 +1735,7 @@ function mountDisplay(body){
     const t = e.target;
     if (t.name === 'wall'){ PREFS.wall = t.value; scr.className = 'mini-scr sunken wall-' + t.value; }
     else if (t.name === 'tint') PREFS.tint = t.value;
+    else if (t.name === 'season'){ PREFS.season = t.value; savePrefs(); applyPrefs(); const md = mood(); setTimeout(() => remark(SEASON_HELLO[md.event || md.season]), 200); return; }
     else if (t.name === 'theme'){
       PREFS.theme = t.value; triedThemes.add(t.value);
       const th = THEMES.find(x => x[0] === t.value); if (th) setTimeout(() => remark(th[2]), 200);
@@ -1982,8 +2026,7 @@ const tick = () => {
   if (y2k) return;
   const d = new Date();
   const c = $('#clock');
-  c.textContent = d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
-  c.title = d.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  c.innerHTML = `<span class="d">${d.toLocaleDateString('en-GB', { weekday:'short', day:'2-digit', month:'2-digit' })}</span>${d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' })}`;
 };
 tick(); setInterval(tick, 10000);
 
@@ -1995,7 +2038,7 @@ function applyPrefs(){
   const wp = PREFS.wall === 'custom' ? customImg() : null;
   desktop.style.backgroundImage = wp ? `url("${wp}")` : '';
   ['amber', 'green', 'mono'].forEach(t => inner.classList.toggle('tint-' + t, PREFS.tint === t));
-  mineSync();
+  seasonSync(); mineSync();
   THEMES.forEach(([t]) => inner.classList.toggle('theme-' + t, PREFS.theme === t && t !== 'classic'));
   $('#tray-snd').innerHTML = PREFS.sound ? SPR.spkOn : SPR.spkOff;
 }
@@ -2232,12 +2275,13 @@ let clockClicks = [];
 $('#clock').onclick = () => {
   const now = Date.now();
   clockClicks = clockClicks.filter(t => now - t < 3000); clockClicks.push(now);
+  if (clockClicks.length === 1 && !y2k) openApp('calendar');
   if (clockClicks.length < 5 || y2k) return;
   clockClicks = []; y2k = true;
   const c = $('#clock'); let s = 55;
   remark('Wait... why is the clock doing that?');
   const iv = setInterval(() => {
-    if (s < 60){ c.textContent = `11:59:${s++} PM`; tone(1000, .03, { vol:.02 }); return; }
+    if (s < 60){ c.textContent = `31/12/1999 11:59:${s++} PM`; tone(1000, .03, { vol:.02 }); return; }
     clearInterval(iv);
     c.textContent = '01/01/1900';
     wobble(); SFX.error(); anim('shake');
@@ -2667,13 +2711,196 @@ if (seen){
 }
 else { showOff(false); setLed('standby'); }
 /* ==========================================================
+   CALENDAR, SEASONS & EVENTS
+   The date decides what the mine looks like: snow, blossom, leaves,
+   fireflies... plus Christmas, Halloween and New Year specials.
+   ========================================================== */
+var seasonReady = false;
+const EVENTS = [
+  // id, name, first day, last day (MM-DD), what happens
+  ['newyear',   'New Year',           '12-31', '01-01', 'Fireworks over the mine.'],
+  ['xmas',      'Christmas',          '12-01', '01-06', 'Snow, fairy lights and a tree by the hut.'],
+  ['halloween', 'Halloween',          '10-20', '11-01', 'Pumpkins, bats and a witchy hat.'],
+  ['birthday',  "DwarfOS's birthday", '12-01', '12-01', 'The day this computer was first switched on.'],
+];
+const SEASON_NAMES = { winter:'Winter', spring:'Spring', summer:'Summer', autumn:'Autumn' };
+const SEASON_OPTS = [['auto', 'Automatic (by date)'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['xmas', 'Christmas'], ['halloween', 'Halloween'], ['newyear', 'New Year']];
+const mmdd = d => (d.getMonth() + 1) * 100 + d.getDate();
+const inRange = (d, a, b) => { const v = mmdd(d), x = +a.replace('-', ''), y = +b.replace('-', ''); return x <= y ? v >= x && v <= y : v >= x || v <= y; };
+const seasonOf = d => { const m = d.getMonth(); return m === 11 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'; };
+const eventsOn = d => EVENTS.filter(e => inRange(d, e[2], e[3])).map(e => e[0]);
+function mood(){
+  const d = new Date(), f = PREFS.season || 'auto';
+  if (f === 'auto'){
+    const ev = eventsOn(d);
+    return { season:seasonOf(d), event:['newyear', 'xmas', 'halloween'].find(e => ev.includes(e)) || null };
+  }
+  if (EVENTS.some(e => e[0] === f)) return { season:f === 'halloween' ? 'autumn' : 'winter', event:f };
+  return { season:f, event:null };
+}
+// next date (from today) an event or season starts
+function nextStart(mmddStr){
+  const now = new Date(), [m, d] = mmddStr.split('-').map(Number);
+  let t = new Date(now.getFullYear(), m - 1, d);
+  if (t < new Date(now.getFullYear(), now.getMonth(), now.getDate())) t = new Date(now.getFullYear() + 1, m - 1, d);
+  return t;
+}
+
+// seasonal hats for the desktop dwarf
+Object.assign(SPR, {
+  santa: pixel([
+    "..........ww",
+    "......rrrrww",
+    "....rrrrrr..",
+    "..rrrrrrrr..",
+    "wwwwwwwwwwww",
+  ], { r:'#e8251a', w:'#ffffff' }),
+  witch: pixel([
+    "......kk....",
+    ".....kpk....",
+    ".....kppk...",
+    "....kppppk..",
+    "...koooook..",
+    "kkkkkkkkkkkk",
+  ], { k:'#1b140c', p:'#4a2a6a', o:'#ff8a1c' }),
+  clockico: pixel([
+    "....kkkkkkk.....",
+    "..kkwwwwwwwkk...",
+    ".kwwwwwkwwwwwk..",
+    ".kwwwwwkwwwwwk..",
+    "kwwwwwwkwwwwwwk.",
+    "kwwwwwwkwwwwwwk.",
+    "kwwwwwwkkkkwwwk.",
+    "kwwwwwwwwwwwwwk.",
+    "kwwwwwwwwwwwwwk.",
+    ".kwwwwwwwwwwwk..",
+    ".kwwwwwwwwwwwk..",
+    "..kkwwwwwwwkk...",
+    "....kkkkkkk.....",
+  ], { k:'#1b140c', w:'#fff6d6' }),
+});
+const hatEl = document.createElement('span'); hatEl.className = 'hat'; dwarfEl.appendChild(hatEl);
+function seasonSync(){
+  if (!seasonReady) return;
+  const ev = mood().event;
+  hatEl.innerHTML = ev === 'xmas' || ev === 'newyear' ? SPR.santa : ev === 'halloween' ? SPR.witch : '';
+  hatEl.className = 'hat ' + (ev === 'halloween' ? 'witch' : 'santa');
+}
+const SEASON_HELLO = {
+  xmas:'Merry Christmas! I put up some lights by the mine. Took me ages.',
+  halloween:'Happy Halloween! Mind the bats. And the pumpkins. Mostly the bats.',
+  newyear:'Happy New Year! Same mine, new tunnels.',
+  winter:'Brr. Winter. Good thing mines stay warm.',
+  spring:'Spring! Even the grass above the mine is blooming.',
+  summer:'Summer! Way too hot up there. Way better down here.',
+  autumn:'Autumn leaves everywhere. Not in my mine, though.',
+};
+
+// Date/Time Properties: calendar, analog clock and what's coming up
+APPS.calendar = { title:'Date/Time Properties', icon:'clockico', w:560, h:440, fit:true,
+  render: () => `
+    <div class="tabs"><button class="tab on">Date &amp; Time</button></div>
+    <div class="tabpanel raised grow cal">
+      <div class="group"><span class="lg">Date</span>
+        <div class="cal-nav"><button class="btn98 raised cal-p" aria-label="Previous month">◀</button><b class="cal-m"></b><button class="btn98 raised cal-n" aria-label="Next month">▶</button></div>
+        <div class="cal-grid sunken"></div>
+        <p class="cal-msg"></p>
+      </div>
+      <div class="cal-side">
+        <div class="group"><span class="lg">Time</span><svg class="cal-clock" viewBox="0 0 64 64" shape-rendering="crispEdges"></svg><div class="cal-time sunken"></div></div>
+        <div class="group"><span class="lg">In the mine</span><div class="cal-now"></div><ul class="cal-up"></ul></div>
+      </div>
+    </div>
+    <div class="dlg-btns"><button class="btn98 raised" data-close>OK</button></div>`,
+  mount: mountCalendar };
+LINES.react.calendar = 'Days down here are all the same. Except Christmas. And Beer Day.';
+function mountCalendar(body){
+  const grid = body.querySelector('.cal-grid'), mEl = body.querySelector('.cal-m'), msg = body.querySelector('.cal-msg');
+  const clock = body.querySelector('.cal-clock'), tEl = body.querySelector('.cal-time');
+  const today = new Date(); let view = new Date(today.getFullYear(), today.getMonth(), 1);
+  const evColor = { newyear:'#c58bff', xmas:'#e8251a', halloween:'#ff8a1c', birthday:'#3c6e47' };
+  function draw(){
+    mEl.textContent = view.toLocaleDateString('en-GB', { month:'long', year:'numeric' });
+    const first = (view.getDay() + 6) % 7, days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    let h = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<b>${d}</b>`).join('');
+    for (let i = 0; i < first; i++) h += '<span></span>';
+    for (let d = 1; d <= days; d++){
+      const dt = new Date(view.getFullYear(), view.getMonth(), d), ev = EVENTS.filter(e => +e[2].replace('-', '') === mmdd(dt)).map(e => e[0]);
+      const isToday = dt.toDateString() === today.toDateString();
+      h += `<button class="${isToday ? 'today' : ''}${ev.length ? ' ev' : ''}" data-d="${d}" ${ev.length ? `style="--e:${evColor[ev[ev.length - 1]]}"` : ''}>${d}</button>`;
+    }
+    grid.innerHTML = h;
+  }
+  grid.onclick = e => {
+    const b = e.target.closest('[data-d]'); if (!b) return; SFX.click();
+    const dt = new Date(view.getFullYear(), view.getMonth(), +b.dataset.d), ev = EVENTS.filter(x => inRange(dt, x[2], x[3]));
+    msg.textContent = dt.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }) + ': ' +
+      (ev.length ? ev.map(x => `${x[1]}. ${x[4]}`).join(' ') : `${SEASON_NAMES[seasonOf(dt)]} in the mine.`);
+  };
+  body.querySelector('.cal-p').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); SFX.click(); draw(); };
+  body.querySelector('.cal-n').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); SFX.click(); draw(); };
+  function hands(){
+    if (!body.isConnected) return clearInterval(iv);
+    const n = new Date(), a = (v, max) => v / max * Math.PI * 2 - Math.PI / 2;
+    const ln = (ang, len, w, c) => `<line x1="32" y1="32" x2="${32 + Math.cos(ang) * len}" y2="${32 + Math.sin(ang) * len}" stroke="${c}" stroke-width="${w}" stroke-linecap="square"/>`;
+    let s = '<circle cx="32" cy="32" r="29" fill="#fffaf0" stroke="#3d2f1e" stroke-width="2"/>';
+    for (let i = 0; i < 12; i++){ const t = a(i, 12); s += `<rect x="${31 + Math.cos(t) * 24}" y="${31 + Math.sin(t) * 24}" width="${i % 3 ? 2 : 3}" height="${i % 3 ? 2 : 3}" fill="#5e3112"/>`; }
+    s += ln(a(n.getHours() % 12 + n.getMinutes() / 60, 12), 14, 3, '#2a1d12') + ln(a(n.getMinutes(), 60), 21, 2, '#2a1d12') + ln(a(n.getSeconds(), 60), 23, 1, '#e8251a');
+    clock.innerHTML = s + '<rect x="30" y="30" width="4" height="4" fill="#2a1d12"/>';
+    tEl.textContent = n.toLocaleTimeString('en-GB');
+  }
+  const iv = setInterval(hands, 1000); hands();
+  const md = mood(), act = EVENTS.filter(e => inRange(today, e[2], e[3]));
+  body.querySelector('.cal-now').innerHTML = `<b>${esc(today.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }))}</b><br>` +
+    `${SEASON_NAMES[md.season]}${act.length ? ' · ' + act.map(e => esc(e[1])).join(', ') : ''}`;
+  const up = [...EVENTS.filter(e => !inRange(today, e[2], e[3])).map(e => [e[1], nextStart(e[2])]),
+    ...[['Spring', '03-01'], ['Summer', '06-01'], ['Autumn', '09-01'], ['Winter', '12-01']].map(([n, d]) => [n, nextStart(d)])]
+    .filter(([, t]) => t > today).sort((a, b) => a[1] - b[1]).slice(0, 4);
+  body.querySelector('.cal-up').innerHTML = up.map(([n, t]) => { const dd = Math.ceil((t - today) / 864e5); return `<li><span>${esc(n)}</span><span>${dd === 1 ? 'tomorrow' : 'in ' + dd + ' days'}</span></li>`; }).join('');
+  draw();
+}
+
+// Win98-style yellow tooltips
+const tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.hidden = true; inner.appendChild(tipEl);
+let tipT, tipXY = [0, 0];
+document.addEventListener('pointermove', e => { tipXY = [e.clientX, e.clientY]; }, { passive:true });
+document.addEventListener('pointerover', e => {
+  const t = e.target.closest?.('[data-tip]'); clearTimeout(tipT); tipEl.hidden = true;
+  if (!t || e.pointerType !== 'mouse') return;
+  tipT = setTimeout(() => {
+    const r = inner.getBoundingClientRect(), sc = r.width / inner.offsetWidth || 1;
+    tipEl.textContent = t.dataset.tip; tipEl.hidden = false;
+    const x = (tipXY[0] - r.left) / sc + 2, y = (tipXY[1] - r.top) / sc + 20;
+    tipEl.style.left = Math.min(x, inner.clientWidth - tipEl.offsetWidth - 4) + 'px';
+    tipEl.style.top = (y + tipEl.offsetHeight > inner.clientHeight - 32 ? y - 44 : y) + 'px';
+  }, 550);
+});
+document.addEventListener('pointerdown', () => { clearTimeout(tipT); tipEl.hidden = true; });
+const TIPS = {
+  'My Computer':'Browse everything on drive C:', 'About_me.txt':'Who I am, in one page', 'Projects':"Things I've forged",
+  'Inventory.exe':'Every skill I carry', 'Contacts':'Where to find me', 'DwarfDOS':'A command prompt. Try HELP',
+  'Games':'Dig, Dynamite, Minecart and more', 'DwarfPaint':'Paint pixels, set them as wallpaper', 'Trophies':'Secrets you have found',
+  'Recycle Bin':'Do NOT look in here',
+};
+document.querySelectorAll('.desk-icon').forEach(b => { const l = b.querySelector('span')?.textContent; if (TIPS[l]) b.dataset.tip = TIPS[l]; });
+[['#tray-crt', 'CRT scanlines'], ['#tray-snd', 'Sound on/off'], ['#start', 'Click here to begin']].forEach(([s, t]) => { const el = $(s); el.removeAttribute('title'); el.dataset.tip = t; });
+
+// Quick Launch bar next to Start
+$('#start').insertAdjacentHTML('afterend', `<div id="quick"><i class="grip"></i>${[['terminal', 'dos', 'DwarfDOS'], ['cart', 'cart', 'Minecart'], ['calendar', 'clockico', 'Date & time']]
+  .map(([id, ic, t]) => `<button data-open="${id}" data-tip="${t}" aria-label="${t}">${SPR[ic]}</button>`).join('')}<i class="grip"></i></div>`);
+$('#clock').dataset.tip = 'Click for the calendar';
+
+seasonReady = true; seasonSync(); tick();
+setTimeout(() => { if (state === 'desktop' && !bubbleHasChoices()){ const md = mood(); remark(SEASON_HELLO[md.event || md.season]); } }, 9000);
+
+/* ==========================================================
    LIVING MINE: the wallpaper is a cross-section of the dwarf's mine.
    Every skill digs a tunnel off the main shaft (longer = higher level,
    coloured by rarity); every project is a chamber on the tunnel of its
    main skill, sized by its repo. A tiny miner digs it out block by block.
    ========================================================== */
 var mineReady = false;
-const MC = 4, MS = 3;   // one block = 4 art pixels, one art pixel = 3 screen pixels
+const MC = 4; let MS = 4;   // one block = 4 art pixels, one art pixel = 4 screen pixels (3 on phones)
 const mineCv = document.createElement('canvas'), mineLbl = document.createElement('div');
 mineCv.id = 'mine'; mineLbl.id = 'mine-labels';
 desktop.prepend(mineLbl); desktop.prepend(mineCv);
@@ -2682,14 +2909,16 @@ const strHash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ 
 const mrand = seed => { let s = seed % 2147483646 + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
 let M = null, mineDug = 0, mineStatic = document.createElement('canvas'), mineQueue = 0, mineLoud = false, mineSaved = 0;
 let mineFrac = (() => { try { const v = parseFloat(localStorage.getItem('dwarfos-mine')); return isFinite(v) ? v : .38; } catch { return .38; } })();
-const mineDust = [], mineLamps = [];
+const mineDust = [], mineLamps = [], mineWx = [], mineDeco = { lights:[], mood:{} };
+const ROCKTEX = [0,0,1,0,0,0,2,0, 0,1,1,0,0,0,0,0, 0,0,0,0,2,0,0,1, 2,0,0,0,0,0,1,1, 0,0,1,0,0,0,0,0, 0,0,0,0,0,2,0,0, 1,0,0,2,0,0,0,0, 0,0,0,0,0,0,1,0];
 let mineTick = 0, mineSwing = 0;
 LINES.cheer = ["Thanks! That's the spirit!", 'Faster? FASTER?! Fine!', '*tink tink tink* Look at me go!', 'Every block counts. Especially the shiny ones.'];
 
 function mineBuild(){
+  MS = isMobile() ? 3 : 4;
   const B = MC * MS, vw = desktop.clientWidth, vh = desktop.clientHeight;
   const cols = Math.ceil(vw / B), mobile = isMobile();
-  let rows = Math.ceil(vh / B), surf = Math.max(5, Math.round(rows * .16));
+  let rows = Math.ceil(vh / B), surf = Math.max(6, Math.round(rows * .2));
   if (mobile){
     // phones: the icons sit in the sky, the mine opens below them and you scroll down into it
     const ic = $('#icons');
@@ -2771,9 +3000,14 @@ function mineRender(){
   const g = mineStatic.getContext('2d'), img = g.createImageData(W, H), d = new Uint32Array(img.data.buffer);
   const STRATA = [['#7a5432', '#6b4a2b', '#5e3f24'], ['#5e3f26', '#523620', '#47301c'], ['#4a3a30', '#41332a', '#382c25'],
                   ['#3a2e29', '#332824', '#2b221e'], ['#29201c', '#231b18', '#1c1513']].map(a => a.map(ABGR));
-  const TUN = ['#21180f', '#1b130d', '#170f0b'].map(ABGR), GRASS = ['#5a9a3a', '#4a8a3a', '#3c6e47'].map(ABGR);
+  const MD = mineDeco.mood = mood(), SEA = MD.season, EV = MD.event;
+  const TUN0 = ABGR('#170f0a'), TUNW = ABGR('#2a1c12');
+  const GRASS = ({ spring:['#6cc04a', '#58a83e', '#3c8e47'], summer:['#86d04a', '#64b83a', '#4a9a32'], autumn:['#c8922e', '#a8702a', '#7a5422'], winter:['#ffffff', '#e4ecf8', '#c4d4ec'] }[SEA]).map(ABGR);
+  const turf = SEA === 'winter' ? 4 : 2;
   const hour = new Date().getHours(), night = hour < 7 || hour >= 20, dusk = (hour >= 18 && hour < 20) || hour === 7;
-  const SKY = (night ? ['#0b0718', '#140c2a', '#24163d', '#36204f'] : dusk ? ['#36204f', '#8a3b2e', '#c45a2e', '#e0782f'] : ['#3f7fc8', '#5b96d8', '#7fb4e6', '#a8d0f0']).map(ABGR);
+  const SKY = (EV === 'halloween' ? ['#12061f', '#2a0f40', '#5a1a50', '#a8401e']
+    : night ? ['#0b0718', '#140c2a', '#24163d', '#36204f'] : dusk ? ['#36204f', '#8a3b2e', '#c45a2e', '#e0782f']
+    : SEA === 'winter' ? ['#7a9cc8', '#94b2d8', '#b0c8e6', '#d4e2f2'] : ['#3f7fc8', '#5b96d8', '#7fb4e6', '#a8d0f0']).map(ABGR);
   const wave = new Float32Array(W);
   for (let x = 0; x < W; x++) wave[x] = Math.sin(x * .07 + 1.3) * .1 + Math.sin(x * .021) * .18;
   for (let py = 0; py < H; py++){
@@ -2786,9 +3020,14 @@ function mineRender(){
         c = SKY[Math.max(0, Math.min(3, Math.floor(t)))];
       } else {
         const v = M.idx[cy * m.cols + (px / MC | 0)];
-        if (v >= 0 && v < mineDug) c = TUN[n % 3];
-        else if (py - G < 2 + (n % 2)) c = GRASS[n % 3];
-        else c = STRATA[Math.max(0, Math.min(4, ((py - G) / (H - G)) * 5 + wave[px] | 0))][n % 3];
+        const th = Math.imul(px >> 3, 374761393) + Math.imul(py >> 3, 668265263) >>> 0;
+        const tex = ROCKTEX[(((py + (th & 7)) & 7) << 3) + ((px + ((th >> 3) & 7)) & 7)];
+        if (v >= 0 && v < mineDug) c = tex === 2 ? TUNW : TUN0;
+        else if (py - G < turf + (n % 2)) c = GRASS[(py - G + (px & 1)) % 3];
+        else {
+          const band = Math.floor(((py - G) / (H - G)) * 5 + wave[px] + BAYER[(py & 3) * 4 + (px & 3)] / 16 * .6 - .3);
+          c = STRATA[Math.max(0, Math.min(4, band))][[1, 0, 2][tex]];
+        }
       }
       d[row + px] = c;
     }
@@ -2829,6 +3068,37 @@ function mineRender(){
     px(night || dusk ? '#ffd56a' : '#1c140f', cx0 + 11, G - 7, 4, 3);
     px('#5c6470', cx0 + 13, G - 19, 3, 4);
   }
+  // seasonal decorations on the surface
+  mineDeco.lights = [];
+  const tree = (x, kind) => {
+    if (kind === 'dead'){ px('#2a1a2e', x, G - 14, 2, 14); px('#2a1a2e', x - 4, G - 12, 4, 1); px('#2a1a2e', x - 5, G - 14, 1, 2); px('#2a1a2e', x + 2, G - 10, 5, 1); px('#2a1a2e', x + 6, G - 13, 1, 3); return; }
+    px('#5e3112', x, G - 6, 2, 6);
+    if (kind === 'pine'){
+      for (let r = 0; r < 14; r++){ const w = 1 + (r % 5) + (r / 5 | 0) * 2; px(r % 5 === 4 ? '#24553a' : '#2e6b3a', x + 1 - w, G - 20 + r, w * 2, 1); if (SEA === 'winter' && r % 5 === 0) px('#ffffff', x + 1 - w, G - 20 + r, w * 2, 1); }
+      if (EV === 'xmas' || EV === 'newyear'){
+        px('#ffe27a', x, G - 23, 2, 3); px('#ffe27a', x - 1, G - 22, 4, 1);
+        for (let r = 2; r < 14; r += 3) for (const sgn of [-1, 1]) mineDeco.lights.push([x + sgn * (r / 2.2 | 0) + (sgn > 0 ? 1 : 0), G - 20 + r, ['#e8251a', '#6ab8ff', '#ffe27a', '#7ee07e'][(r + sgn + 4) % 4]]);
+      }
+      return;
+    }
+    const leaf = { spring:['#f4a8c8', '#e888b0', '#fff0f6'], summer:['#4aa83a', '#3c8e32', '#7ccf4a'], autumn:['#e07a2a', '#c8502a', '#f2c14e'] }[kind];
+    const blob = [[0, -16, 5], [-4, -13, 4], [4, -13, 4], [0, -11, 5]];
+    blob.forEach(([bx, by, r]) => { for (let yy = -r; yy <= r; yy++){ const w = Math.round(Math.sqrt(r * r - yy * yy)); px(leaf[(yy + r) % 2], x + 1 + bx - w, G + by + yy, w * 2, 1); } });
+    for (let i = 0; i < 9; i++) px(leaf[2], x - 4 + (i * 37 % 11), G - 20 + (i * 53 % 12), 1, 1);
+    if (kind === 'autumn') for (let i = 0; i < 7; i++) px(leaf[i % 3], x - 8 + i * 3, G - 1 + (i % 2), 2, 1);
+  };
+  const tx = cx0 > 4 ? cx0 + 26 : hx + 22;
+  tree(tx, EV === 'halloween' ? 'dead' : SEA === 'winter' ? 'pine' : SEA);
+  if (SEA === 'winter'){
+    px('#ffffff', cx0 + 2, G - 17, 14, 1); px('#e4ecf8', cx0, G - 16, 18, 1);
+    px('#ffffff', hx - 4, top - 1, 16, 1); px('#ffffff', cx0 + 13, G - 20, 3, 1);
+  }
+  if (EV === 'xmas' || EV === 'newyear') for (let i = 0; i < 8; i++) mineDeco.lights.push([hx - 3 + i * 2, top + 2, ['#e8251a', '#7ee07e', '#ffe27a', '#6ab8ff'][i % 4]]);
+  if (EV === 'halloween') [cx0 > 4 ? cx0 - 8 : 6, hx + 14, tx + 9].forEach(x => {
+    px('#ff8a1c', x, G - 4, 6, 4); px('#c45a10', x + 2, G - 4, 1, 4); px('#3c6e47', x + 2, G - 5, 1, 1);
+    mineDeco.lights.push([x + 1, G - 3, '#ffe27a'], [x + 4, G - 3, '#ffe27a']);
+  });
+  if (SEA === 'spring' && !EV) for (let i = 0; i < W / 6; i++) px(['#ff8ac8', '#ffe27a', '#ffffff', '#c58bff'][i % 4], (i * 97) % W, G - 1, 1, 1);
   // ladder down the shaft, rails and timber supports in the tunnels
   for (let k = 0; k < mineDug; k++){
     const cell = m.order[k], cx = cell % m.cols, cy = cell / m.cols | 0;
@@ -2937,13 +3207,19 @@ function mineFrame(){
   }
   const g = mineG, m = M;
   g.drawImage(mineStatic, 0, 0);
-  g.globalCompositeOperation = 'lighter';
+  // old-school dithered lantern light: a checkerboard halo that flickers
+  const ph = (mineTick >> 2) & 1;
   mineLamps.forEach(([x, y], i) => {
-    const a = .1 + .05 * Math.sin(mineTick * .9 + i * 2.1) + Math.random() * .03;
-    g.fillStyle = `rgba(255,170,70,${a})`; g.fillRect(x - 5, y - 3, 10, 7); g.fillRect(x - 3, y - 5, 6, 11);
-    g.fillStyle = `rgba(255,200,110,${a * 1.6})`; g.fillRect(x - 2, y - 1, 4, 4);
+    const r = 5 + (((mineTick >> 1) + i * 3) % 9 === 0 ? 1 : 0);
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++){
+      const dd = Math.abs(dx) + Math.abs(dy);
+      if (dd > r || ((x + dx + y + dy + ph) & 1)) continue;
+      g.fillStyle = dd <= 2 ? '#d89a40' : dd <= 4 ? '#7a5020' : '#3e2812';
+      g.fillRect(x + dx, y + dy, 1, 1);
+    }
   });
-  g.globalCompositeOperation = 'source-over';
+  mineDeco.lights.forEach(([x, y, c], i) => { g.fillStyle = ((mineTick >> 2) + i) % 3 ? c : '#2a1d12'; g.fillRect(x, y, 1, 1); });
+  mineWeather(g, m);
   mineLamps.forEach(([x, y]) => { g.fillStyle = '#fff1a8'; g.fillRect(x - 1, y, 2, 2); });
   if (mineTick % 3 === 0){ const lit = m.ores.filter(o => o.lit); const o = lit[Math.random() * lit.length | 0]; if (o){ g.fillStyle = '#fff'; g.fillRect(o.x * MC + 1, o.y * MC, 1, 1); g.fillRect(o.x * MC, o.y * MC + 1, 3, 1); } }
   // the miner, standing at the dig face
@@ -2952,7 +3228,10 @@ function mineFrame(){
     const cx = cur % m.cols, cy = cur / m.cols | 0, face = (nxt % m.cols) < cx ? -1 : 1;
     const ox = cx * MC + (face > 0 ? -1 : 0), oy = cy * MC + MC - 7;
     const put = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(face > 0 ? ox + x : ox + 4 - x - w + 1, oy + y, w, h); };
-    put('#9aa3ad', 1, 0, 3); put('#ffe27a', 4, 0); put('#f1c27d', 1, 1, 3); put('#d9772b', 0, 2, 4); put('#3c6e47', 0, 3); put('#d9772b', 1, 3, 2); put('#3c6e47', 3, 3);
+    const ev = mineDeco.mood.event;
+    if (ev === 'xmas' || ev === 'newyear'){ put('#e8251a', 1, 0, 3); put('#e8251a', 0, -1, 2); put('#ffffff', -1, -1); }
+    else if (ev === 'halloween'){ put('#4a2a6a', 0, 0, 5); put('#4a2a6a', 1, -1, 3); put('#4a2a6a', 2, -2); }
+    else { put('#9aa3ad', 1, 0, 3); put('#ffe27a', 4, 0); } put('#f1c27d', 1, 1, 3); put('#d9772b', 0, 2, 4); put('#3c6e47', 0, 3); put('#d9772b', 1, 3, 2); put('#3c6e47', 3, 3);
     put('#3c6e47', 1, 4, 3); put('#4a4a6a', 1, 5); put('#4a4a6a', 3, 5); put('#3b2716', 1, 6); put('#3b2716', 3, 6);
     const up = mineSwing > 0 ? mineSwing % 2 === 0 : (mineTick >> 3) % 4 === 0;
     if (up){ put('#8a5a2b', 4, 2); put('#8a5a2b', 5, 1); put('#c9ced6', 4, 0, 3); }
@@ -2965,6 +3244,41 @@ function mineFrame(){
     const p = mineDust[i]; p.x += p.vx; p.y += p.vy; p.vy += .25;
     g.fillStyle = '#9a7a58'; g.fillRect(p.x | 0, p.y | 0, 1, 1);
     if (--p.life <= 0) mineDust.splice(i, 1);
+  }
+}
+// sky weather: snow, leaves, petals, fireflies, birds, bats, fireworks
+function mineWeather(g, m){
+  const MD = mineDeco.mood, W = m.cols * MC, G = (m.surf + 1) * MC, ev = MD.event, sea = MD.season;
+  const hour = new Date().getHours(), night = hour < 7 || hour >= 20;
+  const kind = ev === 'halloween' ? 'bats' : sea === 'winter' ? 'snow' : sea === 'autumn' ? 'leaves' : sea === 'spring' ? 'petals' : night ? 'fireflies' : 'birds';
+  const cap = { snow:W / 3, leaves:14, petals:18, fireflies:16, birds:3, bats:5 }[kind];
+  if (mineWx.length < cap && Math.random() < (kind === 'snow' ? 1 : .3)){
+    const p = { k:kind, x:Math.random() * W, y:kind === 'fireflies' ? G - 4 - Math.random() * G * .5 : kind === 'birds' || kind === 'bats' ? 4 + Math.random() * G * .5 : -2, t:Math.random() * 99 };
+    if (kind === 'birds') p.x = -6;
+    mineWx.push(p);
+  }
+  for (let i = mineWx.length - 1; i >= 0; i--){
+    const p = mineWx[i]; p.t++;
+    if (p.k !== kind){ mineWx.splice(i, 1); continue; }
+    if (kind === 'snow'){ p.y += .5; p.x += Math.sin(p.t * .15) * .3; g.fillStyle = '#ffffff'; g.fillRect(p.x | 0, p.y | 0, 1, 1); }
+    else if (kind === 'leaves' || kind === 'petals'){ p.y += .35; p.x += Math.sin(p.t * .1) * .6 + .2; g.fillStyle = kind === 'leaves' ? ['#e07a2a', '#c8502a', '#f2c14e'][i % 3] : ['#ffb0d4', '#ffffff'][i % 2]; g.fillRect(p.x | 0, p.y | 0, kind === 'leaves' ? 2 : 1, 1); }
+    else if (kind === 'fireflies'){ p.x += Math.sin(p.t * .07 + i) * .4; p.y += Math.cos(p.t * .05 + i) * .25; if ((p.t + i * 7) % 20 < 12){ g.fillStyle = '#f4ff7a'; g.fillRect(p.x | 0, p.y | 0, 1, 1); } }
+    else if (kind === 'birds'){ p.x += .7; const up = (p.t >> 2) & 1; g.fillStyle = '#2a1d12'; g.fillRect(p.x | 0, p.y | 0, 1, 1); g.fillRect((p.x | 0) - 1, (p.y | 0) - up, 1, 1); g.fillRect((p.x | 0) + 1, (p.y | 0) - up, 1, 1); if (p.x > W + 4) p.y = 99999; }
+    else if (kind === 'bats'){ p.x += Math.sin(p.t * .09 + i) * 1.1; p.y += Math.cos(p.t * .13 + i) * .5; const up = (p.t >> 1) & 1; g.fillStyle = '#0a0410'; g.fillRect(p.x | 0, p.y | 0, 2, 1); g.fillRect((p.x | 0) - 2, (p.y | 0) - up, 2, 1); g.fillRect((p.x | 0) + 2, (p.y | 0) - up, 2, 1); }
+    if (p.y >= G - 1 || p.x < -10 || p.x > W + 10) mineWx.splice(i, 1);
+  }
+  if (ev === 'newyear'){
+    mineFx(g, W, G);
+  }
+}
+const mineFw = [];
+function mineFx(g, W, G){
+  if (Math.random() < .08) mineFw.push({ x:W * (.2 + Math.random() * .6), y:G, vy:-2.2 - Math.random(), boom:false, c:['#ff5a5a', '#ffe27a', '#7ee07e', '#6ab8ff', '#c58bff'][Math.random() * 5 | 0] });
+  for (let i = mineFw.length - 1; i >= 0; i--){
+    const f = mineFw[i];
+    if (!f.boom){ f.y += f.vy; f.vy += .06; g.fillStyle = '#fff1a8'; g.fillRect(f.x | 0, f.y | 0, 1, 2);
+      if (f.vy > -.4){ f.boom = true; f.p = Array.from({ length:14 }, (_, k) => ({ x:f.x, y:f.y, vx:Math.cos(k / 14 * 6.28) * 1.2, vy:Math.sin(k / 14 * 6.28) * 1.2 })); f.life = 14; } }
+    else { f.p.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .05; g.fillStyle = f.life > 4 || f.life % 2 ? f.c : '#fff'; g.fillRect(q.x | 0, q.y | 0, 1, 1); }); if (--f.life <= 0) mineFw.splice(i, 1); }
   }
 }
 setInterval(mineFrame, 125);
