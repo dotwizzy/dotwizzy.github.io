@@ -527,6 +527,31 @@
   .dv-fire{background:#e85a3a;color:#fff}
   @media (hover:hover) and (pointer:fine){.dv-pad{display:none}}
 
+  /* ---------- Toys ---------- */
+  .fb{background:#120c08;padding:8px;overflow:auto}
+  .fb-row{display:grid;grid-template-columns:64px repeat(16,minmax(18px,1fr));gap:3px;align-items:center;margin-bottom:4px}
+  .fb-row span{color:#c9b48a;font-size:17px}
+  .fb-pad{aspect-ratio:1;border:0;padding:0;background:#2a1d12;box-shadow:inset 1px 1px #000,inset -1px -1px #4a3a2a;font:12px/1 'Press Start 2P';color:#120c08}
+  .fb-pad.q{background:#3a2a1c}
+  .fb-pad.on{background:#e8251a;box-shadow:inset 1px 1px #ff9a8a,0 0 6px rgba(232,37,26,.6)}
+  .fb-row:nth-child(5) .fb-pad.on,.fb-row:nth-child(6) .fb-pad.on{background:#f2c14e;box-shadow:inset 1px 1px #fff1a8,0 0 6px rgba(242,193,78,.6)}
+  .fb-pad.now{outline:2px solid #43ff5a;outline-offset:-2px}
+  .fb-bpm{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .fb-bpm input{width:90px}
+  .or{text-align:center}
+  .or-q{display:flex;gap:6px;margin:4px 0 14px}
+  .or-q input{flex:1;height:26px}
+  .or-stones{display:flex;justify-content:center;gap:14px;margin:6px 0 12px}
+  .or-st{width:78px;height:96px;background:#5a4a40;border-radius:38px 38px 30px 30px;box-shadow:inset -4px -4px #3a2c26,inset 4px 4px #7a6a5e,3px 3px 0 rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a1d12}
+  .or-st b{font:42px/1 serif}
+  .or-st span{font-size:16px;color:#cbbd9c;min-height:1em}
+  .or-st.lit b{color:#43ff5a;text-shadow:0 0 10px #43ff5a}
+  .or-v{min-height:5em;margin:0;line-height:1.25}
+  .or-v i{color:#5e3112;font-style:normal}
+  .cm-box{background:#000;padding:3px;display:flex;justify-content:center;flex:none}
+  .cm-box canvas{width:100%;max-width:480px;image-rendering:pixelated}
+  @media (max-width:768px){.fb-row{grid-template-columns:48px repeat(16,minmax(14px,1fr));gap:2px}.fb-row span{font-size:14px}.fb-bpm{margin-left:0}}
+
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
   #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
@@ -1100,6 +1125,9 @@ const TROPHIES = [
   ['rockbottom','Rock bottom',       'Help the little miner dig out the whole mine.'],
   ['pinball',  'Rune wizard',        'Score 25,000 in Runeball.exe.'],
   ['delver',   'Into Legacy Code',   'Reach level 3 of DeepDelve.exe.'],
+  ['dj',       'Forge DJ',           'Keep a beat going for four bars in ForgeBeats.'],
+  ['oracle',   'Seer',               'Ask the runes a question.'],
+  ['cam',      'Bearded',            'Grow a beard with DwarfCam.'],
 ];
 const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
 const toastQ = [];
@@ -1783,6 +1811,7 @@ const ICONS = [
   ['contact', 'Contacts', 'mail'],
   ['terminal', 'DwarfDOS', 'dos'],
   ['explorer', 'Games', 'folder', 'Games'],
+  ['explorer', 'Toys', 'folder', 'Toys'],
   ['paint', 'DwarfPaint', 'paint'],
   ['trophies', 'Trophies', 'trophy'],
   ['trash', 'Recycle Bin', 'trash'],
@@ -3460,6 +3489,267 @@ function mountDelve(body, win){
   const cleanup = () => { removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); document.removeEventListener('mousemove', mm); cancelAnimationFrame(raf); if (document.pointerLockElement === cv) document.exitPointerLock?.(); };
   newGame(); raf = requestAnimationFrame(loop);
 
+}
+
+/* ==========================================================
+   TOYS: ForgeBeats (chiptune sequencer), Oracle (rune casting),
+   DwarfCam (webcam, dithered, with a beard)
+   ========================================================== */
+Object.assign(SPR, {
+  beats: pixel([
+    "kkkkkkkkkkkkkkkk",
+    "kssssssssssssssk",
+    "ksgsgsgsgsgsgssk",
+    "ksgsgsgsgsrsgssk",
+    "ksgsrsgsgsgsrssk",
+    "ksrsgsrsgsgsgssk",
+    "kssssssssssssssk",
+    "kbbbbbbbbbbbbbbk",
+    "kbyybbyybbyybbbk",
+    "kbyybbyybbyybbbk",
+    "kbbbbbbbbbbbbbbk",
+    "kkkkkkkkkkkkkkkk",
+  ], { k:'#1b140c', s:'#2a1d12', g:'#3c6e47', r:'#7ee07e', b:'#c9b48a', y:'#e8251a' }),
+  oracle: pixel([
+    "......kkkk......",
+    "....kkppppkk....",
+    "...kppppppppk...",
+    "..kppPppppppk...",
+    "..kpPPpppgppk...",
+    ".kppPpppggpppk..",
+    ".kpppppgpgpppk..",
+    ".kppppgpppgppk..",
+    "..kppppppppppk..",
+    "..kppppppppk....",
+    "...kkppppkk.....",
+    ".....kkkk.......",
+    "...nnnnnnnnn....",
+    "..nNNNNNNNNNn...",
+    "..nnnnnnnnnnn...",
+  ], { k:'#1b140c', p:'#4a2a6a', P:'#c58bff', g:'#43ff5a', n:'#5e3112', N:'#8a5a2b' }),
+  cam: pixel([
+    "................",
+    "...kkkk.........",
+    "..kssssk........",
+    "kkkkkkkkkkkkkk..",
+    "kssssssssssssk..",
+    "ksskkkkkkksssk..",
+    "ksskbbbbbkssskk.",
+    "ksskbwbbbksssky.",
+    "ksskbbbbbksssky.",
+    "ksskbbbbbkssskk.",
+    "ksskkkkkkksssk..",
+    "kssssssssssssk..",
+    "kkkkkkkkkkkkkk..",
+  ], { k:'#1b140c', s:'#9aa3ad', b:'#2a5bd7', w:'#ffffff', y:'#e8251a' }),
+});
+FS.kids.push({ name:'Toys', kids:[
+  { name:'ForgeBeats.exe', open:'beats', kind:'Music Toy', icon:'beats' },
+  { name:'Oracle.exe', open:'oracle', kind:'Fortune Teller', icon:'oracle' },
+  { name:'DwarfCam.exe', open:'cam', kind:'Webcam Toy', icon:'cam' },
+]});
+TIPS.Toys = 'ForgeBeats, the Rune Oracle and DwarfCam';
+document.querySelectorAll('.desk-icon').forEach(b => { if (b.textContent.trim() === 'Toys') b.dataset.tip = TIPS.Toys; });
+Object.assign(LINES.react, {
+  beats:'A dwarf without a work song is just a short guy with a pickaxe.',
+  oracle:'The runes never lie. They just... mumble sometimes.',
+  cam:'Let me see that face. Hmm. Needs more beard.',
+});
+
+/* ---------- ForgeBeats ---------- */
+const BEAT_ROWS = [
+  ['Anvil', 'drum'], ['Pickaxe', 'drum'], ['Snare', 'drum'], ['Kick', 'drum'], ['Bass', 'note'], ['Lead', 'note'],
+];
+const PENTA = [0, 3, 5, 7, 10];                    // minor pentatonic, in semitones
+const BEAT_PRESETS = {
+  'Mine shanty': ['1000000010000000', '0010001000100010', '0000100000001000', '1000001010000010', '1000003010002030', '0050403000304020'],
+  'Boss fight':  ['1000100010001000', '1111111111111111', '0000100000001000', '1010001010100010', '1010101030303030', '5040302050403000'],
+  'Lo-fi lantern':['0000000010000000', '0010000000100000', '0000100000001001', '1000000110000000', '1000000040000000', '0300040002000500'],
+  'Empty mine':  ['0000000000000000', '0000000000000000', '0000000000000000', '0000000000000000', '0000000000000000', '0000000000000000'],
+};
+APPS.beats = { title:'ForgeBeats.exe', icon:'beats', w:620, h:420, fit:true,
+  render: () => `
+    <div class="toolbar">
+      <button class="btn98 raised fb-play">▶ Play</button>
+      <select class="in98 sel sunken fb-pre" aria-label="Preset" style="width:auto">${Object.keys(BEAT_PRESETS).map(k => `<option>${k}</option>`).join('')}</select>
+      <button class="btn98 raised fb-jam">Let the dwarf jam</button>
+      <label class="fb-bpm">Tempo <input type="range" min="70" max="180" value="118" aria-label="Tempo"><b>118</b></label>
+    </div>
+    <div class="fb sunken"></div>
+    <div class="statusbar"><span class="thin-in msg">Click the pads. Bass and Lead cycle through notes. Turn the sound on!</span></div>`,
+  mount: mountBeats };
+function mountBeats(body){
+  const grid = body.querySelector('.fb'), play = body.querySelector('.fb-play'), pre = body.querySelector('.fb-pre');
+  const bpmIn = body.querySelector('input'), bpmOut = body.querySelector('.fb-bpm b'), msg = body.querySelector('.msg');
+  let pat = BEAT_PRESETS['Mine shanty'].map(r => [...r].map(Number)), step = 0, iv = 0, next = 0, bars = 0;
+  function draw(){
+    grid.innerHTML = BEAT_ROWS.map(([name, kind], r) => `<div class="fb-row"><span>${name}</span>${pat[r].map((v, i) =>
+      `<button class="fb-pad${v ? ' on' : ''}${i % 4 === 0 ? ' q' : ''}" data-r="${r}" data-i="${i}" ${kind === 'note' && v ? `data-n="${v}"` : ''} aria-label="${name} step ${i + 1}">${kind === 'note' && v ? v : ''}</button>`).join('')}</div>`).join('');
+  }
+  const hz = (base, n) => base * 2 ** (PENTA[(n - 1) % 5] / 12);
+  function sound(r, v, when){
+    if (r === 0){ tone(880, .35, { type:'triangle', vol:.05, when }); tone(1320, .25, { type:'triangle', vol:.03, when }); noise(.03, { freq:6000, vol:.03, when }); }
+    if (r === 1){ tone(3200, .03, { vol:.02, when }); noise(.02, { freq:8000, vol:.03, when }); }
+    if (r === 2){ noise(.12, { freq:1800, vol:.12, when }); tone(190, .08, { type:'triangle', vol:.05, when }); }
+    if (r === 3) tone(150, .25, { type:'sine', vol:.35, when, slide:40 });
+    if (r === 4) tone(hz(55, v), .2, { type:'square', vol:.05, when });
+    if (r === 5) tone(hz(440, v), .13, { type:'square', vol:.03, when });
+  }
+  function tick(){
+    const a = ac(); if (!a){ msg.textContent = 'Sound is off: click the speaker in the tray.'; return; }
+    if (!body.isConnected) return stop();
+    while (next < a.currentTime + .1){
+      const when = Math.max(0, next - a.currentTime), s = step;
+      pat.forEach((row, r) => { if (row[s]) sound(r, row[s], when); });
+      setTimeout(() => { grid.querySelectorAll('.fb-pad.now').forEach(b => b.classList.remove('now')); grid.querySelectorAll(`[data-i="${s}"]`).forEach(b => b.classList.add('now')); }, when * 1000);
+      step = (step + 1) % 16; if (!step && ++bars === 4) unlock('dj');
+      next += 60 / +bpmIn.value / 4;
+    }
+  }
+  function start(){ const a = ac(); if (!a){ msg.textContent = 'Sound is off: click the speaker in the tray, then press Play.'; return; } next = a.currentTime + .05; step = 0; bars = 0; iv = setInterval(tick, 25); play.textContent = '■ Stop'; play.classList.add('on'); }
+  function stop(){ clearInterval(iv); iv = 0; play.textContent = '▶ Play'; play.classList.remove('on'); grid.querySelectorAll('.now').forEach(b => b.classList.remove('now')); }
+  play.onclick = () => iv ? stop() : start();
+  pre.onchange = () => { pat = BEAT_PRESETS[pre.value].map(r => [...r].map(Number)); draw(); };
+  body.querySelector('.fb-jam').onclick = () => {
+    pat = BEAT_ROWS.map(([, kind], r) => Array.from({ length:16 }, (_, i) => {
+      const p = [[.15, .5], [.4, .6], [0, .9], [.55, .2], [.35, .1], [.3, .2]][r], strong = i % 4 === 0 ? p[1] : p[0];
+      return Math.random() < (r === 2 ? (i % 8 === 4 ? .9 : .05) : strong) ? (kind === 'note' ? 1 + (Math.random() * 5 | 0) : 1) : 0;
+    }));
+    draw(); remark(['I call this one: "Ode to a Rock".', 'Feel the groove of the deep earth!', 'This one goes out to all the miners out there.'][Math.random() * 3 | 0]);
+    if (!iv) start();
+  };
+  bpmIn.oninput = () => bpmOut.textContent = bpmIn.value;
+  grid.onclick = e => {
+    const b = e.target.closest('.fb-pad'); if (!b) return;
+    const r = +b.dataset.r, i = +b.dataset.i, kind = BEAT_ROWS[r][1];
+    pat[r][i] = kind === 'note' ? (pat[r][i] + 1) % 6 : pat[r][i] ? 0 : 1;
+    if (pat[r][i]) sound(r, pat[r][i], 0);
+    draw();
+  };
+  draw();
+}
+
+/* ---------- Oracle ---------- */
+const RUNES = [
+  ['ᚠ', 'Fehu', 'wealth is coming. Probably gold. Possibly snacks.'], ['ᚢ', 'Uruz', 'strength. You can lift this. Lift with your knees.'],
+  ['ᚦ', 'Thurisaz', 'a thorn. Something will poke you. Maybe a bug.'], ['ᚨ', 'Ansuz', 'a message. Check your inbox. Or your beard.'],
+  ['ᚱ', 'Raidho', 'a journey. Pack beer.'], ['ᚲ', 'Kenaz', 'a torch. You will see clearly. Finally.'],
+  ['ᚷ', 'Gebo', 'a gift. Accept it, even if it is a rock.'], ['ᚹ', 'Wunjo', 'joy. Something will compile on the first try.'],
+  ['ᚺ', 'Hagalaz', 'hail. Bring a helmet.'], ['ᚾ', 'Naudiz', 'need. You need sleep. And beer.'],
+  ['ᛁ', 'Isa', 'ice. Things will freeze. Restart and try again.'], ['ᛃ', 'Jera', 'harvest. Your hard work pays off.'],
+  ['ᛇ', 'Eihwaz', 'endurance. Keep digging.'], ['ᛈ', 'Perthro', 'mystery. Even the runes have no idea.'],
+  ['ᛉ', 'Algiz', 'protection. Back up your files.'], ['ᛊ', 'Sowilo', 'the sun. Go outside. Briefly.'],
+  ['ᛏ', 'Tiwaz', 'victory. You will win an argument about tabs.'], ['ᛒ', 'Berkano', 'growth. Your beard, your skills, your tab count.'],
+  ['ᛖ', 'Ehwaz', 'a trusty steed. Or a fast laptop.'], ['ᛗ', 'Mannaz', 'friends. Call one. Dwarves count.'],
+  ['ᛚ', 'Laguz', 'water. Drink some. Between beers.'], ['ᛜ', 'Ingwaz', 'a new beginning. git init.'],
+  ['ᛞ', 'Dagaz', 'dawn. The bug will make sense in the morning.'], ['ᛟ', 'Othala', 'home. The mine is always open.'],
+];
+const VERDICTS = ['The runes say YES. Loudly.', 'The runes say NO. Sorry, friend.', 'The runes say: ask again after a beer.', 'The runes are certain. Suspiciously certain.', 'The runes shrug. As much as stones can.', 'YES, but read the documentation first.', 'NO, and do not deploy on a Friday.'];
+APPS.oracle = { title:'Oracle.exe', icon:'oracle', w:500, h:430, fit:true,
+  render: () => `
+    <div class="field sunken grow or">
+      <h1 class="np-h">Ask the runes</h1>
+      <form class="or-q"><input class="in98 sunken" maxlength="80" placeholder="Will my code work this time?" aria-label="Your question"><button class="btn98 raised">Cast</button></form>
+      <div class="or-stones">${[0, 1, 2].map(() => '<div class="or-st"><b>?</b><span></span></div>').join('')}</div>
+      <p class="or-v"></p>
+    </div>`,
+  mount: body => {
+    const form = body.querySelector('form'), inp = form.querySelector('input'), st = body.querySelectorAll('.or-st'), v = body.querySelector('.or-v');
+    let rolling = false;
+    form.onsubmit = e => {
+      e.preventDefault(); if (rolling) return;
+      const q = inp.value.trim() || inp.placeholder; rolling = true; v.textContent = 'The runes are rolling...';
+      const day = new Date().toDateString(), R = mrand(strHash(q.toLowerCase() + day));
+      const pick = [0, 1, 2].map(() => RUNES[R() * RUNES.length | 0]);
+      let t = 0;
+      const iv = setInterval(() => {
+        st.forEach((s, i) => { if (t < 8 + i * 4) s.querySelector('b').textContent = RUNES[Math.random() * RUNES.length | 0][0]; });
+        tone(300 + Math.random() * 200, .03, { vol:.02 });
+        if (++t > 18){
+          clearInterval(iv); rolling = false;
+          st.forEach((s, i) => { s.querySelector('b').textContent = pick[i][0]; s.querySelector('span').textContent = pick[i][1]; s.classList.add('lit'); });
+          v.innerHTML = `<b>${esc(VERDICTS[R() * VERDICTS.length | 0])}</b><br>${pick.map(p => `<i>${p[1]}</i>: ${p[2]}`).join('<br>')}`;
+          [392, 523, 659].forEach((f, i) => tone(f, .3, { type:'triangle', vol:.04, when:i * .12 }));
+          unlock('oracle');
+        }
+      }, 70);
+      st.forEach(s => s.classList.remove('lit'));
+    };
+    setTimeout(() => inp.focus(), 60);
+  } };
+
+/* ---------- DwarfCam ---------- */
+const CAM_PALS = {
+  'Pocket green': ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'],
+  'Amber CRT':    ['#1a0f00', '#6b3a00', '#c87a00', '#ffb000'],
+  'Mine dark':    ['#140c08', '#5e3112', '#c9822b', '#fff1a8'],
+  '1-bit':        ['#000000', '#ffffff'],
+};
+APPS.cam = { title:'DwarfCam.exe', icon:'cam', w:560, h:520, fit:true,
+  render: () => `
+    <div class="toolbar">
+      <button class="btn98 raised cm-go">Start camera</button>
+      <select class="in98 sel sunken cm-pal" style="width:auto" aria-label="Palette">${Object.keys(CAM_PALS).map(k => `<option>${k}</option>`).join('')}</select>
+      <label><input type="checkbox" class="cm-beard" checked> Beard &amp; helmet</label>
+    </div>
+    <div class="cm-box sunken"><canvas width="160" height="120" aria-label="DwarfCam picture"></canvas></div>
+    <div class="dlg-btns" style="justify-content:flex-start"><button class="btn98 raised cm-snap" disabled>Save snapshot</button><button class="btn98 raised cm-wall" disabled>Set as wallpaper</button></div>
+    <div class="statusbar"><span class="thin-in msg">Your camera never leaves your computer: everything happens right here.</span></div>`,
+  mount: mountCam };
+function mountCam(body){
+  const cv = body.querySelector('canvas'), g = cv.getContext('2d', { willReadFrequently:true }), W = 160, H = 120;
+  const msg = body.querySelector('.msg'), pal = body.querySelector('.cm-pal'), beard = body.querySelector('.cm-beard');
+  const video = document.createElement('video'); video.muted = true; video.playsInline = true;
+  let stream = null, raf = 0, t = 0;
+  const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function overlay(){
+    if (!beard.checked) return;
+    const s = 5, ox = (W - 12 * s) / 2;
+    DWARF_MAP.slice(0, 4).forEach((row, y) => [...row].forEach((c, x) => { if (DWARF_PAL[c]){ g.fillStyle = DWARF_PAL[c]; g.fillRect(ox + x * s, 6 + y * s, s, s); } }));
+    DWARF_MAP.slice(7, 12).forEach((row, y) => [...row].forEach((c, x) => { if (c === 'B' || c === 'b'){ g.fillStyle = DWARF_PAL[c]; g.fillRect(ox + x * s, 70 + y * s, s, s); } }));
+  }
+  function frame(){
+    if (!body.isConnected){ stop(); return; }
+    t++;
+    if (stream && video.readyState >= 2){
+      const vw = video.videoWidth, vh = video.videoHeight, r = Math.max(W / vw, H / vh);
+      g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(video, (W - vw * r) / 2, (H - vh * r) / 2, vw * r, vh * r); g.restore();
+    } else {
+      // test pattern while the camera is off
+      for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2){ const v = Math.random() * 120 + 40 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); }
+      g.fillStyle = '#000'; g.fillRect(36, 52, 88, 16); g.fillStyle = '#fff'; g.font = '8px "Press Start 2P"'; g.textAlign = 'center'; g.fillText('NO SIGNAL', 80, 64);
+    }
+    const P = CAM_PALS[pal.value].map(hexRGB), n = P.length, id = g.getImageData(0, 0, W, H), d = id.data;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++){
+      const x = p % W, y = p / W | 0, lum = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255;
+      const v = Math.max(0, Math.min(n - 1, Math.floor(lum * (n - 1) + BAYER[(y & 3) * 4 + (x & 3)] / 16)));
+      d[i] = P[v][0]; d[i + 1] = P[v][1]; d[i + 2] = P[v][2];
+    }
+    g.putImageData(id, 0, 0);
+    overlay();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop(){ cancelAnimationFrame(raf); stream?.getTracks().forEach(tr => tr.stop()); stream = null; }
+  body.querySelector('.cm-go').onclick = async e => {
+    if (stream){ stop(); e.target.textContent = 'Start camera'; raf = requestAnimationFrame(frame); return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video:{ width:320, height:240 }, audio:false });
+      video.srcObject = stream; await video.play();
+      e.target.textContent = 'Stop camera'; body.querySelectorAll('.cm-snap, .cm-wall').forEach(b => b.disabled = false);
+      msg.textContent = 'Line your face up under the helmet. Looking good, dwarf.'; unlock('cam');
+      remark('Now THAT is a proper beard.');
+    } catch { msg.textContent = 'No camera available (or permission denied). The test pattern still has a beard, though.'; }
+  };
+  body.querySelector('.cm-snap').onclick = () => {
+    const big = document.createElement('canvas'); big.width = W * 4; big.height = H * 4;
+    const b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(cv, 0, 0, big.width, big.height);
+    const l = document.createElement('a'); l.download = 'dwarfcam.png'; l.href = big.toDataURL('image/png'); l.click(); SFX.click();
+  };
+  body.querySelector('.cm-wall').onclick = () => {
+    customWall = cv.toDataURL('image/png'); try { localStorage.setItem('dwarfos-wallpaper', customWall); } catch {}
+    PREFS.wall = 'custom'; savePrefs(); applyPrefs(); unlock('artist'); remark('Your face, as wallpaper. Bold choice.');
+  };
+  raf = requestAnimationFrame(frame);
 }
 
 /* ==========================================================
