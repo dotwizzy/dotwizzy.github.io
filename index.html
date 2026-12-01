@@ -548,8 +548,6 @@
   .or-st.lit b{color:#43ff5a;text-shadow:0 0 10px #43ff5a}
   .or-v{min-height:5em;margin:0;line-height:1.25}
   .or-v i{color:#5e3112;font-style:normal}
-  .cm-box{background:#000;padding:3px;display:flex;justify-content:center;flex:none}
-  .cm-box canvas{width:100%;max-width:480px;image-rendering:pixelated}
   @media (max-width:768px){.fb-row{grid-template-columns:48px repeat(16,minmax(14px,1fr));gap:2px}.fb-row span{font-size:14px}.fb-bpm{margin-left:0}}
 
   /* ---------- Silly themes ---------- */
@@ -1127,7 +1125,6 @@ const TROPHIES = [
   ['delver',   'Into Legacy Code',   'Reach level 3 of DeepDelve.exe.'],
   ['dj',       'Forge DJ',           'Keep a beat going for four bars in ForgeBeats.'],
   ['oracle',   'Seer',               'Ask the runes a question.'],
-  ['cam',      'Bearded',            'Grow a beard with DwarfCam.'],
 ];
 const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
 const toastQ = [];
@@ -3492,8 +3489,7 @@ function mountDelve(body, win){
 }
 
 /* ==========================================================
-   TOYS: ForgeBeats (chiptune sequencer), Oracle (rune casting),
-   DwarfCam (webcam, dithered, with a beard)
+   TOYS: ForgeBeats (chiptune sequencer), Oracle (rune casting)
    ========================================================== */
 Object.assign(SPR, {
   beats: pixel([
@@ -3527,33 +3523,16 @@ Object.assign(SPR, {
     "..nNNNNNNNNNn...",
     "..nnnnnnnnnnn...",
   ], { k:'#1b140c', p:'#4a2a6a', P:'#c58bff', g:'#43ff5a', n:'#5e3112', N:'#8a5a2b' }),
-  cam: pixel([
-    "................",
-    "...kkkk.........",
-    "..kssssk........",
-    "kkkkkkkkkkkkkk..",
-    "kssssssssssssk..",
-    "ksskkkkkkksssk..",
-    "ksskbbbbbkssskk.",
-    "ksskbwbbbksssky.",
-    "ksskbbbbbksssky.",
-    "ksskbbbbbkssskk.",
-    "ksskkkkkkksssk..",
-    "kssssssssssssk..",
-    "kkkkkkkkkkkkkk..",
-  ], { k:'#1b140c', s:'#9aa3ad', b:'#2a5bd7', w:'#ffffff', y:'#e8251a' }),
 });
 FS.kids.push({ name:'Toys', kids:[
   { name:'ForgeBeats.exe', open:'beats', kind:'Music Toy', icon:'beats' },
   { name:'Oracle.exe', open:'oracle', kind:'Fortune Teller', icon:'oracle' },
-  { name:'DwarfCam.exe', open:'cam', kind:'Webcam Toy', icon:'cam' },
 ]});
-TIPS.Toys = 'ForgeBeats, the Rune Oracle and DwarfCam';
+TIPS.Toys = 'ForgeBeats and the Rune Oracle';
 document.querySelectorAll('.desk-icon').forEach(b => { if (b.textContent.trim() === 'Toys') b.dataset.tip = TIPS.Toys; });
 Object.assign(LINES.react, {
   beats:'A dwarf without a work song is just a short guy with a pickaxe.',
   oracle:'The runes never lie. They just... mumble sometimes.',
-  cam:'Let me see that face. Hmm. Needs more beard.',
 });
 
 /* ---------- ForgeBeats ---------- */
@@ -3677,80 +3656,6 @@ APPS.oracle = { title:'Oracle.exe', icon:'oracle', w:500, h:430, fit:true,
     };
     setTimeout(() => inp.focus(), 60);
   } };
-
-/* ---------- DwarfCam ---------- */
-const CAM_PALS = {
-  'Pocket green': ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'],
-  'Amber CRT':    ['#1a0f00', '#6b3a00', '#c87a00', '#ffb000'],
-  'Mine dark':    ['#140c08', '#5e3112', '#c9822b', '#fff1a8'],
-  '1-bit':        ['#000000', '#ffffff'],
-};
-APPS.cam = { title:'DwarfCam.exe', icon:'cam', w:560, h:520, fit:true,
-  render: () => `
-    <div class="toolbar">
-      <button class="btn98 raised cm-go">Start camera</button>
-      <select class="in98 sel sunken cm-pal" style="width:auto" aria-label="Palette">${Object.keys(CAM_PALS).map(k => `<option>${k}</option>`).join('')}</select>
-      <label><input type="checkbox" class="cm-beard" checked> Beard &amp; helmet</label>
-    </div>
-    <div class="cm-box sunken"><canvas width="160" height="120" aria-label="DwarfCam picture"></canvas></div>
-    <div class="dlg-btns" style="justify-content:flex-start"><button class="btn98 raised cm-snap" disabled>Save snapshot</button><button class="btn98 raised cm-wall" disabled>Set as wallpaper</button></div>
-    <div class="statusbar"><span class="thin-in msg">Your camera never leaves your computer: everything happens right here.</span></div>`,
-  mount: mountCam };
-function mountCam(body){
-  const cv = body.querySelector('canvas'), g = cv.getContext('2d', { willReadFrequently:true }), W = 160, H = 120;
-  const msg = body.querySelector('.msg'), pal = body.querySelector('.cm-pal'), beard = body.querySelector('.cm-beard');
-  const video = document.createElement('video'); video.muted = true; video.playsInline = true;
-  let stream = null, raf = 0, t = 0;
-  const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  function overlay(){
-    if (!beard.checked) return;
-    const s = 5, ox = (W - 12 * s) / 2;
-    DWARF_MAP.slice(0, 4).forEach((row, y) => [...row].forEach((c, x) => { if (DWARF_PAL[c]){ g.fillStyle = DWARF_PAL[c]; g.fillRect(ox + x * s, 6 + y * s, s, s); } }));
-    DWARF_MAP.slice(7, 12).forEach((row, y) => [...row].forEach((c, x) => { if (c === 'B' || c === 'b'){ g.fillStyle = DWARF_PAL[c]; g.fillRect(ox + x * s, 70 + y * s, s, s); } }));
-  }
-  function frame(){
-    if (!body.isConnected){ stop(); return; }
-    t++;
-    if (stream && video.readyState >= 2){
-      const vw = video.videoWidth, vh = video.videoHeight, r = Math.max(W / vw, H / vh);
-      g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(video, (W - vw * r) / 2, (H - vh * r) / 2, vw * r, vh * r); g.restore();
-    } else {
-      // test pattern while the camera is off
-      for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2){ const v = Math.random() * 120 + 40 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); }
-      g.fillStyle = '#000'; g.fillRect(36, 52, 88, 16); g.fillStyle = '#fff'; g.font = '8px "Press Start 2P"'; g.textAlign = 'center'; g.fillText('NO SIGNAL', 80, 64);
-    }
-    const P = CAM_PALS[pal.value].map(hexRGB), n = P.length, id = g.getImageData(0, 0, W, H), d = id.data;
-    for (let i = 0, p = 0; i < d.length; i += 4, p++){
-      const x = p % W, y = p / W | 0, lum = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255;
-      const v = Math.max(0, Math.min(n - 1, Math.floor(lum * (n - 1) + BAYER[(y & 3) * 4 + (x & 3)] / 16)));
-      d[i] = P[v][0]; d[i + 1] = P[v][1]; d[i + 2] = P[v][2];
-    }
-    g.putImageData(id, 0, 0);
-    overlay();
-    raf = requestAnimationFrame(frame);
-  }
-  function stop(){ cancelAnimationFrame(raf); stream?.getTracks().forEach(tr => tr.stop()); stream = null; }
-  body.querySelector('.cm-go').onclick = async e => {
-    if (stream){ stop(); e.target.textContent = 'Start camera'; raf = requestAnimationFrame(frame); return; }
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video:{ width:320, height:240 }, audio:false });
-      video.srcObject = stream; await video.play();
-      e.target.textContent = 'Stop camera'; body.querySelectorAll('.cm-snap, .cm-wall').forEach(b => b.disabled = false);
-      msg.textContent = 'Line your face up under the helmet. Looking good, dwarf.'; unlock('cam');
-      remark('Now THAT is a proper beard.');
-    } catch { msg.textContent = 'No camera available (or permission denied). The test pattern still has a beard, though.'; }
-  };
-  body.querySelector('.cm-snap').onclick = () => {
-    const big = document.createElement('canvas'); big.width = W * 4; big.height = H * 4;
-    const b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(cv, 0, 0, big.width, big.height);
-    const l = document.createElement('a'); l.download = 'dwarfcam.png'; l.href = big.toDataURL('image/png'); l.click(); SFX.click();
-  };
-  body.querySelector('.cm-wall').onclick = () => {
-    customWall = cv.toDataURL('image/png'); try { localStorage.setItem('dwarfos-wallpaper', customWall); } catch {}
-    PREFS.wall = 'custom'; savePrefs(); applyPrefs(); unlock('artist'); remark('Your face, as wallpaper. Bold choice.');
-  };
-  raf = requestAnimationFrame(frame);
-}
 
 /* ==========================================================
    LIVING MINE: the wallpaper is a cross-section of the dwarf's mine.
