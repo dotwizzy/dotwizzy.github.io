@@ -1075,6 +1075,8 @@ function flushToasts(){
 const PREFS = Object.assign({ wall:'mine', crt:true, frame:true, sound:true, tint:'none', theme:'classic' },
   (() => { try { return JSON.parse(localStorage.getItem('dwarfos-prefs')) || {}; } catch { return {}; } })());
 const savePrefs = () => { try { localStorage.setItem('dwarfos-prefs', JSON.stringify(PREFS)); } catch {} };
+// v2: everyone gets the Living mine once, even if they had picked another wallpaper before it existed
+if ((PREFS.v || 1) < 2){ PREFS.wall = 'mine'; PREFS.v = 2; savePrefs(); }
 
 let AC;
 function ac(){
