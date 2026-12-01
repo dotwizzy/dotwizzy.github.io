@@ -683,6 +683,35 @@
   .tm-fps{display:block;text-align:center;font-weight:normal;margin-top:4px}
   @media (max-width:768px){.b-main{grid-template-columns:1fr}.b-list{border-right:0;border-bottom:2px solid #c0c0c0}.tm-perf{grid-template-columns:1fr}}
 
+  /* ---------- DwarfAmp, Excavator ---------- */
+  .amp{background:#1e2129;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 1px 1px #4a5060,inset -1px -1px #000}
+  .amp-lcd{background:#000;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 10px;padding:6px 8px;box-shadow:inset 1px 1px #000,inset -1px -1px #3a3f4a}
+  .amp-t{grid-row:1/3;color:#43ff5a;font:34px/1 'VT323',monospace;text-shadow:0 0 6px rgba(67,255,90,.6)}
+  .amp-name{overflow:hidden;white-space:nowrap;color:#43ff5a;font:17px/1 'VT323',monospace}
+  .amp-name span{display:inline-block;padding-left:100%;animation:marq 10s linear infinite}
+  .amp-viz{width:100%;height:36px;image-rendering:pixelated}
+  .amp-ctl{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+  .amp-ctl button{background:#3a3f4a;color:#c9ced6;border:0;box-shadow:inset 1px 1px #5a6070,inset -1px -1px #111;font:14px/1 'VT323',monospace;padding:5px 8px;min-width:30px}
+  .amp-ctl button:active,.amp-ctl button.on{box-shadow:inset 1px 1px #111,inset -1px -1px #5a6070;color:#43ff5a}
+  .amp-vol{display:flex;align-items:center;gap:4px;color:#c9ced6;font:14px 'VT323',monospace;margin-left:auto}
+  .amp-vol input{width:70px}
+  .amp-pl{list-style:none;margin:0;padding:4px;background:#000;max-height:140px;overflow:auto}
+  .amp-pl button{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:#43ff5a;font:18px/1.2 'VT323',monospace;padding:2px 4px;text-align:left}
+  .amp-pl button.on{background:#0a2a8a;color:#fff}
+  .amp-pl span{color:#7a8590}
+  .ml{min-height:0}
+  .ml .tree{width:30%;min-width:140px}
+  .ml-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .ml-list{height:44%;min-height:110px}
+  .ml-cols{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)!important;column-gap:8px}
+  .ml-cols span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow.unread{font-weight:bold;color:#000}
+  .ml-list .lrow.sel{background:var(--navy);color:#fff}
+  .ml-read{flex:1;min-height:0}
+  .ml-read pre{white-space:pre-wrap;font:19px/1.2 'VT323',monospace;margin:8px 0}
+  .ml-h{margin:0;padding-bottom:6px;border-bottom:1px solid #d8ccae}
+  @media (max-width:768px){.ml{flex-direction:column}.ml .tree{width:100%;max-height:110px}}
+
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
   #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
@@ -1270,6 +1299,7 @@ const TROPHIES = [
   ['bios',     'Power user',         'Change a setting in the BIOS. Press DEL while booting.'],
   ['taskkill', 'Process killer',     'Try to end dwarf.exe in the Task Manager.'],
   ['adventurer','Mithril hunter',    'Finish the text adventure. Type ADVENTURE in DwarfDOS.'],
+  ['inbox',    'Inbox zero-ish',     'Read eight emails in Outlook Excavator.'],
 ];
 const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
 const toastQ = [];
@@ -1485,6 +1515,9 @@ const APPS = {
         </div></div>
         <div class="group"><span class="lg">Theme</span>
           <select class="in98 sel sunken" name="theme" aria-label="Desktop theme">${THEMES.map(([v, l]) => `<option value="${v}" ${PREFS.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        </div>
+        <div class="group"><span class="lg">Screen saver</span>
+          <select class="in98 sel sunken" name="saver" aria-label="Screen saver">${SAVER_OPTS.map(([v, l]) => `<option value="${v}" ${(PREFS.saver || 'stars') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         </div>
         <div class="group"><span class="lg">Season</span>
           <select class="in98 sel sunken" name="season" aria-label="Season">${SEASON_OPTS.map(([v, l]) => `<option value="${v}" ${(PREFS.season || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -1938,6 +1971,7 @@ function mountDisplay(body){
     const t = e.target;
     if (t.name === 'wall'){ PREFS.wall = t.value; scr.className = 'mini-scr sunken wall-' + t.value; }
     else if (t.name === 'tint') PREFS.tint = t.value;
+    else if (t.name === 'saver'){ PREFS.saver = t.value; savePrefs(); return; }
     else if (t.name === 'season'){ PREFS.season = t.value; savePrefs(); applyPrefs(); const md = mood(); setTimeout(() => remark(SEASON_HELLO[md.event || md.season]), 200); return; }
     else if (t.name === 'theme'){
       PREFS.theme = t.value; triedThemes.add(t.value);
@@ -2810,6 +2844,7 @@ const saver = $('#saver');
 let saverRAF = 0, saverAt = 0, idleT;
 function startSaver(){
   if (state !== 'desktop' || reduced) return;
+  if (PREFS.saver && PREFS.saver !== 'stars' && typeof SAVERS !== 'undefined' && SAVERS[PREFS.saver]){ saver.hidden = false; saverAt = performance.now(); unlock('saver'); cancelAnimationFrame(saverRAF); return SAVERS[PREFS.saver](); }
   saver.hidden = false; saverAt = performance.now(); unlock('saver');
   const ctx = saver.getContext('2d');
   const W = saver.width = Math.max(160, inner.clientWidth / 3 | 0), H = saver.height = Math.max(120, inner.clientHeight / 3 | 0);
@@ -5171,6 +5206,173 @@ function makeAdventure(print){
   print('<b>THE LOST MITHRIL</b>\nA text adventure. Type HELP for commands, QUIT to leave.\n'); look();
   return raw => { const [v, ...a] = raw.toLowerCase().split(/\s+/); const fn = verbs[v]; if (!fn) return print("I don't understand that. Try HELP."); return fn(a); };
 }
+
+/* ==========================================================
+   DWARFAMP (chiptune player), OUTLOOK EXCAVATOR (mail), SCREEN SAVERS
+   ========================================================== */
+SPR.amp = pixel(["kkkkkkkkkkkkkkkk", "kggggggggggggggk", "kgyyyyyyyyyyyygk", "kggggggggggggggk", "kgoggoggggogogg k".replace(' ', ''), "kgoggogogogogogk", "kgogoogogoooogok", "kgoooooooooooook", "kggggggggggggggk", "kssksskssksskssk", "kkkkkkkkkkkkkkkk"], { k:'#1b140c', g:'#2a2f3a', y:'#43ff5a', o:'#ff8a1c', s:'#9aa3ad' });
+SPR.mail2 = pixel(["................", "kkkkkkkkkkkkkkkk", "kwkwwwwwwwwwwkwk", "kwwkwwwwwwwwkwwk", "kwwwkwwwwwwkwwwk", "kwwwwkkwwkkwwwwk", "kwwwkwwkkwwkwwwk", "kwwkwwwwwwwwkwwk", "kwkwwwwwwwwwwkwk", "kkkkkkkkkkkkkkkk", "................", ".....yyyyy......", "....yyyyyyy.....", "................"], { k:'#1b140c', w:'#fff6d6', y:'#f2c14e' });
+const TRACKS = [
+  { name:'Mine Shanty', bpm:118, root:110, bass:'1...1...5...5...4...4...5...5...', lead:'3.5.6.5.3...2.1.3.5.6.8.6.5.3...', drum:'k.h.s.h.k.h.s.hhk.h.s.h.k.k.s.h.' },
+  { name:'DeepDelve Theme', bpm:140, root:98, bass:'1.1.1.1.6.6.6.6.4.4.4.4.5.5.5.5.', lead:'8...7...5...7...8.8.10.8.7...5...', drum:'k.hsk.hsk.hsk.hsk.hsk.hsk.hsk.ss' },
+  { name:"Pebble's Lullaby", bpm:84, root:131, bass:'1.......4.......5.......1.......', lead:'5.3.5.6.5.3.2...3.2.1.2.3.......', drum:'....h.......h.......h.......h...' },
+  { name:'Boss of the Monolith', bpm:160, root:82, bass:'1111111166666666444444445555bbbb'.replace(/b/g, '5'), lead:'8.8.7.8.10..8.7.5.5.3.5.7..8....', drum:'k.s.k.s.k.s.k.s.kks.kks.kkskkkss' },
+];
+const DEG = [0, 0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17];   // natural minor-ish scale, 1-indexed
+APPS.amp = { title:'DwarfAmp', icon:'amp', w:360, h:420, fit:true,
+  render: () => `
+    <div class="amp">
+      <div class="amp-lcd"><div class="amp-t">00:00</div><div class="amp-name"><span>DwarfAmp · press play</span></div><canvas class="amp-viz" width="152" height="36"></canvas></div>
+      <div class="amp-ctl"><button data-a="prev" aria-label="Previous">|◀</button><button data-a="play" aria-label="Play">▶</button><button data-a="pause" aria-label="Pause">❚❚</button><button data-a="stop" aria-label="Stop">■</button><button data-a="next" aria-label="Next">▶|</button>
+        <label class="amp-vol">VOL<input type="range" min="0" max="100" value="70" aria-label="Volume"></label><button data-a="shuf" aria-label="Shuffle">SHUF</button></div>
+      <ol class="amp-pl">${TRACKS.map((t, i) => `<li><button data-t="${i}">${i + 1}. ${esc(t.name)} <span>${t.bpm} bpm</span></button></li>`).join('')}</ol>
+    </div>`,
+  mount: mountAmp };
+LINES.react.amp = 'DwarfAmp! It really whips the... goblin. Or something.';
+function mountAmp(body){
+  const a = ac(), lcd = body.querySelector('.amp-name span'), tEl = body.querySelector('.amp-t'), viz = body.querySelector('.amp-viz'), vg = viz.getContext('2d'), vol = body.querySelector('input');
+  if (!a){ lcd.textContent = 'Sound is off: click the speaker in the tray'; return; }
+  const out = a.createGain(), an = a.createAnalyser(); an.fftSize = 64; out.gain.value = .7; out.connect(an).connect(a.destination);
+  const bins = new Uint8Array(an.frequencyBinCount);
+  let cur = 0, playing = false, step = 0, next = 0, iv = 0, startAt = 0, shuffle = false, raf = 0;
+  const hz = (root, d) => root * 2 ** ((DEG[d] || 0) / 12);
+  const note = (f, t, dur, type, v) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .02); };
+  const hit = (t, dur, v, fr) => { const n = Math.max(1, a.sampleRate * dur | 0), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = fr; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f).connect(g).connect(out); s.start(t); };
+  const parse = s => { const r = []; for (let i = 0; i < s.length; i++){ if (s[i] === '1' && s[i + 1] === '0'){ r.push(10); r.push(null); i++; } else r.push(s[i] === '.' ? null : +s[i] || null); } return r; };
+  function schedule(){
+    if (!body.isConnected) return stop();
+    const T = TRACKS[cur], len = 60 / T.bpm / 2, B = parse(T.bass), L = parse(T.lead);
+    while (next < a.currentTime + .12){
+      const s = step % 32;
+      if (B[s]) note(hz(T.root / 2, B[s]), next, len * 1.6, 'triangle', .22);
+      if (L[s]) note(hz(T.root * 2, L[s]), next, len * .9, 'square', .06);
+      const dch = T.drum[s];
+      if (dch === 'k') note(150, next, .2, 'sine', .4);
+      if (dch === 's') hit(next, .12, .15, 1800);
+      if (dch === 'h') hit(next, .03, .06, 8000);
+      next += len; step++;
+      if (step >= 64){ step = 0; cur = shuffle ? Math.random() * TRACKS.length | 0 : (cur + 1) % TRACKS.length; showTrack(); }
+    }
+  }
+  function showTrack(){ lcd.textContent = `${cur + 1}. ${TRACKS[cur].name} (${TRACKS[cur].bpm} bpm) *** `; body.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', +b.dataset.t === cur)); }
+  function play(){ if (playing) return; playing = true; next = a.currentTime + .05; startAt = a.currentTime; iv = setInterval(schedule, 25); showTrack(); unlock('dj'); }
+  function stop(){ playing = false; clearInterval(iv); step = 0; tEl.textContent = '00:00'; }
+  function draw(){
+    if (!body.isConnected){ cancelAnimationFrame(raf); stop(); return; }
+    an.getByteFrequencyData(bins); vg.fillStyle = '#000'; vg.fillRect(0, 0, 152, 36);
+    for (let i = 0; i < 19; i++){ const v = bins[i + 1] / 255 * 36 | 0; for (let y = 0; y < v; y += 3){ vg.fillStyle = y > 26 ? '#ff5a4a' : y > 16 ? '#ffe27a' : '#43ff5a'; vg.fillRect(i * 8, 35 - y, 6, 2); } }
+    if (playing){ const t = a.currentTime - startAt | 0; tEl.textContent = `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }
+    raf = requestAnimationFrame(draw);
+  }
+  body.querySelector('.amp-ctl').onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    ({ play, pause:() => { playing = false; clearInterval(iv); }, stop, next:() => { cur = (cur + 1) % TRACKS.length; step = 0; showTrack(); }, prev:() => { cur = (cur + TRACKS.length - 1) % TRACKS.length; step = 0; showTrack(); },
+       shuf:() => { shuffle = !shuffle; b.classList.toggle('on', shuffle); } })[b.dataset.a]();
+  };
+  body.querySelector('.amp-pl').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; cur = +b.dataset.t; step = 0; showTrack(); play(); };
+  vol.oninput = () => out.gain.value = vol.value / 100;
+  draw();
+}
+
+/* ---------- Outlook Excavator ---------- */
+function inbox(){
+  const md = mood(), ev = md.event && EVENTS.find(e => e[0] === md.event);
+  return [
+    ...(ev ? [{ id:'ev', from:'The Dwarf', subj:`Happy ${ev[1]}!`, body:`${SEASON_HELLO[md.event] || ev[4]}\n\nThe mine is decorated. Go look.\n\n— The Dwarf` }] : []),
+    { id:'mum', from:'Mum', subj:'Are you eating properly down there?', body:'You never call. You never write. You only DIG.\n\nPut on a jumper, it is cold in that mine.\n\nLove,\nMum\n\nP.S. Your beard needs a trim.' },
+    { id:'rec', from:'A Recruiter', subj:'Exciting opportunity!!! (urgent)', body:'Hi wizzy,\n\nI came across your profile and was impressed! We are looking for a Senior Underground Engineer with 15 years of experience in DwarfOS (released 2026).\n\nCompetitive salary (beer).\n\nRegards,\nA Recruiter' },
+    { id:'bloat', from:'Bloatware Support Team', subj:'Re: why is your control panel only 153 KB', body:'Dear user,\n\nWe have noticed you replaced our 1.2 GB control panel with a 153 KB one that uses 20 MB of RAM.\n\nThis is extremely rude.\n\nPlease reinstall our background services immediately. All eleven of them.\n\nBloatware Support Team' },
+    { id:'bug', from:'A Bug (in production)', subj:'please do not squash me', body:'hi\n\ni live in your code. i am very small. i only crash things on fridays.\n\nplease do not squash me in DeepDelve.\n\nyour friend,\nbug' },
+    { id:'grim', from:'Grimble', subj:'NEWSLETTER: new hats!!!', body:'Greetings, valued customer!\n\nThis week at Grimble\'s Wares: hats. Same hats as last week. Still hats.\n\nOpen Merchant.exe or click "Visit the merchant" on the desktop.\n\n— Grimble (no refunds)', action:['Open the shop', 'shop'] },
+    { id:'fan', from:'The Fan Curve', subj:'thank you', body:'For years nobody let me be a curve. I was a flat line. A sad, loud, flat line.\n\nThen you came along.\n\nI am a curve now.\n\n— The Fan Curve' },
+    { id:'peb', from:'Pebble', subj:'...', body:'...\n\n...\n\n(Pebble cannot type. Pebble is a rock. But Pebble appreciates you.)' },
+    { id:'wiz', from:'A wandering wizard', subj:'You shall not deploy', body:'On a Friday.\n\nThat is all.\n\n— A wandering wizard' },
+    { id:'real', from:'wizzydwarf', subj:'How to reach the real me', body:'This inbox is fake, sorry! No email down here: dwarves do not trust inboxes.\n\nYou will find me, and everything I am digging, on GitHub and LinkedIn. Links below.', links:true },
+  ];
+}
+APPS.mail = { title:'Outlook Excavator', icon:'mail2', w:640, h:460,
+  render: () => `
+    <div class="toolbar"><button class="btn98 raised" data-m="reply">Reply</button><button class="btn98 raised" data-m="del">Delete</button><button class="btn98 raised" data-m="real">Contact the real dwarf</button></div>
+    <div class="split ml">
+      <div class="pane tree sunken"><div class="hdr raised">Folders</div><ul class="ml-f"></ul></div>
+      <div class="ml-r"><div class="pane list sunken ml-list"><div class="hdr cols ml-cols raised"><span>From</span><span>Subject</span></div><div class="rows ml-rows"></div></div>
+        <div class="field sunken ml-read"></div></div>
+    </div>
+    <div class="statusbar"><span class="thin-in msg"></span><span class="thin-in">Working offline</span></div>`,
+  mount: (body, win) => {
+    const read = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-read')) || []; } catch { return []; } })());
+    const gone = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trash')) || []; } catch { return []; } })());
+    let folder = 'Inbox', sel = null;
+    const save = () => { try { localStorage.setItem('dwarfos-read', JSON.stringify([...read])); localStorage.setItem('dwarfos-trash', JSON.stringify([...gone])); } catch {} };
+    function draw(){
+      const all = inbox(), list = all.filter(m => folder === 'Inbox' ? !gone.has(m.id) : folder === 'Deleted Items' ? gone.has(m.id) : false);
+      const unread = all.filter(m => !gone.has(m.id) && !read.has(m.id)).length;
+      body.querySelector('.ml-f').innerHTML = [['Inbox', unread], ['Sent Items', 0], ['Deleted Items', 0], ['Spam (Goblins)', 0]].map(([n, c]) => `<li><button class="${n === folder ? 'cur' : ''}" data-f="${n}">${n}${c ? ` (${c})` : ''}</button></li>`).join('');
+      body.querySelector('.ml-rows').innerHTML = list.map(m => `<button class="lrow ml-cols${read.has(m.id) ? '' : ' unread'}${m.id === sel ? ' sel' : ''}" data-id="${m.id}"><span>${esc(m.from)}</span><span>${esc(m.subj)}</span></button>`).join('') || `<div class="empty">${folder === 'Spam (Goblins)' ? 'The goblins are quiet today. Suspicious.' : folder === 'Sent Items' ? 'You never write. Mum is right.' : 'Nothing here.'}</div>`;
+      const m = all.find(x => x.id === sel), pane = body.querySelector('.ml-read');
+      pane.innerHTML = m ? `<p class="ml-h"><b>From:</b> ${esc(m.from)}<br><b>Subject:</b> ${esc(m.subj)}</p><pre>${esc(m.body)}</pre>${m.action ? `<button class="btn98 raised" data-open="${m.action[1]}">${esc(m.action[0])}</button>` : ''}${m.links ? LINKS.map(l => `<a class="btn98 raised" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(' ') : ''}` : '<p class="empty">Select a message to read it.</p>';
+      body.querySelector('.msg').textContent = `${list.length} message(s), ${unread} unread`;
+      win.setTitle(`${folder} - Outlook Excavator`);
+    }
+    body.addEventListener('click', e => {
+      const f = e.target.closest('[data-f]'); if (f){ folder = f.dataset.f; sel = null; draw(); return; }
+      const r = e.target.closest('[data-id]'); if (r){ sel = r.dataset.id; read.add(sel); save(); SFX.click(); draw(); if (read.size >= 8) unlock('inbox'); return; }
+      const b = e.target.closest('[data-m]'); if (!b) return;
+      if (b.dataset.m === 'real'){ sel = 'real'; read.add('real'); folder = 'Inbox'; gone.delete('real'); save(); draw(); }
+      if (b.dataset.m === 'del' && sel){ gone.add(sel); sel = null; save(); SFX.click(); draw(); }
+      if (b.dataset.m === 'reply') dialog({ title:'Outlook Excavator', icon:'info', text:'Replies are carried by pigeon. The pigeon is on strike.<br>Try "Contact the real dwarf" instead.' });
+    });
+    draw();
+  } };
+LINES.react.mail = 'You have mail! Mostly from my mum.';
+
+/* ---------- more screen savers ---------- */
+const SAVERS = {
+  tunnels(){
+    const ctx = saver.getContext('2d'), W = saver.width = Math.max(160, inner.clientWidth / 3 | 0), H = saver.height = Math.max(120, inner.clientHeight / 3 | 0);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    const COLS = [['#f2c14e', '#a8741a'], ['#6ab8ff', '#2a5bd7'], ['#7ee07e', '#3c8e47'], ['#e85a3a', '#8a2a1a'], ['#c58bff', '#6a3a9a'], ['#c9ced6', '#5c6470']];
+    let pipe = null, pipes = 0, steps = 0;
+    const newPipe = () => { pipe = { x:Math.random() * W | 0, y:Math.random() * H | 0, d:Math.random() * 4 | 0, c:COLS[Math.random() * COLS.length | 0] }; pipes++; steps = 0; };
+    newPipe();
+    const tick = () => {
+      for (let k = 0; k < 3; k++){
+        const [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][pipe.d];
+        ctx.fillStyle = pipe.c[1]; ctx.fillRect(pipe.x - 3, pipe.y - 3, 7, 7);
+        ctx.fillStyle = pipe.c[0]; dx ? ctx.fillRect(pipe.x - 3, pipe.y - 2, 7, 3) : ctx.fillRect(pipe.x - 2, pipe.y - 3, 3, 7);
+        pipe.x += dx * 2; pipe.y += dy * 2; steps++;
+        if (Math.random() < .04 || pipe.x < 4 || pipe.y < 4 || pipe.x > W - 4 || pipe.y > H - 4){
+          ctx.fillStyle = pipe.c[0]; ctx.beginPath(); ctx.arc(pipe.x, pipe.y, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(pipe.x - 2, pipe.y - 2, 1, 1);
+          pipe.d = (pipe.d + (Math.random() < .5 ? 1 : 3)) % 4;
+          if (pipe.x < 4 || pipe.y < 4 || pipe.x > W - 4 || pipe.y > H - 4 || steps > 400) newPipe();
+        }
+      }
+      if (pipes > 7){ ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); pipes = 0; newPipe(); }
+      saverRAF = requestAnimationFrame(tick);
+    };
+    tick();
+  },
+  beers(){
+    const ctx = saver.getContext('2d'), W = saver.width = Math.max(160, inner.clientWidth / 3 | 0), H = saver.height = Math.max(120, inner.clientHeight / 3 | 0);
+    const MUG = ["..wwwww.....", ".wwwwwww....", ".nyyyyyn....", ".nyyyyynnn..", ".nyyyyyn.n..", ".nyyyyynnn..", ".nyyyyyn....", ".nnnnnnn...."], PAL = { w:'#fffaf0', y:'#f2c14e', n:'#8a5a2b' };
+    const mugs = Array.from({ length:9 }, (_, i) => ({ x:Math.random() * W * 1.5, y:-Math.random() * H, s:.4 + Math.random() * .6, f:i }));
+    const tick = () => {
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      mugs.forEach(m => {
+        m.x -= m.s * 1.1; m.y += m.s * .7; m.f++;
+        if (m.y > H + 10 || m.x < -20){ m.x = W * (.3 + Math.random()); m.y = -12; }
+        MUG.forEach((r, y) => [...r].forEach((c, x) => { if (PAL[c]){ ctx.fillStyle = PAL[c]; ctx.fillRect(m.x + x | 0, m.y + y | 0, 1, 1); } }));
+        const up = (m.f >> 3) & 1; ctx.fillStyle = '#ffffff';
+        ctx.fillRect(m.x + 3 | 0, m.y - 1 - up * 2 | 0, 4, 1); ctx.fillRect(m.x + 4 | 0, m.y - 2 - up * 3 | 0, 3, 1);
+      });
+      saverRAF = requestAnimationFrame(tick);
+    };
+    tick();
+  },
+};
+const SAVER_OPTS = [['stars', 'Starfield'], ['tunnels', '3D Tunnels'], ['beers', 'Flying Beers']];
+FS.kids.find(k => k.name === 'Toys').kids.push({ name:'DwarfAmp.exe', open:'amp', kind:'Music Player', icon:'amp' }, { name:'Excavator.exe', open:'mail', kind:'Mail', icon:'mail2' });
+$('#quick').insertAdjacentHTML('beforeend', `<button data-open="amp" data-tip="DwarfAmp" aria-label="DwarfAmp">${SPR.amp}</button><button data-open="mail" data-tip="Outlook Excavator" aria-label="Mail">${SPR.mail2}</button>`);
 
 beardReady = true; applyBeard();
 // first load: skip the boot if already seen in this session
