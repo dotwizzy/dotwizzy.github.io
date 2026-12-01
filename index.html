@@ -235,10 +235,11 @@
   .legend span::before{content:"";display:inline-block;width:9px;height:9px;background:var(--r);margin-right:5px}
 
   /* mail */
-  .mailgrid{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;flex:none;padding:4px 2px}
   .in98{border:0;padding:3px 6px;font:19px 'VT323',monospace;color:var(--ink);background:var(--paper);outline:none;min-width:0}
   textarea.in98{resize:none;font-size:20px}
-  .elsewhere{flex:none;padding:6px 2px 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .links{display:grid;gap:8px;margin-top:6px}
+  .btn98.lk{height:auto;width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:8px 12px}
+  .btn98.lk span{color:#6d5a42}
 
   /* dos */
   .dos{background:#000;color:#c0c0c0;font-family:'VT323',monospace;font-size:20px;line-height:1.15;padding:6px 8px;overflow:auto}
@@ -391,19 +392,18 @@
 const ME = {
   handle: 'wizzydwarf',
   name: '[Your name]',
-  tagline: 'Developer, tinkerer and full-time dwarf.',
-  email: '',               // e.g. 'hello@example.com' — used by the Mail window
+  tagline: 'Enthusiast vibe coder from Italy. Digs until it works.',
 };
 
 const ABOUT = `
   <h1 class="np-h">Hi, I'm ${ME.handle}.</h1>
-  <p>A small dwarf with a big pickaxe. I dig into code until something useful (or at least fun) comes out.</p>
-  <p><span class="todo">[TODO: one or two lines about you: what you study or work on, where you're based, what you're into.]</span></p>
+  <p>A small dwarf from Italy with a big pickaxe and an even bigger pile of side projects. I'm an enthusiast vibe coder: I dig into whatever hardware or software is annoying me until it finally does what I want.</p>
+  <p>Most of my tunnels lead to Linux, gaming laptops and tools that <i>should</i> exist but don't. If a fan curve can't be set, a driver won't cooperate or a desktop pet refuses to run on KDE, I'm probably already digging.</p>
   <p>Welcome to my computer. Have a look around:</p>
   <ul class="np-list">
     <li><button class="lnk" data-open="explorer" data-path="Projects">Projects</button><span>things I've forged</span></li>
     <li><button class="lnk" data-open="skills">Inventory</button><span>tools I'm handy with</span></li>
-    <li><button class="lnk" data-open="contact">Mail</button><span>say hello</span></li>
+    <li><button class="lnk" data-open="contact">Contacts</button><span>where to find me</span></li>
     <li><button class="lnk" data-open="terminal">DwarfDOS</button><span>for the curious</span></li>
   </ul>
   <p class="np-foot">Lost? Click the dwarf in the corner. That's me.</p>`;
@@ -412,27 +412,37 @@ const PROJECTS = [
   { id:'dwarfos', file:'DwarfOS.exe', name:'DwarfOS',
     desc:"The website you're looking at: a tiny 90s operating system built from scratch with plain HTML, CSS and JavaScript. No frameworks, no build step. Just pixels and stubbornness.",
     tags:['HTML','CSS','JavaScript'], links:[{label:'Source code', url:'https://github.com/dotwizzy/dotwizzy.github.io'}] },
-  { id:'p2', file:'Project_2.exe', name:'Project two',
-    desc:'<span class="todo">[TODO]</span> What it does, why you built it and what you learned along the way.',
-    tags:['TODO'], links:[] },
-  { id:'p3', file:'Project_3.exe', name:'Project three',
-    desc:"<span class=\"todo\">[TODO]</span> Another thing you're proud of. Two or three sentences are plenty.",
-    tags:['TODO'], links:[] },
+  { id:'ananke', file:'Ananke.exe', name:'Project Ananke',
+    desc:'A native control panel for HP OMEN laptops, built to replace the bloated official one. 153 KB on disk, around 20 MB of RAM at idle, no background service, no driver.',
+    tags:['C#','Windows'], links:[] },
+  { id:'ananke-legion', file:'Ananke_Legion.exe', name:'Ananke: Legion Edition',
+    desc:'The same idea for Lenovo Legion laptops: power profiles and limits, a real fan curve, the Spectrum RGB keyboard, battery care, and every global AMD Adrenalin setting without installing Adrenalin. One executable, nothing else.',
+    tags:['C#','Windows'], links:[] },
+  { id:'lego', file:'LeGo_Gaming.sh', name:'LeGo Gaming', kind:'Shell Script',
+    desc:'Scripts that turn a hybrid AMD + NVIDIA Legion 5 into a proper Linux gaming machine, on both Fedora and Kubuntu: tuned kernels (CachyOS and XanMod), open NVIDIA drivers and the firmware power limits Lenovo forgot to expose on Linux.',
+    tags:['Shell','Linux'], links:[] },
+  { id:'mochi', file:'Mochi_Plasma.py', name:'Mochi for Plasma', kind:'Python Script',
+    desc:'Mochi, a tiny desktop pet, patched to run properly on KDE Plasma 6 under Fedora. Every desktop deserves a buddy.',
+    tags:['Python','KDE'], links:[] },
+  { id:'omenctl', file:'OmenCtl.py', name:'OmenCtl', kind:'Python Script',
+    desc:"A lightweight Linux alternative to HP's OMEN Command Center for OMEN and Victus laptops. My fork, where I tinker with it.",
+    tags:['Python','Linux'], links:[{label:'View on GitHub', url:'https://github.com/dotwizzy/OmenCtl'}] },
 ];
 
 // level 1–5 → item rarity
 const SKILLS = [
-  { code:'JS',  name:'JavaScript', lvl:4 },
-  { code:'PY',  name:'Python',     lvl:3 },
-  { code:'</>', name:'HTML & CSS', lvl:4 },
-  { code:'GIT', name:'Git',        lvl:3 },
-  { code:'$_',  name:'Linux',      lvl:5 },
-  { code:'??',  name:'[TODO]',     lvl:1 },
+  { code:'$_',  name:'Linux & Shell',    lvl:5 },
+  { code:'AI',  name:'Vibe coding',      lvl:5 },
+  { code:'C#',  name:'C# / .NET',        lvl:4 },
+  { code:'PY',  name:'Python',           lvl:3 },
+  { code:'JS',  name:'JavaScript',       lvl:3 },
+  { code:'</>', name:'HTML & CSS',       lvl:3 },
+  { code:'KT',  name:'Kotlin',           lvl:2 },
 ];
 
 const LINKS = [
-  { label:'GitHub',   url:'https://github.com/dotwizzy' },
-  { label:'LinkedIn', url:'https://linkedin.com/' },
+  { label:'GitHub', url:'https://github.com/dotwizzy', note:'everything I dig, in one place' },
+  // { label:'LinkedIn', url:'https://www.linkedin.com/in/YOUR-PROFILE', note:'the serious, above-ground version of me' },
 ];
 
 /* ==========================================================
@@ -765,11 +775,11 @@ const RARITY = [null,
 
 /* ---------- File system ---------- */
 const FS = { name:'C:', kids:[
-  { name:'Projects', kids: PROJECTS.map(p => ({ name:p.file, open:'proj:' + p.id, kind:'Application', icon:'exe' })) },
+  { name:'Projects', kids: PROJECTS.map(p => ({ name:p.file, open:'proj:' + p.id, kind:p.kind || 'Application', icon:'exe' })) },
   { name:'Documents', kids:[
     { name:'About_me.txt', open:'about', kind:'Text Document', icon:'doc' },
     { name:'Dear_diary.txt', open:'diary', kind:'Text Document', icon:'doc' },
-    { name:'Mail.lnk', open:'contact', kind:'Shortcut', icon:'mail' },
+    { name:'Contacts.lnk', open:'contact', kind:'Shortcut', icon:'mail' },
   ]},
   { name:'Games', kids:[
     { name:'Dig.exe', open:'dig', kind:'Game', icon:'pick' },
@@ -819,16 +829,15 @@ const APPS = {
         <div class="legend">${RARITY.slice(1).map(r => `<span style="--r:${r.c}">${r.n}</span>`).join('')}</div>
       </div>` },
 
-  contact: { title:'New Message - Mail', icon:'mail', w:540, h:440,
+  contact: { title:'Contacts', icon:'mail', w:480, h:400, fit:true,
     render: () => `
-      <div class="toolbar"><button class="btn98 raised send">Send</button><span class="vsep"></span><span>Send a raven to the dwarf. I read everything.</span></div>
-      <div class="mailgrid">
-        <label>To:</label><div class="in98 sunken">${esc(ME.email || ME.handle + '@dwarfos.local')}</div>
-        <label for="m-subj">Subject:</label><input id="m-subj" class="in98 sunken" value="Hello from your website!">
-      </div>
-      <textarea class="in98 sunken grow" aria-label="Message">Hi ${esc(ME.handle)},\n\n</textarea>
-      <div class="elsewhere"><span>Also find me on:</span>${LINKS.map(l => `<a class="btn98 raised" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>`,
-    mount: mountMail },
+      <div class="field sunken grow np">
+        <h1 class="np-h">Find me here</h1>
+        <p>No email down here: dwarves don't trust inboxes. You'll find me, and everything I'm digging, on:</p>
+        <div class="links">${LINKS.map(l => `
+          <a class="btn98 raised lk" href="${esc(l.url)}" target="_blank" rel="noopener">
+            <b>${esc(l.label)}</b><span>${esc(l.note || l.url)}</span></a>`).join('')}</div>
+      </div>` },
 
   terminal: { title:'DwarfDOS Prompt', icon:'dos', w:620, h:380,
     render: () => `<div class="dos sunken grow"><div class="out"></div><form><span>C:\\MINE&gt;</span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></form></div>`,
@@ -1102,14 +1111,6 @@ function mountExplorer(body, win, opts){
   win.nav = nav; nav(path);
 }
 
-function mountMail(body){
-  body.querySelector('.send').onclick = () => {
-    if (!ME.email) return dialog({ title:'Mail', icon:'error', text:'The mail server is not configured yet.<br>(Set <b>ME.email</b> in the code!)' });
-    const subj = body.querySelector('#m-subj').value, msg = body.querySelector('textarea').value;
-    location.href = `mailto:${ME.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
-  };
-}
-
 function mountDos(body){
   const box = body.querySelector('.dos'), out = box.querySelector('.out'), form = box.querySelector('form'), inp = form.querySelector('input');
   const hist = []; let hi = 0;
@@ -1121,7 +1122,7 @@ function mountDos(body){
     open: a => { const id = (a[0] || '').toLowerCase(); if (getApp(id)) { openApp(id); print(`Opening ${esc(id)}...`); } else print(`Bad command or file name: "${esc(a[0] || '')}". Try DIR.`, 'err'); },
     projects: () => print(PROJECTS.map(p => `  <b>${esc(p.name)}</b>  (OPEN proj:${p.id})`).join('\n')),
     skills: () => print(SKILLS.map(s => `  ${esc(s.name).padEnd(12)} ${'█'.repeat(s.lvl)}${'░'.repeat(5 - s.lvl)}`).join('\n')),
-    contact: () => print(LINKS.map(l => `  ${l.label.padEnd(9)} <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url)}</a>`).join('\n') + (ME.email ? `\n  Email     ${esc(ME.email)}` : '')),
+    contact: () => print(LINKS.map(l => `  ${l.label.padEnd(9)} <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url)}</a>`).join('\n') ),
     ver: () => print('DwarfOS [Version 1.0.1997]'),
     date: () => print(new Date().toLocaleString('en-GB')),
     cls: () => { out.innerHTML = ''; },
@@ -1185,7 +1186,7 @@ const ICONS = [
   ['about', 'About_me.txt', 'doc'],
   ['explorer', 'Projects', 'folder', 'Projects'],
   ['skills', 'Inventory.exe', 'chest'],
-  ['contact', 'Mail', 'mail'],
+  ['contact', 'Contacts', 'mail'],
   ['terminal', 'DwarfDOS', 'dos'],
   ['trash', 'Recycle Bin', 'trash'],
 ];
@@ -1276,7 +1277,7 @@ const LINES = {
     explorer: "Careful: some of those projects are still hot from the forge.",
     proj:     "Ooh, good pick. Don't drop it, it's fragile.",
     skills:   "Look, but don't touch the legendary stuff.",
-    contact:  "Write something nice. Or at least spell my name right.",
+    contact:  "Say hi! I don't bite. Much.",
     terminal: "Ah, a person of culture. Type HELP if you get lost.",
     trash:    "HEY! Nobody looks in there!",
     pc:       "640 KB of RAM. Plenty for a dwarf.",
@@ -1387,7 +1388,7 @@ function tour(){
     () => { openApp('about'); assistant("This is my notepad: who I am, in a nutshell.", [['Next ▶', next], stop]); },
     () => { openApp('explorer', null, { path:['Projects'] }); assistant("Here's everything I've forged so far. Click a file to open it.", [['Next ▶', next], stop]); },
     () => { openApp('skills'); assistant("My inventory: the tools I'm handy with. The rarer the colour, the better I am.", [['Next ▶', next], stop]); },
-    () => { openApp('contact'); assistant("And if you want to talk, send me a raven from here. Enjoy the mine!", [['Thanks, dwarf!']]); },
+    () => { openApp('contact'); assistant("And this is where you can find me. Come say hi. Enjoy the mine!", [['Thanks, dwarf!']]); },
   ];
   let i = 0;
   function next(){ steps[i++]?.(); }
