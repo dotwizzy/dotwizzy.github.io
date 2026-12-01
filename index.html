@@ -391,7 +391,7 @@
    ========================================================== */
 const ME = {
   handle: 'wizzydwarf',
-  name: '[Your name]',
+  name: '',                // real name, shown in System Properties if set
   tagline: 'Enthusiast vibe coder from Italy. Digs until it works.',
 };
 
@@ -442,7 +442,7 @@ const SKILLS = [
 
 const LINKS = [
   { label:'GitHub', url:'https://github.com/dotwizzy', note:'everything I dig, in one place' },
-  // { label:'LinkedIn', url:'https://www.linkedin.com/in/YOUR-PROFILE', note:'the serious, above-ground version of me' },
+  { label:'LinkedIn', url:'https://www.linkedin.com/in/gianluca-morandi-1911b4421/', note:'the serious, above-ground version of me' },
 ];
 
 /* ==========================================================
@@ -882,7 +882,7 @@ const APPS = {
           <div class="art">${SPR.dwarf}</div>
           <dl>
             <dt>System:</dt><dd>DwarfOS<br>Mine Edition<br>v1.0</dd>
-            <dt>Registered to:</dt><dd>${esc(ME.handle)}<br>${ME.name}</dd>
+            <dt>Registered to:</dt><dd>${esc(ME.handle)}${ME.name ? '<br>' + esc(ME.name) : ''}</dd>
             <dt>Computer:</dt><dd>Dwarf 486DX2-66<br>640 KB RAM<br>Pickaxe-HD 420 MB</dd>
             <dt>Hosted on:</dt><dd>GitHub Pages</dd>
           </dl>
