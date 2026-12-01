@@ -601,6 +601,62 @@
   @keyframes zz{0%{opacity:0;translate:0 0}50%{opacity:1}100%{opacity:0;translate:8px -14px}}
   .peb-heart{position:absolute;z-index:7450;width:9px;height:8px;pointer-events:none;background:#ff5a8a;clip-path:polygon(50% 100%,0 40%,0 15%,25% 0,50% 20%,75% 0,100% 15%,100% 40%);animation:goldUp 1s steps(8) forwards}
 
+  /* ---------- DwarfNet Explorer ---------- */
+  .n-tb .n-b{min-width:0;padding:0 8px}
+  .n-throb{margin-left:auto;width:34px;height:30px;background:#000;display:grid;place-items:center;color:#2a5bd7;font:bold 20px/1 serif;box-shadow:inset 1px 1px var(--gr),inset -1px -1px var(--hi)}
+  .n-throb.on b{animation:throb .6s linear infinite;display:inline-block;color:#6ab8ff}
+  @keyframes throb{to{transform:rotateY(360deg)}}
+  .n-addr{gap:6px;border:0;box-shadow:none;padding-top:0}
+  .n-addr input{flex:1;height:24px}
+  .n-view{padding:0;background:#fff;position:relative}
+  .n-load{padding:20px;font:16px 'Times New Roman',serif;color:#666}
+  .n-page{min-height:100%;padding:14px 18px;font:17px/1.35 'Times New Roman',Times,serif;color:#000}
+  .n-page h1{font:bold 30px/1.1 'Times New Roman',serif;margin:6px 0 10px}
+  .n-page h3{font:bold 19px 'Times New Roman',serif;margin:14px 0 4px}
+  .n-page a{color:#0000ee;text-decoration:underline;cursor:pointer}
+  .n-page a:visited{color:#551a8b}
+  .n-page ul,.n-page ol{margin:4px 0 8px;padding-left:24px}
+  .n-portal{background:#fff}
+  .n-logo{font:bold 36px/1 'Arial Black',Arial,sans-serif;color:#2a5bd7;letter-spacing:-1px}
+  .n-logo b{color:#e8251a}
+  .n-logo small{display:block;font:italic 14px 'Times New Roman',serif;color:#666;letter-spacing:0;margin-top:4px}
+  .n-search{display:flex;gap:6px;margin:12px 0}
+  .n-search input,.n-gb input{flex:1;font:16px 'Times New Roman',serif;border:2px inset #ccc;padding:2px 4px;min-width:0}
+  .n-search button,.n-gb button,.n-btn{font:bold 14px Arial,sans-serif;border:2px outset #ddd;background:#ddd;padding:3px 10px}
+  .n-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .n-foot{font-size:14px;color:#444;text-align:center;margin-top:16px}
+  .n-count{display:inline-flex;gap:1px;vertical-align:middle}
+  .n-count b{background:#000;color:#43ff5a;font:14px/1 'VT323',monospace;padding:2px 2px 1px}
+  .n-uc{margin:14px 0;padding:8px;text-align:center;background:repeating-linear-gradient(45deg,#ffd800 0 14px,#111 14px 28px)}
+  .n-uc span{background:#ffd800;color:#000;font:bold 14px Arial,sans-serif;padding:2px 8px}
+  .n-marquee{overflow:hidden;white-space:nowrap;background:#000080;color:#ffff00;font:bold 15px Arial,sans-serif;padding:3px 0;margin:0 0 10px}
+  .n-marquee span{display:inline-block;padding-left:100%;animation:marq 14s linear infinite}
+  @keyframes marq{to{transform:translateX(-100%)}}
+  .n-blink{animation:tw 1s steps(2) infinite;color:#e8251a;font-weight:bold}
+  .n-rain{background:linear-gradient(90deg,#e8251a,#ff9900,#ffee00,#33cc33,#3399ff,#9933ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .n-hacker{background:#000;color:#43ff5a;font-family:'VT323',monospace;font-size:19px}
+  .n-hacker h1,.n-hacker h3{font-family:'VT323',monospace;color:#43ff5a}
+  .n-hacker a{color:#6ab8ff}
+  .n-stars{background:#000018 radial-gradient(#fff 1px,transparent 1.5px) 0 0/24px 24px;color:#ffff66}
+  .n-stars h1{color:#ff66ff;text-shadow:2px 2px #000}
+  .n-stars a{color:#66ffff}
+  .n-corp{background:#c0c0c0}
+  .n-corp h1{color:#000080}
+  .n-pink{background:#ffccee;color:#660044}
+  .n-pink h3{color:#cc0066}
+  .n-feat li{list-style:none;position:relative}
+  .n-feat li::before{content:'★';position:absolute;left:-18px;color:#ff9900;animation:tw 1s steps(2) infinite}
+  .n-ring{text-align:center;font:bold 15px Arial,sans-serif;margin-top:12px}
+  .n-tab{border-collapse:collapse;margin:8px 0}
+  .n-tab td,.n-tab th{border:2px ridge #ccc;padding:3px 8px}
+  .n-gb{margin-top:16px;border-top:3px double currentColor;padding-top:6px}
+  .n-gb form{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .n-gb p{margin:3px 0;font-size:16px}
+  .n-pop{position:absolute;z-index:20;width:260px;background:var(--face);padding:3px}
+  .n-pop-b{background:#ffff66;padding:10px;text-align:center;font:bold 15px Arial,sans-serif}
+  .n-pop-b p{margin:4px 0}
+  @media (max-width:768px){.n-cols{grid-template-columns:1fr}.n-tb .n-b{padding:0 5px}}
+
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
   #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
@@ -1184,6 +1240,7 @@ const TROPHIES = [
   ['moment',   'Right on time',      'Be here at 11:11, 12:34, 13:37, 17:00 or midnight.'],
   ['petter',   'Rock whisperer',     'Pet Pebble ten times.'],
   ['yeet',     'Yeet',               'Throw Pebble across the screen.'],
+  ['guestbook','Webmaster',          'Sign a guestbook on DwarfNet.'],
 ];
 const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
 const toastQ = [];
@@ -4743,6 +4800,153 @@ const dwZ = document.createElement('div'); dwZ.className = 'dw-z'; dwZ.textConte
 setInterval(() => { dwZ.hidden = !napping; if (napping) dwarfEl.querySelector('svg[data-f="blink"]')?.classList.add('on'); }, 500);
 // double-click the dwarf: a little dance
 dwarfEl.addEventListener('dblclick', () => { let k = 0; const iv = setInterval(() => { anim('hop'); setFrame(k % 2 ? 'lookL' : 'lookR'); if (++k > 6){ clearInterval(iv); setFrame('idle'); } }, 260); [523, 659, 784, 659, 523].forEach((f, i) => tone(f, .12, { vol:.03, when:i * .13 })); });
+
+/* ==========================================================
+   DWARFNET EXPLORER: a 1996 web browser full of 1996 websites
+   ========================================================== */
+SPR.globe = pixel([
+  ".....kkkkkk.....", "...kkbbgbbbkk...", "..kbbggggbbbbk..", ".kbbggggggbbbbk.", ".kbgggggggbbbbk.", "kbbbgggggbbbgbbk",
+  "kbbbbgggbbbggbbk", "kbbbbbggbbbgggbk", "kbbbbbbgbbggggbk", "kbbbbbbbbbbgggbk", ".kbbbbbbbbbbggk.", ".kbbbbbbbbbbbbk.",
+  "..kbbbbbbbbbbk..", "...kkbbbbbbkk...", ".....kkkkkk.....", "................",
+], { k:'#1b140c', b:'#2a5bd7', g:'#3c8e47' });
+const NET_STYLES = ['hacker', 'stars', 'corp', 'pink', 'hacker', 'stars'];
+const netCount = id => { let n = 1336 + strHash(id) % 9000; try { const k = 'dwarfos-hits-' + id, v = (+localStorage.getItem(k) || n) + 1; localStorage.setItem(k, v); return v; } catch { return n; } };
+const counter = n => `<span class="n-count">${String(n).padStart(7, '0').split('').map(d => `<b>${d}</b>`).join('')}</span>`;
+const uc = '<div class="n-uc"><span>UNDER CONSTRUCTION</span></div>';
+const projUrl = p => `www.${p.id}.dwarf`;
+function guestbook(id){
+  let g = []; try { g = JSON.parse(localStorage.getItem('dwarfos-gb-' + id)) || []; } catch {}
+  const seed = [['Grimble', 'Nice site!!! Buy my hats.'], ['Pebble', '...'], ['xX_MinerKid_Xx', 'first!!!1'], ['The Dwarf', 'I approve this tunnel.']];
+  return `<div class="n-gb"><h3>Sign my Guestbook!</h3><form data-gb="${id}"><input maxlength="20" placeholder="Name" aria-label="Name"><input maxlength="80" placeholder="Message" aria-label="Message"><button>Sign</button></form>
+    ${[...g, ...seed].slice(0, 8).map(([n, m]) => `<p><b>${esc(n)}</b> wrote: ${esc(m)}</p>`).join('')}</div>`;
+}
+const NET_PAGES = {
+  'dwarfnet://home': () => {
+    const md = mood(), ev = md.event && EVENTS.find(e => e[0] === md.event);
+    return `<div class="n-page n-portal">
+      <div class="n-logo">Dwarf<b>Net</b> <small>the underground information superhighway</small></div>
+      <form class="n-search" data-search><input aria-label="Search DwarfNet" placeholder="Search the tunnels..."><button>DwarfSearch!</button></form>
+      <div class="n-cols"><div>
+        <h3>Cool sites</h3><ul>${PROJECTS.map(p => `<li><a data-go="${projUrl(p)}">${esc(p.name)}</a> <i>${p.id === 'dwarfos' ? 'NEW!' : ''}</i></li>`).join('')}
+        <li><a data-go="www.grimble.shop">Grimble's Online Shop</a></li><li><a data-go="www.beer.dwarf">The Beer Review</a></li></ul>
+        <h3>Hot links</h3><ul>${LINKS.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a> (the real one!)</li>`).join('')}</ul>
+      </div><div>
+        <h3>Mine news</h3><p><b>${esc(new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }))}</b></p>
+        <p>Season: ${SEASON_NAMES[md.season]}.${ev ? ` Today: <b>${esc(ev[1])}</b>! ${esc(ev[4])}` : ''}</p>
+        <p>The mine is ${M ? Math.round(mineDug / M.order.length * 100) : 0}% dug (level ${mineLevel}). Moon: ${moonPhase().name.toLowerCase()}.</p>
+        <p>Trophies found by you: ${got.size} of ${TROPHIES.length}.</p>
+        <h3>Weather</h3><p>${{ winter:'Cold up top. Warm down here.', spring:'Mild, with a chance of pollen.', summer:'Hot hot hot. Stay in the mine.', autumn:'Leaves. Everywhere.' }[md.season]}</p>
+      </div></div>
+      <p class="n-foot">You are visitor number ${counter(netCount('home'))} · Best viewed in DwarfNet Explorer 3.0 at 640×480</p></div>`;
+  },
+  'www.grimble.shop': () => `<div class="n-page n-pink"><h1 class="n-rain">GRIMBLE'S ONLINE SHOP</h1><p class="n-blink">NOW WITH SECURE PIGEON CHECKOUT</p>
+    <p>Why walk to a merchant when the merchant can walk to YOU? Click below to open the shop. We accept gold, more gold, and that's it.</p>
+    <p style="text-align:center"><button class="n-btn" data-app="shop">ENTER THE SHOP</button></p>${uc}${guestbook('grimble')}</div>`,
+  'www.beer.dwarf': () => `<div class="n-page n-stars"><h1>The Beer Review</h1><p class="n-marquee"><span>Rated by a dwarf · Sponsored by nobody · Drink responsibly (in a mine)</span></p>
+    <table class="n-tab"><tr><th>Beer</th><th>Rating</th><th>Notes</th></tr>
+    <tr><td>Deep Stout</td><td>★★★★★</td><td>Dark as a tunnel. Perfect.</td></tr><tr><td>Golden Vein Lager</td><td>★★★★☆</td><td>Tastes like payday.</td></tr>
+    <tr><td>Goblin IPA</td><td>★★☆☆☆</td><td>Bitter. Like a goblin.</td></tr><tr><td>Green Beer</td><td>★☆☆☆☆</td><td>Only in March. Only by mistake.</td></tr></table>
+    <p>Visitors: ${counter(netCount('beer'))}</p>${uc}</div>`,
+  'about:dwarf': () => `<div class="n-page n-corp"><h1>About DwarfNet Explorer</h1><p>Version 3.0.1996 (Pickaxe Edition)</p><p>Built with plain HTML, CSS and JavaScript, exactly like in 1996. Well, almost.</p><p>Licensed to: ${esc(ME.handle)}</p></div>`,
+};
+PROJECTS.forEach((p, i) => {
+  NET_PAGES[projUrl(p)] = () => {
+    const st = NET_STYLES[i % NET_STYLES.length], prev = PROJECTS[(i + PROJECTS.length - 1) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
+    const skills = p.skills.map(([c, u]) => `<li><b>${esc((SKILLS.find(k => k.code === c) || { name:c }).name)}</b>: ${esc(u)}</li>`).join('');
+    return `<div class="n-page n-${st}">
+      <p class="n-marquee"><span>*** Welcome to the OFFICIAL ${esc(p.name.toUpperCase())} homepage *** ${esc(p.tags.join(' · '))} ***</span></p>
+      <h1 class="${st === 'pink' ? 'n-rain' : ''}">${esc(p.name)}</h1>
+      ${st === 'hacker' ? '<p class="n-blink">&gt; ACCESS GRANTED_</p>' : ''}
+      <p>${p.desc}</p>
+      <h3>Features!!!</h3><ul class="n-feat">${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <h3>Made with</h3><ul>${skills}</ul>
+      <p>${p.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(' · ') || '<i>Source code: classified. Ask the dwarf.</i>'}</p>
+      <p><button class="n-btn" data-app="proj:${p.id}">Open ${esc(p.file)}</button></p>
+      ${i % 2 ? uc : ''}
+      <p class="n-ring">&lt;&lt; <a data-go="${projUrl(prev)}">prev</a> | <b>DwarfRing</b> | <a data-go="${projUrl(next)}">next</a> &gt;&gt;</p>
+      <p class="n-foot">You are visitor ${counter(netCount(p.id))} · Last updated: ${fmtDate(p.stats?.updated)} · Best viewed at 640×480</p>
+      ${guestbook(p.id)}</div>`;
+  };
+});
+function netSearch(q){
+  const t = q.toLowerCase(), hits = PROJECTS.filter(p => (p.name + p.desc + p.tags.join(' ') + p.features.join(' ')).toLowerCase().includes(t));
+  return `<div class="n-page n-portal"><div class="n-logo">Dwarf<b>Search</b></div><p>Results for <b>${esc(q)}</b>: ${hits.length} tunnel(s) found.</p>
+    <ol>${hits.map(p => `<li><a data-go="${projUrl(p)}">${esc(p.name)}</a><br><small>${esc(projUrl(p))} · ${esc(p.desc.slice(0, 110))}...</small></li>`).join('') || '<li>Nothing. Try "Linux", "C#" or "Python".</li>'}</ol></div>`;
+}
+const net404 = url => `<div class="n-page n-corp"><h1>404: Tunnel Not Found</h1><p>The page <b>${esc(url)}</b> has been mined out, or never existed.</p><p>Try the <a data-go="dwarfnet://home">DwarfNet home page</a>.</p></div>`;
+APPS.net = { title:'DwarfNet Explorer', icon:'globe', w:700, h:560,
+  render: () => `
+    <div class="toolbar n-tb">
+      <button class="btn98 raised n-b" data-nav="back" aria-label="Back">◀ Back</button><button class="btn98 raised n-b" data-nav="fwd" aria-label="Forward">Fwd ▶</button>
+      <button class="btn98 raised n-b" data-nav="reload">Refresh</button><button class="btn98 raised n-b" data-nav="home">Home</button>
+      <span class="vsep"></span><div class="n-throb" aria-hidden="true"><b>D</b></div>
+    </div>
+    <form class="toolbar n-addr"><span>Address</span><input class="in98 sunken" aria-label="Address" spellcheck="false"><button class="btn98 raised">Go</button></form>
+    <div class="field sunken grow n-view"></div>
+    <div class="statusbar"><span class="thin-in msg">Done</span><span class="thin-in">Internet zone</span></div>`,
+  mount: mountNet };
+LINES.react.net = 'DwarfNet! Mind the pop-ups. And the hamsters.';
+function mountNet(body, win){
+  const view = body.querySelector('.n-view'), addr = body.querySelector('.n-addr input'), msg = body.querySelector('.msg'), throb = body.querySelector('.n-throb');
+  let hist = [], pos = -1, popups = 0;
+  function go(url, push = true){
+    url = url.trim(); if (!url) return;
+    let html;
+    const key = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (NET_PAGES[key]) html = NET_PAGES[key]();
+    else if (/^[\w-]+(\.[\w-]+)+/.test(key) || key.includes('://')) html = net404(key);
+    else html = netSearch(url);
+    if (push){ hist = hist.slice(0, pos + 1); hist.push(url); pos = hist.length - 1; }
+    addr.value = url; msg.textContent = `Opening page ${url}...`; throb.classList.add('on'); view.innerHTML = '<p class="n-load">Connecting at 14.4 kbps...</p>';
+    tone(1200, .03, { vol:.015 });
+    setTimeout(() => {
+      if (!body.isConnected) return;
+      view.innerHTML = html; view.scrollTop = 0; throb.classList.remove('on'); msg.textContent = 'Done';
+      win.setTitle(`${(view.querySelector('h1, .n-logo')?.textContent || url).trim().slice(0, 40)} - DwarfNet Explorer`);
+      if (!key.startsWith('dwarfnet') && Math.random() < .35 && popups < 3) setTimeout(popup, 1500);
+    }, 350 + Math.random() * 500);
+  }
+  function popup(){
+    if (!body.isConnected) return; popups++;
+    const d = document.createElement('div'); d.className = 'n-pop raised';
+    d.innerHTML = `<header class="titlebar"><span class="tt">CONGRATULATIONS!!!</span><button class="tb-btn raised" aria-label="Close">${GLYPH.close}</button></header>
+      <div class="n-pop-b"><p class="n-blink">YOU ARE THE 1,000,000th VISITOR!</p><p>Click below to claim your FREE gold!!!</p><button class="n-btn">CLAIM NOW</button></div>`;
+    d.style.left = 40 + Math.random() * 200 + 'px'; d.style.top = 80 + Math.random() * 120 + 'px';
+    d.querySelector('.tb-btn').onclick = () => d.remove();
+    d.querySelector('.n-btn').onclick = () => { d.remove(); earn(10, 'pop-up'); remark('You clicked the pop-up?! ...and it actually paid out. Huh.'); };
+    body.appendChild(d); SFX.beep();
+  }
+  body.querySelector('.n-tb').onclick = e => {
+    const b = e.target.closest('[data-nav]'); if (!b) return; SFX.click();
+    const a = b.dataset.nav;
+    if (a === 'back' && pos > 0) go(hist[--pos], false);
+    if (a === 'fwd' && pos < hist.length - 1) go(hist[++pos], false);
+    if (a === 'reload') go(hist[pos], false);
+    if (a === 'home') go('dwarfnet://home');
+  };
+  body.querySelector('.n-addr').onsubmit = e => { e.preventDefault(); go(addr.value); };
+  view.addEventListener('click', e => {
+    const a = e.target.closest('[data-go]'); if (a){ e.preventDefault(); go(a.dataset.go); return; }
+    const b = e.target.closest('[data-app]'); if (b){ openApp(b.dataset.app); return; }
+  });
+  view.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.matches('[data-search]')){ go(f.querySelector('input').value || 'dwarf'); return; }
+    if (f.dataset.gb){
+      const [n, m] = [...f.querySelectorAll('input')].map(i => i.value.trim()); if (!n || !m) return;
+      let g = []; try { g = JSON.parse(localStorage.getItem('dwarfos-gb-' + f.dataset.gb)) || []; } catch {}
+      g.unshift([n, m]); try { localStorage.setItem('dwarfos-gb-' + f.dataset.gb, JSON.stringify(g.slice(0, 20))); } catch {}
+      go(hist[pos], false); unlock('guestbook'); remark('You signed a guestbook! Only you can see it, but still. Very 1996.');
+    }
+  });
+  view.addEventListener('mouseover', e => { const a = e.target.closest('a'); msg.textContent = a ? (a.dataset.go || a.href) : 'Done'; });
+  go('dwarfnet://home');
+}
+FS.kids.find(k => k.name === 'Toys').kids.unshift({ name:'DwarfNet.exe', open:'net', kind:'Web Browser', icon:'globe' });
+$('#quick').insertAdjacentHTML('afterbegin', `<button data-open="net" data-tip="DwarfNet Explorer" aria-label="DwarfNet Explorer">${SPR.globe}</button>`);
+iconsEl.insertAdjacentHTML('beforeend', `<button class="desk-icon" data-open="net" data-tip="Surf the 1996 web">${SPR.globe}<span>DwarfNet</span></button>`);
+applyIconPos();
 
 // first load: skip the boot if already seen in this session
 let seen = false;
