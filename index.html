@@ -728,6 +728,13 @@
   @media (max-width:768px){.ml{flex-direction:column}.ml .tree{width:100%;max-height:110px}}
 
   .tray #tray-lang{width:auto;padding:0 4px;font:16px/1 'VT323',monospace}
+  .mcamp{position:absolute;transform:translateX(-50%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 9px 4px;background:#8a5a2b;color:#fff6d6;border:0;box-shadow:inset 0 0 0 2px #3b2716,inset 3px 3px #a8741a,inset 0 -4px 0 var(--c),3px 3px 0 rgba(0,0,0,.5);white-space:nowrap}
+  .mcamp b{font:8px/1.2 'Press Start 2P';font-weight:normal}
+  .mcamp span{font:15px/1 'VT323',monospace;color:#f2c14e}
+  .mcamp::before,.mcamp::after{content:"";position:absolute;top:4px;width:3px;height:3px;background:#3b2716}
+  .mcamp::before{left:4px}.mcamp::after{right:4px}
+  .mcamp:hover,.mcamp:focus-visible{background:#a8741a;outline:none}
+  .mfind{position:absolute;transform:translateX(-50%);pointer-events:none;background:#f2c14e;color:#1b140c;font:8px/1 'Press Start 2P';padding:4px 5px 3px;box-shadow:2px 2px 0 rgba(0,0,0,.5);animation:nug 1s steps(2) infinite}
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
   #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
@@ -1300,7 +1307,8 @@ const TROPHIES = [
   ['cart',     'Gold rush',          'Haul 100 gold in Minecart.exe.'],
   ['artist',   'Starving artist',    'Hang your own painting on the desktop.'],
   ['off',      'Goodnight',          'Shut the computer down properly.'],
-  ['rockbottom','Rock bottom',       'Help the little miner dig out a whole level of the mine.'],
+  ['rockbottom','Rock bottom',       'Help the little miner explore a whole level of the mine.'],
+  ['explorer', 'Spelunker',          'Make ten discoveries in the mine.'],
   ['pinball',  'Rune wizard',        'Score 25,000 in Runeball.exe.'],
   ['delver',   'Into Legacy Code',   'Reach level 3 of DeepDelve.exe.'],
   ['dj',       'Forge DJ',           'Keep a beat going for four bars in ForgeBeats.'],
@@ -1930,7 +1938,7 @@ function mountDos(body){
     mine: () => {
       if (!M) return print('No mine down here yet. Try a bigger screen.', 'err');
       const N = M.order.length, deep = Math.max(0, ...M.order.slice(0, mineDug).map(k => k / M.cols | 0)) - M.surf;
-      print(` DWARF MINE CO. survey\n\n  Level ...... ${mineLevel}\n  Dug ........ ${Math.round(mineDug / N * 100)}%  (${mineDug} of ${N} blocks)\n  Depth ...... ${deep * 2} m\n  Chambers ... ${M.rooms.filter(r => mineDug >= r.end).length} of ${M.rooms.length} opened\n\n` +
+      print(` DWARF MINE CO. survey\n\n  Level ...... ${mineLevel}\n  Dug ........ ${mineExplored()}%  (${mineDug} of ${N} blocks)\n  Depth ...... ${deep * 2} m\n  Base camps . ${M.rooms.length - 1} (one per project)\n  Finds ...... ${M.finds.filter(f => f.idx < mineDug).length} of ${M.finds.length} discovered\n\n` +
         M.branches.map(b => { const k = b.path.filter(([x, y]) => mIsDug(x, y)).length / Math.max(1, b.path.length); return `  ${b.sk.code.padEnd(4)} ${'█'.repeat(Math.round(k * 12)).padEnd(12, '░')}  ${esc(b.sk.name)}`; }).join('\n') +
         '\n\nThe miner digs while you watch. Click him to cheer him on.');
       if (PREFS.wall !== 'mine') print('Tip: Settings > Wallpaper > Living mine.');
@@ -3884,7 +3892,9 @@ const mineG = mineCv.getContext('2d');
 const strHash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const mrand = seed => { let s = seed % 2147483646 + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
 let M = null, mineDug = 0, mineStatic = document.createElement('canvas'), mineQueue = 0, mineLoud = false, mineSaved = 0;
-let mineFrac = (() => { try { const v = parseFloat(localStorage.getItem('dwarfos-mine')); return isFinite(v) ? v : .38; } catch { return .38; } })();
+let mineFrac = (() => { try { const v = parseFloat(localStorage.getItem('dwarfos-mine-x')); return isFinite(v) ? v : .25; } catch { return .25; } })();
+const mineExplored = () => M ? Math.round((mineDug - M.coreLen) / Math.max(1, M.order.length - M.coreLen) * 100) : 0;
+const campStats = {};
 const mineDust = [], mineLamps = [], mineWx = [], mineDeco = { lights:[], mood:{} };
 const ROCKTEX = [0,0,1,0,0,0,2,0, 0,1,1,0,0,0,0,0, 0,0,0,0,2,0,0,1, 2,0,0,0,0,0,1,1, 0,0,1,0,0,0,0,0, 0,0,0,0,0,2,0,0, 1,0,0,2,0,0,0,0, 0,0,0,0,0,0,1,0];
 let mineTick = 0, mineSwing = 0, mineCheered = 0;
@@ -3943,7 +3953,7 @@ function mineBuild(){
     projs.forEach((p, j) => {
       const a = path[Math.min(path.length - 1, Math.round((path.length - 1) * (j + 1) / (projs.length + .6)))]; if (!a) return;
       const size = p.stats?.size || 300;
-      const rx = Math.max(3, Math.min(6, Math.round(Math.log10(size + 10) + .5))), ry = rx > 4 ? 3 : 2;
+      const rx = Math.max(5, Math.min(7, Math.round(Math.log10(size + 10) + 1.5))), ry = 3;
       let down = (j + i) % 2 === 0;
       let cy = down ? a[1] + 3 + ry : a[1] - 4 - ry;
       if (cy - ry <= surf + 2 || cy + ry >= bottom){ down = !down; cy = down ? a[1] + 3 + ry : a[1] - 4 - ry; }
@@ -3953,7 +3963,7 @@ function mineBuild(){
       const start = order.length;
       for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++)
         if (xx * xx / (rx * rx) + yy * yy / (ry * ry) <= 1.05) carve(a[0] + xx, cy + yy);
-      rooms.push({ p, cx:a[0], cy, rx, ry, start, end:order.length,
+      rooms.push({ p, cx:a[0], cy, rx, ry, start, end:order.length, down,
         colors:p.skills.map(s => RARITY[(SKILLS.find(k => k.code === s[0]) || { lvl:1 }).lvl].c) });
     });
   });
@@ -3963,7 +3973,33 @@ function mineBuild(){
     for (let yy = -2; yy <= 1; yy++) for (let xx = -4; xx <= 5; xx++) if (xx * xx / 25 + yy * yy / 4 <= 1.05) carve(ex + xx, cy + yy);
     rooms.push({ p:null, cx:ex + 1, cy, rx:4, ry:2, start, end:order.length, colors:['#e8f4ff', '#9cf'] });
   }
-  return { cols, rows, surf, ex, idx, order, branches, rooms, ores, supports, mobile };
+  // everything above is always dug: the shaft, the skill tunnels and the base camps.
+  // what follows is exploration: random side tunnels, each ending in a find
+  const coreLen = order.length, finds = [];
+  const FIND_W = [['gems', 30], ['gold', 24], ['chest', 12], ['creature', 18], ['fossil', 8], ['rune', 8]];
+  const pick = () => { let r = R() * 100; for (const [t, w] of FIND_W) if ((r -= w) < 0) return t; return 'gems'; };
+  const starts = [...branches.flatMap(b => b.path), ...Array.from({ length:bottom - surf - 4 }, (_, k) => [R() < .5 ? ex : ex + 1, surf + 3 + k])];
+  const target = Math.max(12, Math.round(cols * (rows - surf) / 110));
+  const solidAt = (a, b) => a >= 2 && a < cols - 3 && b > surf + 3 && b < bottom && idx[b * cols + a] < 0;
+  for (let tries = 0; finds.length < target && tries < target * 8 && starts.length; tries++){
+    let [x, y] = starts[R() * starts.length | 0];
+    const vertical = R() < .45, dx = R() < .5 ? -1 : 1, dy = R() < .5 ? -1 : 1, len = 6 + (R() * 12 | 0);
+    const path = [];
+    for (let st = 0; st < len; st++){
+      let nx = x, ny = y;
+      if (vertical){ ny += dy; if (R() < .3) nx += dx; } else { nx += dx; if (R() < .3) ny += dy; }
+      if (nx < 2 || nx > cols - 4 || ny < surf + 4 || ny > bottom - 1) break;
+      x = nx; y = ny; path.push([x, y]);
+    }
+    // the dead end must be fresh rock, away from camps and other tunnels
+    if (path.length < 4 || ![[x, y], [x + 1, y], [x, y - 1], [x + 1, y - 1]].every(([a, b]) => solidAt(a, b))) continue;
+    path.forEach(([a, b]) => carve(a, b));
+    [[x + 1, y], [x, y - 1], [x + 1, y - 1]].forEach(([a, b]) => carve(a, b));
+    const cells = [[x, y], [x + 1, y], [x, y - 1], [x + 1, y - 1]].map(([a, b]) => idx[b * cols + a]);
+    const t = pick();
+    finds.push({ t, x, y, idx:Math.max(...cells), sub:t === 'creature' ? ['slime', 'bat', 'mole'][R() * 3 | 0] : t === 'gems' ? ['#6ab8ff', '#c58bff', '#7ee07e', '#ff5a8a'][R() * 4 | 0] : '' });
+  }
+  return { cols, rows, surf, ex, idx, order, branches, rooms, ores, supports, mobile, coreLen, finds };
 }
 
 const mIsDug = (x, y) => { const m = M; if (x < 0 || y < 0 || x >= m.cols || y >= m.rows) return false; const v = m.idx[y * m.cols + x]; return v >= 0 && v < mineDug; };
@@ -4112,16 +4148,31 @@ function mineRender(){
     g.globalAlpha = 1; o.lit = near;
   });
   // finished chambers show their loot: crystals in the project's skill colours, and a chest
+  mineDeco.fires = [];
   m.rooms.forEach(r => {
-    if (mineDug < r.end) return;
     let fy = r.cy; while (mIsDug(r.cx, fy + 1)) fy++;
     const floor = fy * MC + MC - 1, x0 = r.cx * MC;
-    r.colors.forEach((c, i) => {
-      const cxp = x0 + (i % 2 ? 1 : -1) * (5 + i * 3) - 1;
-      px(c, cxp, floor - 5 - (i % 2), 2, 5 + (i % 2)); px(c, cxp - 1, floor - 3, 1, 3); px(c, cxp + 2, floor - 2, 1, 2); px('#ffffff', cxp, floor - 4 - (i % 2), 1, 1);
-    });
-    if (r.p){ px('#5e3112', x0 - 2, floor - 4, 6, 4); px('#8a5a2b', x0 - 2, floor - 4, 6, 1); px('#f2c14e', x0, floor - 3, 2, 1); }
-    else { px('#e8f4ff', x0 - 1, floor - 3, 3, 3); px('#9cf', x0 - 2, floor - 2, 1, 2); px('#9cf', x0 + 2, floor - 2, 1, 2); }
+    if (!r.p){   // the mithril vein waiting for the next project
+      r.colors.forEach((c, i) => { const cxp = x0 + (i % 2 ? 1 : -1) * (5 + i * 3) - 1; px(c, cxp, floor - 5 - (i % 2), 2, 5 + (i % 2)); px(c, cxp - 1, floor - 3, 1, 3); px('#ffffff', cxp, floor - 4 - (i % 2), 1, 1); });
+      px('#e8f4ff', x0 - 1, floor - 3, 3, 3); return;
+    }
+    // a base camp: tent in the project's main skill colour, campfire, supply crate, flag
+    const c = r.colors[0];
+    for (let k = 0; k < 9; k++){ px(c, x0 - 13 + (8 - k) / 2 | 0, floor - 9 + k, k + 1, 1); }
+    g.globalAlpha = .35; for (let k = 0; k < 9; k++) px('#000', x0 - 13 + (8 - k) / 2 + (k + 1) / 2 | 0, floor - 9 + k, (k + 1) / 2 | 0 || 1, 1); g.globalAlpha = 1;
+    for (let k = 0; k < 4; k++) px('#1b140c', x0 - 9 - (k >> 1), floor - 4 + k, k + 1, 1);
+    px('#5e3112', x0 - 2, floor, 7, 1); px('#8a5a2b', x0 - 1, floor - 1, 5, 1); mineDeco.fires.push([x0 + 1, floor - 2]);
+    px('#8a5a2b', x0 + 6, floor - 3, 4, 4); px('#5e3112', x0 + 6, floor - 3, 4, 1); px('#5e3112', x0 + 7, floor - 2, 1, 3);
+    px('#c9ced6', x0 + 12, floor - 11, 1, 12); px(c, x0 + 13, floor - 11, 5, 3); g.globalAlpha = .35; px('#000', x0 + 13, floor - 9, 5, 1); g.globalAlpha = 1;
+  });
+  m.finds.forEach(f => {
+    if (f.idx >= mineDug || f.t === 'creature') return;
+    const bx = f.x * MC, floor = f.y * MC + MC - 1;
+    if (f.t === 'gems'){ px(f.sub, bx + 1, floor - 4, 2, 4); px(f.sub, bx + 4, floor - 6, 2, 6); px(f.sub, bx + 6, floor - 3, 1, 3); px('#ffffff', bx + 4, floor - 5, 1, 1); px('#ffffff', bx + 1, floor - 3, 1, 1); }
+    if (f.t === 'gold'){ px('#a8741a', bx, floor - 1, 8, 2); px('#f2c14e', bx + 1, floor - 3, 6, 2); px('#f2c14e', bx + 3, floor - 4, 2, 1); px('#fff1a8', bx + 2, floor - 3, 1, 1); }
+    if (f.t === 'chest'){ px('#5e3112', bx, floor - 3, 8, 4); px('#8a5a2b', bx, floor - 3, 8, 1); px('#8a5a2b', bx, floor - 7, 8, 2); px('#f2c14e', bx + 1, floor - 4, 6, 1); px('#f2c14e', bx + 3, floor - 2, 2, 1); }
+    if (f.t === 'fossil'){ px('#e8dcc0', bx, floor - 2, 8, 1); for (let i = 0; i < 4; i++) px('#e8dcc0', bx + 1 + i * 2, floor - 4, 1, 4); px('#e8dcc0', bx + 6, floor - 5, 2, 2); }
+    if (f.t === 'rune'){ px('#7a8590', bx + 1, floor - 7, 6, 8); px('#5c6470', bx + 5, floor - 7, 2, 8); px('#43ff5a', bx + 3, floor - 6, 1, 5); px('#43ff5a', bx + 4, floor - 5, 1, 1); px('#43ff5a', bx + 4, floor - 3, 1, 1); }
   });
   mineCv.width = W; mineCv.height = H;
   mineCv.style.width = W * MS + 'px'; mineCv.style.height = H * MS + 'px';
@@ -4135,35 +4186,65 @@ function mineLabelsDraw(){
     taken.push([x, y, w, hh]); return y;
   };
   const sx = Math.max(4, Math.min((m.ex + 4) * P, desktop.clientWidth - 140));
-  let h = `<div class="msign big" style="left:${sx}px;top:${Math.max(4, (m.surf - 4) * P)}px">DWARF MINE CO.<small>Level ${mineLevel} · ${pct}% dug</small></div>`;
+  let h = `<div class="msign big" style="left:${sx}px;top:${Math.max(4, (m.surf - 4) * P)}px">DWARF MINE CO.<small>Level ${mineLevel} · ${mineExplored()}% explored</small></div>`;
   m.branches.forEach(b => {
     const p = b.path[0]; if (!p || !mIsDug(p[0], p[1])) return;
-    h += `<span class="msign${b.right ? '' : ' l'}" style="--r:${b.color};left:${(p[0] + (b.right ? 1 : 0)) * P}px;top:${(p[1] - 2) * P - 18}px">${esc(b.sk.code)}</span>`;
+    h += `<span class="msign${b.right ? '' : ' l'}" style="--r:${b.color};left:${(p[0] + (b.right ? 1 : 0)) * P}px;top:${(p[1] - 2) * P - 18}px">${b.right ? '' : '&lt; '}${esc(b.sk.code)}${b.right ? ' &gt;' : ''}</span>`;
   });
   m.rooms.forEach(r => {
-    const done = (mineDug - r.start) / (r.end - r.start);
-    if (done < .7) return;
-    const label = r.p ? r.p.file : 'Next project: ???', w = label.length * 8 + 16, x = (r.cx + .5) * P;
-    const y = free(x - w / 2, r.p ? (r.cy + r.ry + 1) * P + 2 : (r.cy - r.ry - 1) * P - 24, w);
-    const style = `left:${x}px;top:${y}px`;
-    h += r.p ? `<button class="mroom" data-open="proj:${r.p.id}" style="${style}">${esc(r.p.file)}</button>`
-             : `<span class="mroom future" style="${style}">Next project: ???</span>`;
+    const x = (r.cx + .5) * P;
+    if (!r.p){ const y = free(x - 80, (r.cy - r.ry - 1) * P - 24, 160); h += `<span class="mroom future" style="left:${x}px;top:${y}px">Next project: ???</span>`; return; }
+    if (campStats[r.p.id] === undefined){ campStats[r.p.id] = null; projStats(r.p).then(st => { campStats[r.p.id] = st; if (M) mineLabelsDraw(); }); }
+    const st = campStats[r.p.id] || r.p.stats || {};
+    const info = [st.stars != null ? '★ ' + st.stars : '', st.lang || r.p.stats?.lang || '', st.updated ? fmtDate(st.updated) : ''].filter(Boolean).join(' · ');
+    const w = Math.max(r.p.file.length * 9, info.length * 7) + 24, hgt = 40;
+    let below = r.down || (r.cy - r.ry - 1) * P - hgt - 4 < (m.surf + 2) * P;
+    const y = free(x - w / 2, below ? (r.cy + r.ry + 1) * P + 2 : (r.cy - r.ry - 1) * P - hgt - 4, w, hgt);
+    h += `<button class="mcamp" data-open="proj:${r.p.id}" data-tip="Base camp: open ${esc(r.p.name)}" style="--c:${r.colors[0]};left:${x}px;top:${y}px"><b>${esc(r.p.file)}</b><span>${esc(info)}</span></button>`;
+  });
+  m.finds.forEach(f => {
+    if (!f.fresh || Date.now() - f.fresh > 20000) return;
+    h += `<span class="mfind" style="left:${(f.x + 1) * P}px;top:${(f.y - 1) * P - 26}px">${FIND_NAMES[f.t === 'creature' ? f.sub : f.t]}!</span>`;
   });
   mineLbl.innerHTML = h;
 }
 
+const FIND_NAMES = { gems:'Gems', gold:'Gold', chest:'Treasure', fossil:'Fossil', rune:'Rune stone', slime:'Slime', bat:'Bats', mole:'Mole' };
+const FIND_LINES = {
+  gems:['Gems! Shiny shiny shiny.', 'A cluster of gems! Pretty AND valuable.', 'Ooh, gems. I am putting these in my beard.'],
+  gold:['A gold vein! Payday!', 'Gold! Real gold! Not the painted kind.', 'More gold for the hoard.'],
+  chest:["A treasure chest! Somebody's lost savings. Finders keepers.", 'A chest full of coins! Whose is this? ...Mine now.'],
+  fossil:['A fossil! An ancient bug, from before version control.', 'Bones! Probably a dinosaur. Or a very old goblin.'],
+  slime:['A cave slime! It wobbles at you. Friendly, probably.', 'Slime! Do not touch it. Do NOT lick it.'],
+  bat:['Bats! They were here first. Fair enough.', 'A bat! It is sleeping. Shhh.'],
+  mole:["A mole! Hey, digging is MY job.", 'A mole popped out! Professional courtesy, colleague.'],
+};
+function discover(f){
+  f.fresh = Date.now();
+  const key = f.t === 'creature' ? f.sub : f.t;
+  let n = 0; try { n = (+localStorage.getItem('dwarfos-finds') || 0) + 1; localStorage.setItem('dwarfos-finds', n); } catch {}
+  if (n >= 10) unlock('explorer');
+  const gain = { gems:4 + (Math.random() * 6 | 0), gold:6 + (Math.random() * 9 | 0), chest:20 + (Math.random() * 21 | 0), fossil:3, rune:5, slime:2, bat:2, mole:2 }[key];
+  if (key === 'rune'){ const r = RUNES[Math.random() * RUNES.length | 0]; remark(`A rune stone! It reads ${r[0]} ${r[1]}: ${r[2]}`); }
+  else remark(pickLineFrom(FIND_LINES[key]));
+  if (key === 'chest') coinShower(25);
+  [880, 1175, 1397].forEach((fq, i) => tone(fq, .08, { vol:.03, when:i * .07 }));
+  setTimeout(() => earn(gain, FIND_NAMES[key].toLowerCase()), 400);
+  setTimeout(() => { if (M) mineLabelsDraw(); }, 20500);
+}
+const pickLineFrom = a => a[Math.random() * a.length | 0];
 function mineSetup(){
   M = mineBuild(); if (!M) return;
-  if (mineFrac >= .999){ mineLevel++; mineFrac = .2; try { localStorage.setItem('dwarfos-mine-level', mineLevel); localStorage.setItem('dwarfos-mine', mineFrac); } catch {} M = mineBuild(); if (!M) return; }
-  mineDug = Math.max(1, Math.min(M.order.length, Math.round(mineFrac * M.order.length)));
+  if (mineFrac >= .999){ mineLevel++; mineFrac = 0; try { localStorage.setItem('dwarfos-mine-level', mineLevel); localStorage.setItem('dwarfos-mine-x', mineFrac); } catch {} M = mineBuild(); if (!M) return; }
+  mineDug = Math.min(M.order.length, M.coreLen + Math.round(mineFrac * (M.order.length - M.coreLen)));
   mineReady = true; mineRender();
 }
 function mineSave(force){
   if (!M) return;
-  mineFrac = mineDug / M.order.length;
+  mineFrac = (mineDug - M.coreLen) / Math.max(1, M.order.length - M.coreLen);
   if (!force && Date.now() - mineSaved < 2000) return;
   mineSaved = Date.now();
-  try { localStorage.setItem('dwarfos-mine', mineFrac.toFixed(4)); } catch {}
+  try { localStorage.setItem('dwarfos-mine-x', mineFrac.toFixed(4)); } catch {}
 }
 // dig n more blocks (queued, so the miner digs them one by one)
 function mineDig(n, loud){
@@ -4177,13 +4258,14 @@ function mineStep(n){
   if (mineDug === before) return;
   const k = m.order[mineDug - 1], x = (k % m.cols) * MC + 2, y = (k / m.cols | 0) * MC + 2;
   for (let i = 0; i < 6; i++) mineDust.push({ x, y, vx:(Math.random() - .5) * 1.6, vy:-Math.random() * 1.2, life:6 + Math.random() * 6 });
+  m.finds.forEach(f => { if (f.idx >= before && f.idx < mineDug) discover(f); });
   mineRender(); mineSave();
   if (mineDug >= m.order.length){
     mineSave(true); unlock('rockbottom'); coinShower(30);
-    remark(`ROCK BOTTOM! Level ${mineLevel} is dug out. Wait... is that a deeper vein?`);
+    remark(`Level ${mineLevel} fully explored! Wait... is that a deeper vein?`);
     setTimeout(() => {
-      mineLevel++; mineFrac = .2;
-      try { localStorage.setItem('dwarfos-mine-level', mineLevel); localStorage.setItem('dwarfos-mine', mineFrac); } catch {}
+      mineLevel++; mineFrac = 0;
+      try { localStorage.setItem('dwarfos-mine-level', mineLevel); localStorage.setItem('dwarfos-mine-x', mineFrac); } catch {}
       mineSetup(); wobble(); remark(`Level ${mineLevel}! New tunnels, same dwarf. Let's dig.`);
     }, 9000);
   }
@@ -4210,6 +4292,17 @@ function mineFrame(){
       g.fillStyle = dd <= 2 ? '#d89a40' : dd <= 4 ? '#7a5020' : '#3e2812';
       g.fillRect(x + dx, y + dy, 1, 1);
     }
+  });
+  (mineDeco.fires || []).forEach(([x, y], i) => {
+    const t = (mineTick + i * 3) % 6;
+    g.fillStyle = '#e85a3a'; g.fillRect(x - 1, y, 3, 2); g.fillStyle = '#ffb84a'; g.fillRect(x, y - 1 - (t % 2), 2, 2); g.fillStyle = '#fff1a8'; g.fillRect(x + (t % 3 === 0 ? 1 : 0), y - 2 - (t >> 1 & 1), 1, 1);
+  });
+  M.finds.forEach((f, i) => {
+    if (f.t !== 'creature' || f.idx >= mineDug) return;
+    const bx = f.x * MC, floor = f.y * MC + MC - 1, t = mineTick + i * 5;
+    if (f.sub === 'slime'){ const h = 3 + ((t >> 2) % 2); g.fillStyle = '#3cc85a'; g.fillRect(bx + 1, floor - h + 1, 6, h); g.fillRect(bx + 2, floor - h, 4, 1); g.fillStyle = '#1b140c'; g.fillRect(bx + 2, floor - h + 2, 1, 1); g.fillRect(bx + 5, floor - h + 2, 1, 1); g.fillStyle = '#b8ffc8'; g.fillRect(bx + 2, floor - h + 1, 1, 1); }
+    if (f.sub === 'bat'){ const top = (f.y - 1) * MC, open = (t >> 4) % 5 === 0; g.fillStyle = '#1b140c'; g.fillRect(bx + 3, top, 2, 3); g.fillRect(open ? bx : bx + 2, top + 1, open ? 8 : 4, 1); g.fillStyle = '#ff3b1f'; g.fillRect(bx + 3, top + 2, 1, 1); }
+    if (f.sub === 'mole'){ const o = (t >> 3) % 4 === 0 ? 1 : 0; g.fillStyle = '#5e3a22'; g.fillRect(bx + 1 + o, floor - 3, 6, 4); g.fillStyle = '#ff9ab0'; g.fillRect(bx + 7 + o, floor - 2, 1, 1); g.fillStyle = '#1b140c'; g.fillRect(bx + 5 + o, floor - 2, 1, 1); g.fillStyle = '#e8dcc0'; g.fillRect(bx + 2 + o, floor, 1, 1); g.fillRect(bx + 5 + o, floor, 1, 1); }
   });
   mineDeco.lights.forEach(([x, y, c], i) => { g.fillStyle = ((mineTick >> 2) + i) % 3 ? c : '#2a1d12'; g.fillRect(x, y, 1, 1); });
   mineWeather(g, m);
@@ -4345,6 +4438,7 @@ function earn(n, why){
   n = Math.round(n); if (!(n > 0)) return;
   wallet += n; saveWallet(); showGold();
   const f = document.createElement('div'); f.className = 'gold-pop'; f.textContent = `+${n} gold${why ? ' · ' + why : ''}`;
+  f.style.bottom = 36 + inner.querySelectorAll('.gold-pop').length * 22 + 'px';
   inner.appendChild(f); setTimeout(() => f.remove(), 1800);
   tone(1568, .05, { vol:.025 }); tone(2093, .08, { vol:.025, when:.06 });
   if (wallet >= 1000) unlock('rich');
@@ -4921,7 +5015,7 @@ const NET_PAGES = {
       </div><div>
         <h3>Mine news</h3><p><b>${esc(new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }))}</b></p>
         <p>Season: ${SEASON_NAMES[md.season]}.${ev ? ` Today: <b>${esc(ev[1])}</b>! ${esc(ev[4])}` : ''}</p>
-        <p>The mine is ${M ? Math.round(mineDug / M.order.length * 100) : 0}% dug (level ${mineLevel}). Moon: ${moonPhase().name.toLowerCase()}.</p>
+        <p>The mine is ${M ? mineExplored() : 0}% dug (level ${mineLevel}). Moon: ${moonPhase().name.toLowerCase()}.</p>
         <p>Trophies found by you: ${got.size} of ${TROPHIES.length}.</p>
         <h3>Weather</h3><p>${{ winter:'Cold up top. Warm down here.', spring:'Mild, with a chance of pollen.', summer:'Hot hot hot. Stay in the mine.', autumn:'Leaves. Everywhere.' }[md.season]}</p>
       </div></div>
@@ -5123,7 +5217,7 @@ APPS.taskmgr = { title:'DwarfOS Task Manager', icon:'pc', w:520, h:470, fit:true
     body.querySelector('.tabs').onclick = e => { const t = e.target.closest('.tab'); if (!t) return; pane = +t.dataset.tab; body.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); body.querySelectorAll('[data-pane]').forEach(x => x.hidden = +x.dataset.pane !== pane); tick(); };
     const procs = () => [
       ['dwarf.exe', napping ? 1 : 3 + (Math.random() * 6 | 0), '1,337 K'], ['pebble.exe', PB.mode === 'sleep' ? 0 : 1 + (Math.random() * 3 | 0), '64 K'],
-      ['mine.exe', mineQueue ? 12 : 2, `${M ? Math.round(mineDug / M.order.length * 100) : 0}% dug`], ['explorer.exe', 1, '420 K'],
+      ['mine.exe', mineQueue ? 12 : 2, `${M ? mineExplored() : 0}% dug`], ['explorer.exe', 1, '420 K'],
       ['beer.sys', 0, '∞'], ...PROJECTS.map(p => [p.file.toLowerCase(), 0, fmtSize(p.stats?.size)]), ['System Idle Process', 0, '0 K'],
     ];
     function tick(){
@@ -5401,18 +5495,18 @@ const IT = {
   // desktop, start menu, context menu
   'My Computer':'Risorse del computer', 'About_me.txt':'Chi_sono.txt', 'Projects':'Progetti', 'Inventory.exe':'Inventario.exe', 'Contacts':'Contatti',
   'Games':'Giochi', 'Toys':'Giocattoli', 'Trophies':'Trofei', 'Recycle Bin':'Cestino', 'Documents':'Documenti', 'System':'Sistema',
-  'Start':'Avvio', 'Programs':'Programmi', 'Settings':'Impostazioni', 'Screen saver':'Salvaschermo', 'Ask the dwarf':'Chiedi al nano', 'About this PC':'Informazioni sul PC', 'Shut Down...':'Chiudi sessione...',
+  'Programs':'Programmi', 'Settings':'Impostazioni', 'Screen saver':'Salvaschermo', 'Ask the dwarf':'Chiedi al nano', 'About this PC':'Informazioni sul PC', 'Shut Down...':'Chiudi sessione...',
   'Arrange Icons':'Disponi icone', 'Refresh':'Aggiorna', 'New Folder':'Nuova cartella', 'Visit the merchant...':'Visita il mercante...', 'Ask the dwarf...':'Chiedi al nano...',
-  'Show / hide Pebble':'Mostra / nascondi Pebble', 'Task Manager':'Gestione attività', 'Properties':'Proprietà',
+  'Show / hide Pebble':'Mostra / nascondi Pebble', 'Properties':'Proprietà',
   // windows
   'About_me.txt - Notepad':'Chi_sono.txt - Blocco note', 'Dear_diary.txt - Notepad':'Caro_diario.txt - Blocco note', 'DwarfDOS Prompt':'Prompt di DwarfDOS',
   'System Properties':'Proprietà del sistema', 'Display Properties':'Proprietà - Schermo', 'Date/Time Properties':'Proprietà - Data/ora', 'Trophies.exe':'Trofei.exe',
-  'DwarfOS Task Manager':'Gestione attività di DwarfOS', 'Regional Settings':'Impostazioni internazionali',
+  'DwarfOS Task Manager':'Task Manager di DwarfOS', 'Regional Settings':'Impostazioni internazionali',
   'File':'File', 'View':'Visualizza', 'Help':'?', 'Close':'Chiudi', 'Maximize / Restore':'Ingrandisci / Ripristina', 'About DwarfOS':'Informazioni su DwarfOS',
-  'OK':'OK', 'Cancel':'Annulla', 'Yes':'Sì', 'No':'No', 'Up':'Su', 'Address':'Indirizzo', 'Folders':'Cartelle', 'Name':'Nome', 'Type':'Tipo', 'Modified':'Modificato', 'Stars':'Stelle', 'Ready':'Pronto',
-  'My Computer (C:)':'Risorse del computer (C:)', 'File Folder':'Cartella', 'Application':'Applicazione', 'Text Document':'Documento di testo', 'Shortcut':'Collegamento', 'Game':'Gioco', 'Control Panel':'Pannello di controllo',
+  'OK':'OK', 'Cancel':'Annulla', 'Yes':'Sì', 'No':'No', 'Up':'Su', 'Address':'Indirizzo', 'Folders':'Cartelle', 'Name':'Nome', 'Type':'Tipo', 'Modified':'Ultima modifica', 'Stars':'Stelle', 'Ready':'Pronto',
+  'My Computer (C:)':'Risorse del computer (C:)', 'File Folder':'Cartella di file', 'Application':'Applicazione', 'Text Document':'Documento di testo', 'Shortcut':'Collegamento', 'Game':'Gioco', 'Control Panel':'Pannello di controllo',
   'Shell Script':'Script di shell', 'Python Script':'Script Python', 'This folder is empty.':'Questa cartella è vuota.',
-  'General':'Generale', 'Details':'Dettagli', 'Skills':'Competenze', 'What it does':'Cosa fa', 'Tools used':'Strumenti usati', 'Skill':'Competenza', 'Level':'Livello', 'Used for':'A cosa è servito',
+  'General':'Generale', 'Details':'Dettagli', 'Skills':'Skill', 'What it does':'Cosa fa', 'Tools used':'Gli attrezzi usati', 'Skill':'Skill', 'Level':'Livello', 'Used for':'A cosa è servito',
   'Open the full inventory':"Apri l'inventario completo", 'Straight from my inventory: same colours, same rarity.':'Presi dal mio inventario: stessi colori, stessa rarità.',
   'Type:':'Tipo:', 'Language:':'Linguaggio:', 'Size:':'Dimensione:', 'Created:':'Creato:', 'Modified:':'Modificato:', 'Status:':'Stato:', 'Stars:':'Stelle:', 'Forks:':'Fork:', 'Watchers:':'Watcher:',
   'Active':'Attivo', 'Resting':'Fermo', 'private repo':'repo privato',
@@ -5427,7 +5521,7 @@ const IT = {
   'Common':'Comune', 'Uncommon':'Non comune', 'Rare':'Raro', 'Epic':'Epico', 'Legendary':'Leggendario',
   'Find me here':'Trovami qui', "No email down here: dwarves don't trust inboxes. You'll find me, and everything I'm digging, on:":'Niente email quaggiù: i nani non si fidano delle caselle di posta. Mi trovi qui, insieme a tutto quello che sto scavando:',
   'everything I dig, in one place':'tutto quello che scavo, in un posto solo', 'the serious, above-ground version of me':'la versione seria di me, quella in superficie',
-  'Empty Recycle Bin':'Svuota Cestino', 'Never emptied':'Mai svuotato', '3 object(s)':'3 oggetti', 'Confirm File Delete':'Conferma eliminazione file', 'Shut Down DwarfOS':'Chiudi DwarfOS',
+  'Empty Recycle Bin':'Svuota Cestino', 'Never emptied':'Mai svuotato', '3 object(s)':'3 oggetti', 'Confirm File Delete':'Conferma eliminazione file', 'Shut Down DwarfOS':'Chiudi sessione di DwarfOS',
   'Are you sure you want to shut down the computer?':'Vuoi davvero arrestare il sistema?', 'Press any key or click to skip':'Premi un tasto o clicca per saltare',
   '▶ Click to power on':'▶ Clicca per accendere', 'Click to power on again':'Clicca per riaccendere', 'Trophy unlocked!':'Trofeo sbloccato!',
   'Dear diary,':'Caro diario,', 'Reply':'Rispondi', 'Delete':'Elimina', 'Contact the real dwarf':'Contatta il nano vero', 'Inbox':'Posta in arrivo', 'Sent Items':'Posta inviata', 'Deleted Items':'Posta eliminata',
@@ -5513,7 +5607,7 @@ if (LANG === 'it'){
       'Ho raccontato una barzelletta al mio piccone. Niente, non ha riso. È un po\' duro di comprendonio.', 'Al mondo ci sono 10 tipi di nani: quelli che capiscono il binario e quelli che scavano.', 'Io non vado in stack overflow. Vado in frana.'],
     poked:['Ehi! Basta punzecchiarmi!', 'Guarda che ho un piccone.', 'Punzecchiami ancora e ti cancello i cookie.', 'Vengo forse io a casa TUA a cliccarti addosso?', 'Ok. Ora ti ignoro. ...Ti sto ancora ignorando.'],
     dig:['Niente. Anche stavolta.', 'Era oro? No. Roccia. È sempre roccia.', 'Prima o poi lo trovo, il mithril. Prima o poi.', 'Trovato un bug. Schiacciato. Prego.', '*tink tink* Ah, il dolce suono della produttività.'],
-    idle:['Ci sei ancora? Ti sento respirare.', 'Psst. In Avvio > Impostazioni ci sono gli sfondi.', 'Lo sapevi? Tutto questo computer sta dentro un solo file HTML.', 'Prova a scrivere DIG in DwarfDOS. Dai, provaci.', 'Non dirlo a nessuno, ma il Cestino è la parte più bella.'],
+    idle:['Ci sei ancora? Ti sento respirare.', 'Psst. In Start > Impostazioni ci sono gli sfondi.', 'Lo sapevi? Tutto questo computer sta dentro un solo file HTML.', 'Prova a scrivere DIG in DwarfDOS. Dai, provaci.', 'Non dirlo a nessuno, ma il Cestino è la parte più bella.'],
     cheer:['Grazie! Così mi piace!', 'Più veloce? PIÙ VELOCE?! Va bene!', '*tink tink tink* Guarda come vado!', 'Ogni blocco conta. Soprattutto quelli che luccicano.'],
     dressed:['Come sto? Sii sincero. Anzi no, sii gentile.', 'Favoloso. Semplicemente favoloso.', 'Mi sento già più alto.', 'Agli altri nani NON dirlo.'],
     boom:['BOOM. E ciao sopracciglia. Di nuovo.', "Era l'ultimo candelotto! Chi lo paga adesso?!", 'Prima regola della miniera: NON si clicca sulla dinamite.'],
@@ -5526,7 +5620,7 @@ if (LANG === 'it'){
     trophies:'La mia bacheca dei trofei. Quasi vuota. Come il mio boccale.', pinball:"Il flipper! L'antico sport dei nani. Si tratta soprattutto di colpire cose.",
     delve:'DeepDelve! Laggiù i bug sono GROSSI così. Non scherzo.', beats:'Un nano senza una canzone da lavoro è solo un tizio basso con un piccone.', oracle:'Le rune non mentono mai. Al massimo borbottano.',
     shop:'Grimble! Vendi ancora quel mithril "originale"?', calendar:'Quaggiù i giorni sono tutti uguali. Tranne Natale. E il giorno della birra.', net:'DwarfNet! Occhio ai popup.',
-    taskmgr:'Gestione attività! Per favore, non terminare dwarf.exe.', amp:'DwarfAmp! Musica per scavare.', mail:'Hai posta! Quasi tutta di mia mamma.',
+    taskmgr:'Il Task Manager! Per favore, non terminare dwarf.exe.', amp:'DwarfAmp! Musica per scavare.', mail:'Hai posta! Quasi tutta di mia mamma.',
   });
   const TRO_IT = { konami:['Codice segreto', 'Su, su, giù, giù... il resto lo conosci.'], bsod:['Errore fatale', 'Manda in crash il computer. Fai tu.'], diary:['Ficcanaso', 'Leggi qualcosa che proprio non dovresti leggere.'],
     degauss:['Tutto trema', 'Smanetta con le manopole del monitor.'], gold:["Febbre dell'oro", 'Scrivi sul desktop una parola che luccica.'], sandwich:['Fammi un panino', 'Chiedilo per bene a DwarfDOS. Da amministratore.'],
@@ -5537,7 +5631,7 @@ if (LANG === 'it'){
     delver:['Dentro il codice legacy', 'Arriva al livello 3 di DeepDelve.exe.'], dj:['DJ della forgia', 'Tieni il ritmo per quattro battute in ForgeBeats.'], oracle:['Veggente', 'Fai una domanda alle rune.'],
     shopper:['Cliente affezionato', 'Compra qualcosa da Grimble, il mercante.'], rich:['Il tesoro del drago', "Metti da parte 1.000 monete d'oro."], eggs:['Caccia alle uova', 'Trova le cinque uova di Pasqua nella miniera.'],
     moment:['Puntuale come un orologio', 'Fatti trovare qui alle 11:11, 12:34, 13:37, 17:00 o a mezzanotte.'], petter:['Sussurratore di sassi', 'Accarezza Pebble dieci volte.'], yeet:['Lancio del sasso', "Lancia Pebble da una parte all'altra dello schermo."],
-    guestbook:['Webmaster', 'Firma un guestbook su DwarfNet.'], bios:['Smanettone', "Cambia un'impostazione del BIOS. Premi CANC all'avvio."], taskkill:['Terminator', 'Prova a terminare dwarf.exe dalla Gestione attività.'],
+    guestbook:['Webmaster', 'Firma un guestbook su DwarfNet.'], bios:['Smanettone', "Cambia un'impostazione del BIOS. Premi CANC all'avvio."], taskkill:['Terminator', 'Prova a terminare dwarf.exe dal Task Manager.'],
     adventurer:['Cacciatore di mithril', "Completa l'avventura testuale: scrivi ADVENTURE in DwarfDOS."], inbox:['Posta (quasi) evasa', 'Leggi otto email in Outlook Excavator.'] };
   TROPHIES.forEach(t => { const x = TRO_IT[t[0]]; if (x){ t[1] = x[0]; t[2] = x[1]; } });
   Object.assign(SEASON_HELLO, {
