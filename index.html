@@ -734,6 +734,7 @@
   .mcamp::before,.mcamp::after{content:"";position:absolute;top:4px;width:3px;height:3px;background:#3b2716}
   .mcamp::before{left:4px}.mcamp::after{right:4px}
   .mcamp:hover,.mcamp:focus-visible{background:#a8741a;outline:none}
+  @media (max-width:768px),(max-height:500px){.mcamp{padding:3px 6px 2px;gap:1px}.mcamp b{font-size:6px}.mcamp span{font-size:12px}.msign{font-size:7px;padding:3px 4px 2px}.mfind{font-size:6px}}
   .mfind{position:absolute;transform:translateX(-50%);pointer-events:none;background:#f2c14e;color:#1b140c;font:8px/1 'Press Start 2P';padding:4px 5px 3px;box-shadow:2px 2px 0 rgba(0,0,0,.5);animation:nug 1s steps(2) infinite}
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
@@ -4197,7 +4198,7 @@ function mineLabelsDraw(){
     if (campStats[r.p.id] === undefined){ campStats[r.p.id] = null; projStats(r.p).then(st => { campStats[r.p.id] = st; if (M) mineLabelsDraw(); }); }
     const st = campStats[r.p.id] || r.p.stats || {};
     const info = [st.stars != null ? '★ ' + st.stars : '', st.lang || r.p.stats?.lang || '', st.updated ? fmtDate(st.updated) : ''].filter(Boolean).join(' · ');
-    const w = Math.max(r.p.file.length * 9, info.length * 7) + 24, hgt = 40;
+    const w = (Math.max(r.p.file.length * 9, info.length * 7) + 24) * (m.mobile ? .7 : 1), hgt = m.mobile ? 28 : 40;
     let below = r.down || (r.cy - r.ry - 1) * P - hgt - 4 < (m.surf + 2) * P;
     const y = free(x - w / 2, below ? (r.cy + r.ry + 1) * P + 2 : (r.cy - r.ry - 1) * P - hgt - 4, w, hgt);
     h += `<button class="mcamp" data-open="proj:${r.p.id}" data-tip="Base camp: open ${esc(r.p.name)}" style="--c:${r.colors[0]};left:${x}px;top:${y}px"><b>${esc(r.p.file)}</b><span>${esc(info)}</span></button>`;
