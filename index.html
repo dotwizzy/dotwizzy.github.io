@@ -505,6 +505,16 @@
   #dwarf .hat svg{width:100%;height:auto;display:block;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.5))}
   @media (max-width:768px),(max-height:500px){#quick{display:none}}
 
+  /* ---------- Runeball ---------- */
+  .pb-dmd{background:#120800;padding:4px 8px;flex:none}
+  .dmd{display:block;text-align:center;color:#ff8a1c;font:12px/1.6 'Press Start 2P';letter-spacing:1px;text-shadow:0 0 6px rgba(255,138,28,.7);background-image:radial-gradient(rgba(255,138,28,.12) 1px,transparent 1px);background-size:3px 3px;white-space:nowrap;overflow:hidden}
+  .pb-box{background:#000;padding:3px;display:flex;justify-content:center;flex:none}
+  .pb-box canvas{height:min(440px,58vh);width:auto;aspect-ratio:200/320;image-rendering:pixelated;touch-action:none;max-width:100%}
+  .pb-pad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;flex:none}
+  .pb-pad .btn98{height:40px;min-width:0;touch-action:none}
+  @media (hover:hover) and (pointer:fine){.pb-pad{display:none}}
+  @media (max-width:768px){.pb-box{flex:1;min-height:0}.pb-box canvas{height:100%}}
+
   /* ---------- Silly themes ---------- */
   #inner.theme-ketchup{--face:#ffd800;--hi:#fff7a0;--lt:#ffe955;--gr:#b30000;--dk:#5a0000;--navy:#e8000b;--title:linear-gradient(90deg,#e8000b,#ff7a00);--paper:#fff3b0;--ink:#3a0000}
   #inner.theme-beer{--face:#e8a63a;--hi:#fffaf0;--lt:#f6d58c;--gr:#9a5d12;--dk:#4a2a05;--navy:#7a3f05;--title:linear-gradient(90deg,#7a3f05,#e8a63a 70%,#fffaf0);--paper:#fffaf0;--ink:#2a1500}
@@ -1076,6 +1086,7 @@ const TROPHIES = [
   ['artist',   'Starving artist',    'Hang your own painting on the desktop.'],
   ['off',      'Goodnight',          'Shut the computer down properly.'],
   ['rockbottom','Rock bottom',       'Help the little miner dig out the whole mine.'],
+  ['pinball',  'Rune wizard',        'Score 25,000 in Runeball.exe.'],
 ];
 const got = new Set((() => { try { return JSON.parse(localStorage.getItem('dwarfos-trophies')) || []; } catch { return []; } })());
 const toastQ = [];
@@ -1170,6 +1181,7 @@ const FS = { name:'C:', kids:[
     { name:'Dig.exe', open:'dig', kind:'Game', icon:'pick' },
     { name:'Dynamite.exe', open:'sweeper', kind:'Game', icon:'tnt' },
     { name:'Minecart.exe', open:'cart', kind:'Game', icon:'cart' },
+    { name:'Runeball.exe', open:'pinball', kind:'Game', icon:'pinball' },
   ]},
   { name:'System', kids:[
     { name:'Inventory.exe', open:'skills', kind:'Application', icon:'chest' },
@@ -2697,19 +2709,6 @@ function powerOff(){
   }, 650);
 }
 
-// first load: skip the boot if already seen in this session
-let seen = false;
-try { seen = sessionStorage.getItem('dwarfos-booted') === '1'; } catch {}
-// deep links: index.html#projects, #skills, #contact... open that window directly (#noboot = just skip the boot)
-const DEEP = { projects:['explorer', ['Projects']], computer:['explorer', []] };
-const hash = decodeURIComponent(location.hash.slice(1));
-const deep = DEEP[hash] || (APPS[hash] || hash.startsWith('proj:') ? [hash] : null);
-if (deep || hash === 'noboot') seen = true;
-if (seen){
-  offEl.hidden = true; state = 'desktop'; setLed('on'); resetIdle();
-  if (deep) openApp(deep[0], null, { path:deep[1] }); else { reacted.add('about'); openApp('about'); greet(); }
-}
-else { showOff(false); setLed('standby'); }
 /* ==========================================================
    CALENDAR, SEASONS & EVENTS
    The date decides what the mine looks like: snow, blossom, leaves,
@@ -2892,6 +2891,224 @@ $('#clock').dataset.tip = 'Click for the calendar';
 
 seasonReady = true; seasonSync(); tick();
 setTimeout(() => { if (state === 'desktop' && !bubbleHasChoices()){ const md = mood(); remark(SEASON_HELLO[md.event || md.season]); } }, 9000);
+
+/* ==========================================================
+   RUNEBALL.EXE: a dwarven pinball table with real(ish) physics
+   ========================================================== */
+SPR.pinball = pixel([
+  "................",
+  ".....kkkkk......",
+  "....kwwsssk.....",
+  "...kwwssssdk....",
+  "...kwsssssdk....",
+  "...ksssssddk....",
+  "...kssssdddk....",
+  "....kssdddk.....",
+  ".....kkkkk......",
+  "................",
+  "yy............yy",
+  "yyyy........yyyy",
+  ".yyyyy....yyyyy.",
+  "...yyyy..yyyy...",
+  "................",
+  "................",
+], { k:'#1b140c', w:'#ffffff', s:'#c9ced6', d:'#7a8590', y:'#f2c14e' });
+APPS.pinball = { title:'Runeball.exe', icon:'pinball', w:330, h:640, fit:true,
+  render: () => `
+    <div class="pb-dmd sunken"><span class="dmd">RUNEBALL</span></div>
+    <div class="dig-hud"><span>Score <b class="sc">0</b></span><span>Ball <b class="bl">1</b>/3</span><span>Best <b class="hs">0</b></span></div>
+    <div class="pb-box sunken"><canvas width="200" height="320" aria-label="Pinball table"></canvas></div>
+    <div class="pb-pad"><button class="btn98 raised" data-f="l">◀ Flip</button><button class="btn98 raised" data-f="p">Launch</button><button class="btn98 raised" data-f="r">Flip ▶</button></div>
+    <div class="statusbar"><span class="thin-in msg">Z / ← and M / → flip · hold Space to launch</span></div>`,
+  mount: mountPinball };
+LINES.react.pinball = 'Pinball! The ancient dwarven sport. Mostly about hitting things.';
+
+function mountPinball(body, win){
+  const cv = body.querySelector('canvas'), g = cv.getContext('2d'), W = 200, H = 320;
+  const dmd = body.querySelector('.dmd'), scEl = body.querySelector('.sc'), blEl = body.querySelector('.bl'), hsEl = body.querySelector('.hs'), msg = body.querySelector('.msg');
+  let best = 0; try { best = +localStorage.getItem('dwarfos-pinball') || 0; } catch {}
+  hsEl.textContent = best.toLocaleString('en-US');
+  const R = 4, GRAV = .11, SUB = 6;
+  // ---- table geometry ----
+  const segs = [];
+  const seg = (x1, y1, x2, y2, o = {}) => segs.push({ x1, y1, x2, y2, e:.5, kick:0, ...o });
+  const arc = []; for (let i = 0; i <= 16; i++){ const t = Math.PI + Math.PI * i / 16; arc.push([100 + 92 * Math.cos(t), 72 + 62 * Math.sin(t)]); }
+  for (let i = 0; i < arc.length - 1; i++) seg(arc[i][0], arc[i][1], arc[i + 1][0], arc[i + 1][1]);
+  seg(8, 72, 8, 232); seg(192, 72, 192, 312);         // outer walls
+  seg(178, 96, 178, 232);                              // plunger lane wall
+  seg(178, 312, 192, 312);                             // plunger floor
+  seg(8, 232, 56, 268); seg(178, 232, 130, 268);       // inlanes to the flippers
+  seg(24, 210, 24, 242); seg(24, 242, 44, 256);        // slingshots (the long edge kicks)
+  seg(24, 210, 44, 256, { kick:2.6, sling:'l', e:.3 });
+  seg(162, 210, 162, 242); seg(162, 242, 142, 256);
+  seg(162, 210, 142, 256, { kick:2.6, sling:'r', e:.3 });
+  seg(81, 28, 81, 46); seg(104, 28, 104, 46);          // lane guides
+  const bumpers = [[70, 108, 10, 'ᚠ'], [116, 108, 10, 'ᚱ'], [93, 142, 10, 'ᛟ']].map(([x, y, r, rune]) => ({ x, y, r, rune, lit:0 }));
+  const lanes = [70, 93, 116].map((x, i) => ({ x, y:38, on:false, ch:'DWF'[i] }));
+  const targets = [150, 166, 182].map((y, i) => ({ x:12, y, up:true, c:['#e8251a', '#7ee07e', '#6ab8ff'][i] }));
+  const saucer = { x:152, y:176, r:7, hold:0 };
+  const flips = [
+    { px:58, py:276, len:27, s:1, a:.5, prev:.5, rest:.5, up:-.5, on:false },
+    { px:128, py:276, len:27, s:-1, a:.5, prev:.5, rest:.5, up:-.5, on:false },
+  ];
+  const tip = f => [f.px + Math.cos(f.a) * f.len * f.s, f.py + Math.sin(f.a) * f.len];
+  // ---- state ----
+  let ball = null, score = 0, balls = 3, mult = 1, charge = 0, charging = false, launchedAt = 0, saved = false, over = false, raf = 0, dmdT = 0, tilt = 0;
+  const say = (t, ms = 1800) => { dmd.textContent = t; clearTimeout(dmdT); dmdT = setTimeout(() => dmd.textContent = over ? 'GAME OVER' : `x${mult} MULTIPLIER`, ms); };
+  const add = n => { score += n * mult; scEl.textContent = score.toLocaleString('en-US'); if (score >= 25000) unlock('pinball'); };
+  const newBall = () => { ball = { x:185, y:304, vx:0, vy:0, lane:true }; saved = false; };
+  function reset(){ score = 0; balls = 3; mult = 1; over = false; add(0); blEl.textContent = 1; lanes.forEach(l => l.on = false); targets.forEach(t => t.up = true); newBall(); say('INSERT PICKAXE'); }
+  // ---- physics ----
+  function hitSeg(b, s){
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L2 = dx * dx + dy * dy;
+    let t = ((b.x - s.x1) * dx + (b.y - s.y1) * dy) / L2; t = Math.max(0, Math.min(1, t));
+    const cx = s.x1 + dx * t, cy = s.y1 + dy * t; let nx = b.x - cx, ny = b.y - cy; const d = Math.hypot(nx, ny);
+    if (d >= R || d === 0) return false;
+    nx /= d; ny /= d; b.x = cx + nx * R; b.y = cy + ny * R;
+    const vn = b.vx * nx + b.vy * ny;
+    if (vn < 0){ b.vx -= (1 + s.e) * vn * nx; b.vy -= (1 + s.e) * vn * ny; }
+    if (s.kick && vn < -.4){ b.vx += nx * s.kick; b.vy += ny * s.kick; add(10); tone(330, .05, { vol:.03 }); s.flash = 6; }
+    return true;
+  }
+  function hitFlip(b, f){
+    const [tx, ty] = tip(f), dx = tx - f.px, dy = ty - f.py, L2 = dx * dx + dy * dy;
+    let t = ((b.x - f.px) * dx + (b.y - f.py) * dy) / L2; t = Math.max(0, Math.min(1, t));
+    const cx = f.px + dx * t, cy = f.py + dy * t, rad = 3.5 - t * 1.5; let nx = b.x - cx, ny = b.y - cy; const d = Math.hypot(nx, ny);
+    if (d >= R + rad || d === 0) return;
+    nx /= d; ny /= d; b.x = cx + nx * (R + rad); b.y = cy + ny * (R + rad);
+    const w = (f.a - f.prev), dist = t * f.len;    // angular step this substep
+    const sx = -Math.sin(f.a) * f.s * dist * w, sy = Math.cos(f.a) * dist * w;
+    const rvx = b.vx - sx, rvy = b.vy - sy, vn = rvx * nx + rvy * ny;
+    if (vn < 0){ b.vx -= 1.25 * vn * nx; b.vy -= 1.25 * vn * ny; }
+  }
+  function step(){
+    flips.forEach(f => { f.prev = f.a; const target = f.on ? f.up : f.rest, sp = .34 / SUB; f.a += Math.max(-sp, Math.min(sp, target - f.a)); });
+    const b = ball; if (!b) return;
+    if (b.lane && b.y > 300 && Math.abs(b.vy) < .05){ b.vy = 0; b.y = Math.min(b.y, 304); }
+    b.vy += GRAV / SUB; b.x += b.vx / SUB; b.y += b.vy / SUB;
+    if (b.y < 90 || b.x < 176) b.lane = false;
+    for (const s of segs) hitSeg(b, s);
+    flips.forEach(f => hitFlip(b, f));
+    bumpers.forEach(k => {
+      const dx = b.x - k.x, dy = b.y - k.y, d = Math.hypot(dx, dy);
+      if (d < R + k.r){ const nx = dx / d, ny = dy / d; b.x = k.x + nx * (R + k.r); b.y = k.y + ny * (R + k.r);
+        const vn = b.vx * nx + b.vy * ny; b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny; b.vx += nx * 2.4; b.vy += ny * 2.4;
+        k.lit = 8; add(100); tone(520 + k.x * 3, .07, { vol:.035 }); }
+    });
+    targets.forEach((t, i) => {
+      if (!t.up || b.x - R > t.x + 4 || b.y < t.y - 6 || b.y > t.y + 6) return;
+      t.up = false; b.vx = Math.abs(b.vx) * .8 + .6; add(200); tone(880 - i * 100, .08, { vol:.04 });
+      if (targets.every(x => !x.up)){ add(2000); say('GEM SET! +2000'); SFX.chime(); setTimeout(() => targets.forEach(x => x.up = true), 2500); }
+    });
+    lanes.forEach(l => {
+      if (!l.on && Math.abs(b.x - l.x) < 6 && Math.abs(b.y - l.y) < 6){ l.on = true; add(50); tone(1200, .05, { vol:.03 });
+        if (lanes.every(x => x.on)){ mult = Math.min(5, mult + 1); say(`D-W-F! MULTIPLIER x${mult}`); setTimeout(() => lanes.forEach(x => x.on = false), 800); }
+        else say(`LANE ${l.ch} LIT`, 900); }
+    });
+    if (!saucer.hold && Math.hypot(b.x - saucer.x, b.y - saucer.y) < saucer.r - 1 && Math.hypot(b.vx, b.vy) < 5){
+      saucer.hold = 70; b.vx = b.vy = 0; b.x = saucer.x; b.y = saucer.y;
+      const loot = [500, 1000, 1500, 2500, 5000][Math.random() * 5 | 0]; add(loot);
+      say(`DRAGON HOARD +${loot * mult}`); [523, 659, 784].forEach((fq, i) => tone(fq, .1, { vol:.04, when:i * .08 }));
+    }
+    const sp = Math.hypot(b.vx, b.vy); if (sp > 9){ b.vx *= 9 / sp; b.vy *= 9 / sp; }
+  }
+  function drain(){
+    if (!saved && performance.now() - launchedAt < 6000){ saved = true; say('BALL SAVED!'); newBall(); return; }
+    balls--; noise(.3, { vol:.08, freq:300 }); tone(200, .4, { type:'sawtooth', vol:.04, slide:60 });
+    if (balls <= 0){
+      over = true; ball = null; say('GAME OVER', 99999);
+      if (score > best){ best = score; hsEl.textContent = best.toLocaleString('en-US'); try { localStorage.setItem('dwarfos-pinball', best); } catch {} remark('A new high score! Carving it in runes.'); }
+      msg.textContent = 'Game over. Press Launch (or Space) to play again.';
+      return;
+    }
+    blEl.textContent = 4 - balls; say(`BALL ${4 - balls}`); newBall();
+  }
+  // ---- drawing ----
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+  {
+    const b = bg.getContext('2d');
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+      const v = ((x * 73856093) ^ (y * 19349663)) >>> 0, t = y / H * 3 + (BAYER[(y & 3) * 4 + (x & 3)] / 16 - .5) * .9;
+      b.fillStyle = ['#1a1238', '#20184a', '#2a1c52', '#341e4a'][Math.max(0, Math.min(3, t | 0))];
+      if (v % 23 === 0) b.fillStyle = '#3a2a60';
+      b.fillRect(x, y, 1, 1);
+    }
+    b.font = '28px serif'; b.textAlign = 'center'; b.fillStyle = 'rgba(242,193,78,.08)';
+    ['ᚦ', 'ᚹ', 'ᛞ', 'ᚨ', 'ᛗ'].forEach((r, i) => b.fillText(r, 40 + i * 30, 205 + (i % 2) * 20));
+    b.font = '9px "Press Start 2P"'; b.fillStyle = 'rgba(242,193,78,.25)'; b.fillText('DWARF', 93, 236);
+  }
+  const draw = () => {
+    g.drawImage(bg, 0, 0);
+    // saucer (dragon's mouth)
+    g.fillStyle = '#0a0612'; g.beginPath(); g.arc(saucer.x, saucer.y, saucer.r, 0, 7); g.fill();
+    g.strokeStyle = saucer.hold ? '#ff5a2a' : '#c45a2e'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#f2c14e'; g.fillRect(saucer.x - 7, saucer.y - 11, 2, 3); g.fillRect(saucer.x + 5, saucer.y - 11, 2, 3);
+    // walls
+    segs.forEach(s => { g.strokeStyle = s.flash ? '#fff1a8' : s.kick ? '#e85a3a' : '#c9922e'; g.lineWidth = s.kick ? 3 : 2; g.beginPath(); g.moveTo(s.x1, s.y1); g.lineTo(s.x2, s.y2); g.stroke(); if (s.flash) s.flash--; });
+    // lanes
+    lanes.forEach(l => { g.fillStyle = l.on ? '#ffe27a' : '#3a2a60'; g.fillRect(l.x - 4, l.y - 4, 8, 8); g.fillStyle = l.on ? '#1b140c' : '#8a7ab0'; g.font = '7px "Press Start 2P"'; g.textAlign = 'center'; g.fillText(l.ch, l.x, l.y + 3); });
+    // targets
+    targets.forEach(t => { g.fillStyle = t.up ? t.c : '#2a1c40'; g.fillRect(t.x - 4, t.y - 5, 5, 10); if (t.up){ g.fillStyle = '#fff'; g.fillRect(t.x - 3, t.y - 4, 1, 2); } });
+    // bumpers
+    bumpers.forEach(k => {
+      g.fillStyle = k.lit ? '#fff1a8' : '#5e3112'; g.beginPath(); g.arc(k.x, k.y, k.r, 0, 7); g.fill();
+      g.strokeStyle = '#f2c14e'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = k.lit ? '#e8251a' : '#f2c14e'; g.font = '12px serif'; g.textAlign = 'center'; g.fillText(k.rune, k.x, k.y + 4);
+      if (k.lit) k.lit--;
+    });
+    // flippers
+    flips.forEach(f => { const [tx, ty] = tip(f); g.strokeStyle = '#f2c14e'; g.lineCap = 'round'; g.lineWidth = 6; g.beginPath(); g.moveTo(f.px, f.py); g.lineTo(tx, ty); g.stroke(); g.lineWidth = 2; g.strokeStyle = '#fff1a8'; g.beginPath(); g.moveTo(f.px, f.py - 1); g.lineTo(tx, ty - 1); g.stroke(); });
+    // plunger
+    g.fillStyle = '#7a8590'; g.fillRect(183, 309 + charge * 8, 6, 12); g.fillStyle = '#c9ced6'; g.fillRect(183, 308 + charge * 8, 6, 2);
+    if (ball){ g.fillStyle = '#c9ced6'; g.beginPath(); g.arc(ball.x, ball.y, R, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(ball.x - 2, ball.y - 2, 2, 2); }
+  };
+  const loop = () => {
+    if (!body.isConnected) return;
+    if (!win.el.hidden && state === 'desktop'){
+      if (charging) charge = Math.min(1, charge + .025);
+      if (saucer.hold && --saucer.hold === 0 && ball){ ball.vx = -2.6; ball.vy = -4.2; tone(300, .2, { type:'sawtooth', vol:.04, slide:900 }); }
+      if (!saucer.hold) for (let i = 0; i < SUB; i++) step();
+      if (ball && ball.y > H + 10) drain();
+      draw();
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  // ---- controls ----
+  const launch = () => {
+    if (over){ reset(); return; }
+    if (ball && ball.lane && ball.y > 290){ ball.vy = -(4.5 + charge * 5.2); launchedAt = performance.now(); tone(180, .2, { type:'sawtooth', vol:.04, slide:500 }); if (score === 0) say('GO!'); }
+    charge = 0; charging = false;
+  };
+  const flip = (side, on) => { const f = flips[side === 'l' ? 0 : 1]; if (on && !f.on) tone(150, .03, { vol:.03 }); f.on = on; };
+  const nudge = () => { if (!ball) return; ball.vx += (Math.random() - .5) * 1.5; ball.vy -= .8; if (++tilt > 3){ say('TILT!'); flips.forEach(f => f.on = false); setTimeout(() => tilt = 0, 3000); } wobble(); };
+  const KEYS = { z:'l', Z:'l', ArrowLeft:'l', a:'l', m:'r', M:'r', ArrowRight:'r', '/':'r', l:'r' };
+  const active = () => body.isConnected && !win.el.hidden && win.el.classList.contains('active') && state === 'desktop';
+  const kd = e => {
+    if (!body.isConnected) return cleanup();
+    if (!active()) return;
+    if (KEYS[e.key]){ e.preventDefault(); e.stopImmediatePropagation(); if (tilt <= 3) flip(KEYS[e.key], true); }
+    else if (e.key === ' ' || e.key === 'ArrowDown'){ e.preventDefault(); e.stopImmediatePropagation(); if (over) reset(); else charging = true; }
+    else if (e.key === 't' || e.key === 'T') nudge();
+  };
+  const ku = e => {
+    if (!active()) return;
+    if (KEYS[e.key]) flip(KEYS[e.key], false);
+    else if (e.key === ' ' || e.key === 'ArrowDown') launch();
+  };
+  addEventListener('keydown', kd, true); addEventListener('keyup', ku, true);
+  const cleanup = () => { removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); cancelAnimationFrame(raf); };
+  // touch: left half / right half of the table flip, the pad below launches
+  const ptr = {};
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    if (ball && ball.lane){ charging = true; ptr[e.pointerId] = 'p'; return; }
+    const r = cv.getBoundingClientRect(), side = e.clientX - r.left < r.width / 2 ? 'l' : 'r'; ptr[e.pointerId] = side; flip(side, true);
+  });
+  const up = e => { const s = ptr[e.pointerId]; delete ptr[e.pointerId]; if (s === 'p') launch(); else if (s) flip(s, false); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  body.querySelector('.pb-pad').addEventListener('pointerdown', e => { const b = e.target.closest('[data-f]'); if (!b) return; e.preventDefault(); b.setPointerCapture(e.pointerId); const f = b.dataset.f; if (f === 'p'){ if (over) reset(); else charging = true; } else flip(f, true); b.onpointerup = b.onpointercancel = () => { f === 'p' ? launch() : flip(f, false); }; });
+  reset(); raf = requestAnimationFrame(loop);
+}
 
 /* ==========================================================
    LIVING MINE: the wallpaper is a cross-section of the dwarf's mine.
@@ -3294,6 +3511,19 @@ let mineRT;
 addEventListener('resize', () => { clearTimeout(mineRT); mineRT = setTimeout(() => { mineSave(true); mineSetup(); }, 250); });
 addEventListener('pagehide', () => mineSave(true));
 mineSetup();
+// first load: skip the boot if already seen in this session
+let seen = false;
+try { seen = sessionStorage.getItem('dwarfos-booted') === '1'; } catch {}
+// deep links: index.html#projects, #skills, #contact... open that window directly (#noboot = just skip the boot)
+const DEEP = { projects:['explorer', ['Projects']], computer:['explorer', []] };
+const hash = decodeURIComponent(location.hash.slice(1));
+const deep = DEEP[hash] || (APPS[hash] || hash.startsWith('proj:') ? [hash] : null);
+if (deep || hash === 'noboot') seen = true;
+if (seen){
+  offEl.hidden = true; state = 'desktop'; setLed('on'); resetIdle();
+  if (deep) openApp(deep[0], null, { path:deep[1] }); else { reacted.add('about'); openApp('about'); greet(); }
+}
+else { showOff(false); setLed('standby'); }
 </script>
 </body>
 </html>
