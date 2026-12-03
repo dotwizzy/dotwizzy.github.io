@@ -844,7 +844,11 @@ const ABOUT = `
   </ul>
   <p class="np-foot">Lost? Click the dwarf in the corner. That's me.</p>`;
 
+// The project list is read live from GitHub (every public repo of GH_USER) when the site opens.
+// Entries below only add hand-written text to a repo with the same `repo`; any other public repo
+// gets an automatic entry. If GitHub doesn't answer, these entries are shown as they are.
 // stats: read live from GitHub (repo); the figures below are only a fallback
+const GH_USER = 'dotwizzy';
 // skills: [code from SKILLS, what it was used for]
 const PROJECTS = [
   { id:'dwarfos', file:'DwarfOS.exe', name:'DwarfOS', repo:'dotwizzy/dotwizzy.github.io',
@@ -1384,8 +1388,9 @@ const RARITY = [null,
 ];
 
 /* ---------- File system ---------- */
+const projKids = () => PROJECTS.map(p => ({ name:p.file, open:'proj:' + p.id, kind:p.kind || 'Application', icon:'exe' }));
 const FS = { name:'C:', kids:[
-  { name:'Projects', kids: PROJECTS.map(p => ({ name:p.file, open:'proj:' + p.id, kind:p.kind || 'Application', icon:'exe' })) },
+  { name:'Projects', kids: projKids() },
   { name:'Documents', kids:[
     { name:'About_me.txt', open:'about', kind:'Text Document', icon:'doc' },
     { name:'Dear_diary.txt', open:'diary', kind:'Text Document', icon:'doc' },
@@ -1881,7 +1886,7 @@ function mountExplorer(body, win, opts){
     else if (k.open) openApp(k.open, b);
     else if (k.err) dialog({ title:k.name, icon:'error', text:esc(k.err) });
   };
-  win.nav = nav; nav(path);
+  win.nav = nav; win.path = () => path; nav(path);
 }
 
 function mountDos(body){
@@ -5008,9 +5013,9 @@ const NET_PAGES = {
     <p>Visitors: ${counter(netCount('beer'))}</p>${uc}</div>`,
   'about:dwarf': () => `<div class="n-page n-corp"><h1>About DwarfNet Explorer</h1><p>Version 3.0.1996 (Pickaxe Edition)</p><p>Built with plain HTML, CSS and JavaScript, exactly like in 1996. Well, almost.</p><p>Licensed to: ${esc(ME.handle)}</p></div>`,
 };
-PROJECTS.forEach((p, i) => {
+const netProjPages = () => PROJECTS.forEach(p => {
   NET_PAGES[projUrl(p)] = () => {
-    const st = NET_STYLES[i % NET_STYLES.length], prev = PROJECTS[(i + PROJECTS.length - 1) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
+    const i = Math.max(0, PROJECTS.indexOf(p)), st = NET_STYLES[i % NET_STYLES.length], prev = PROJECTS[(i + PROJECTS.length - 1) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
     const skills = p.skills.map(([c, u]) => `<li><b>${esc((SKILLS.find(k => k.code === c) || { name:c }).name)}</b>: ${esc(u)}</li>`).join('');
     return `<div class="n-page n-${st}">
       <p class="n-marquee"><span>*** Welcome to the OFFICIAL ${esc(p.name.toUpperCase())} homepage *** ${esc(p.tags.join(' · '))} ***</span></p>
@@ -5027,6 +5032,7 @@ PROJECTS.forEach((p, i) => {
       ${guestbook(p.id)}</div>`;
   };
 });
+netProjPages();
 function netSearch(q){
   const t = q.toLowerCase(), hits = PROJECTS.filter(p => (p.name + p.desc + p.tags.join(' ') + p.features.join(' ')).toLowerCase().includes(t));
   return `<div class="n-page n-portal"><div class="n-logo">Dwarf<b>Search</b></div><p>Results for <b>${esc(q)}</b>: ${hits.length} tunnel(s) found.</p>
@@ -5519,6 +5525,9 @@ const IT = {
   'Deleting this would void the warranty of the mountain.':'Eliminarlo invaliderebbe la garanzia della montagna.',
   'It is now safe to turn off':'È ora possibile spegnere', 'your computer.':'il computer.',
   // project properties
+  'Freshly dug up from GitHub. No description yet.':'Appena estratto da GitHub. Ancora nessuna descrizione.',
+  'My fork, where I tinker with it':'Il mio fork, dove sperimento', 'My own project':'Un mio progetto', 'Written mostly in ':'Scritto soprattutto in ',
+  'It has its own website':'Ha un suo sito', 'Most of the code in the repo':'Quasi tutto il codice del repo', 'View on GitHub':'Vedi su GitHub', 'Website':'Sito web',
   'Unknown':'Sconosciuto', 'Private repository: figures as of the last site update':"Repository privato: dati fermi all'ultimo aggiornamento del sito", 'GitHub is not answering right now':'GitHub al momento non risponde',
   // task manager
   'Applications':'Applicazioni', 'Processes':'Processi', 'Performance':'Prestazioni', 'Task':'Attività', 'Status':'Stato', 'Running':'In esecuzione', 'End Task':'Termina operazione', 'Switch To':'Passa a',
@@ -5722,6 +5731,45 @@ const _greeting = greeting; greeting = () => tr(_greeting());
 const _assistant = assistant;
 assistant = (html, choices = [], opts) => _assistant(tr(html), choices.map(c => [tr(c[0]), c[1]]), opts);
 var CMDS_EXTRA = { lang: a => { const v = (a[0] || '').toLowerCase(); if (v !== 'it' && v !== 'en') return 'LANG IT | LANG EN'; PREFS.lang = v; savePrefs(); setTimeout(() => location.reload(), 600); return v === 'it' ? 'Riavvio in italiano...' : 'Restarting in English...'; } };
+
+/* ---------- Projects: every public repo on GitHub, read live ---------- */
+const LANG_INFO = {   // language → [skill code, file extension, kind]
+  'C#':['C#', 'exe', 'Application'], Python:['PY', 'py', 'Python Script'], JavaScript:['JS', 'js', 'Script'], TypeScript:['JS', 'ts', 'Script'],
+  HTML:['</>', 'htm', 'Web Page'], CSS:['</>', 'css', 'Web Page'], Shell:['$_', 'sh', 'Shell Script'], Kotlin:['KT', 'kt', 'Application'],
+};
+function repoProject(r){
+  const [code, ext, kind] = LANG_INFO[r.language] || [null, 'exe', 'Application'];
+  return { id:r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), file:r.name.replace(/\s+/g, '_') + '.' + ext, name:r.name.replace(/[-_]+/g, ' '), kind, repo:r.full_name,
+    desc:esc(r.description || tr('Freshly dug up from GitHub. No description yet.')),
+    features:[tr(r.fork ? 'My fork, where I tinker with it' : 'My own project'), r.language && tr('Written mostly in ') + r.language, r.homepage && tr('It has its own website')].filter(Boolean),
+    skills:code ? [[code, tr('Most of the code in the repo')]] : [],
+    stats:{ lang:r.language, created:r.created_at, updated:r.pushed_at, size:r.size },
+    tags:[r.language, ...(r.topics || [])].filter(Boolean),
+    links:[{ label:tr('View on GitHub'), url:r.html_url }, ...(r.homepage ? [{ label:tr('Website'), url:r.homepage }] : [])] };
+}
+async function syncProjects(){
+  const key = 'dwarfos-gh-repos:' + GH_USER;
+  let list = null;
+  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 36e5) list = c.d; } catch {}
+  if (!list){
+    try {
+      const r = await fetch(`https://api.github.com/users/${GH_USER}/repos?type=owner&sort=pushed&per_page=100`);
+      if (!r.ok) return;
+      list = (await r.json()).filter(x => !x.private && x.name.toLowerCase() !== GH_USER.toLowerCase())
+        .map(x => ({ name:x.name, full_name:x.full_name, description:x.description, language:x.language, topics:x.topics, fork:x.fork,
+          homepage:x.homepage, html_url:x.html_url, created_at:x.created_at, pushed_at:x.pushed_at, size:x.size }));
+      try { sessionStorage.setItem(key, JSON.stringify({ t:Date.now(), d:list })); } catch {}
+    } catch { return; }
+  }
+  if (!list.length) return;
+  const next = list.map(r => PROJECTS.find(p => p.repo && p.repo.toLowerCase() === r.full_name.toLowerCase()) || repoProject(r));
+  PROJECTS.splice(0, PROJECTS.length, ...next);
+  nodeAt(['Projects']).kids = projKids();
+  netProjPages();
+  const ex = wins.explorer; if (ex?.nav && ex.path) ex.nav(ex.path());
+  if (M){ mineSave(true); mineSetup(); }
+}
+syncProjects();
 
 beardReady = true; applyBeard();
 // first load: skip the boot if already seen in this session
