@@ -844,7 +844,7 @@ const ABOUT = `
   </ul>
   <p class="np-foot">Lost? Click the dwarf in the corner. That's me.</p>`;
 
-// stats: public repos are read live from GitHub; private ones show the figures below
+// stats: read live from GitHub (repo); the figures below are only a fallback
 // skills: [code from SKILLS, what it was used for]
 const PROJECTS = [
   { id:'dwarfos', file:'DwarfOS.exe', name:'DwarfOS', repo:'dotwizzy/dotwizzy.github.io',
@@ -853,30 +853,6 @@ const PROJECTS = [
     skills:[['</>', 'Layout, CRT effects and every pixel bevel'], ['JS', 'Window manager, games and Web Audio sounds'], ['AI', 'Pair-programmed with AI, line by line']],
     stats:{ created:'2026-12-01', updated:'2026-12-01', lang:'HTML' },
     tags:['HTML','CSS','JavaScript'], links:[{label:'Source code', url:'https://github.com/dotwizzy/dotwizzy.github.io'}] },
-  { id:'ananke', file:'Ananke.exe', name:'Project Ananke',
-    desc:'A native control panel for HP OMEN laptops, built to replace the bloated official one. 153 KB on disk, around 20 MB of RAM at idle, no background service, no driver.',
-    features:['Replaces the official OMEN control app', 'A single 153 KB executable', 'Around 20 MB of RAM at idle', 'No background service and no driver to install'],
-    skills:[['C#', 'The whole app, from the UI to the hardware calls'], ['AI', 'Vibe-coded and debugged with AI']],
-    stats:{ created:'2026-08-19', updated:'2026-08-19', lang:'C#', size:633, private:true },
-    tags:['C#','Windows'], links:[] },
-  { id:'ananke-legion', file:'Ananke_Legion.exe', name:'Ananke: Legion Edition',
-    desc:'The same idea for Lenovo Legion laptops: power profiles and limits, a real fan curve, the Spectrum RGB keyboard, battery care, and every global AMD Adrenalin setting without installing Adrenalin. One executable, nothing else.',
-    features:['Power profiles and power limits', 'A real, editable fan curve', 'Spectrum RGB keyboard control', 'Battery care modes', 'Global AMD Adrenalin settings without installing Adrenalin'],
-    skills:[['C#', 'App, hardware control and the AMD settings'], ['AI', 'Vibe-coded and debugged with AI']],
-    stats:{ created:'2026-08-20', updated:'2026-11-21', lang:'C#', size:7418, private:true },
-    tags:['C#','Windows'], links:[] },
-  { id:'lego', file:'LeGo_Gaming.sh', name:'LeGo Gaming', kind:'Shell Script',
-    desc:'Scripts that turn a hybrid AMD + NVIDIA Legion 5 into a proper Linux gaming machine, on both Fedora and Kubuntu: tuned kernels (CachyOS and XanMod), open NVIDIA drivers and the firmware power limits Lenovo forgot to expose on Linux.',
-    features:['Works on Fedora and Kubuntu', 'Installs tuned CachyOS and XanMod kernels', 'Sets up the open NVIDIA drivers', 'Unlocks the firmware power limits on Linux'],
-    skills:[['$_', 'The scripts, kernels and drivers'], ['AI', 'Research and script reviews with AI']],
-    stats:{ lang:'Shell', private:true },
-    tags:['Shell','Linux'], links:[] },
-  { id:'mochi', file:'Mochi_Plasma.py', name:'Mochi for Plasma', kind:'Python Script',
-    desc:'Mochi, a tiny desktop pet, patched to run properly on KDE Plasma 6 under Fedora. Every desktop deserves a buddy.',
-    features:['Runs on KDE Plasma 6', 'Tested on Fedora', 'Every desktop deserves a buddy'],
-    skills:[['PY', 'Patching the pet itself'], ['$_', 'Getting it running on Fedora']],
-    stats:{ created:'2026-11-09', updated:'2026-11-10', lang:'Python', size:22396, private:true },
-    tags:['Python','KDE'], links:[] },
   { id:'omenctl', file:'OmenCtl.py', name:'OmenCtl', kind:'Python Script', repo:'dotwizzy/OmenCtl',
     desc:"A lightweight Linux alternative to HP's OMEN Command Center for OMEN and Victus laptops. My fork, where I tinker with it.",
     features:['Controls OMEN and Victus laptops from Linux', "A light replacement for HP's Command Center", 'My fork, where I try out changes'],
@@ -5627,17 +5603,6 @@ if (LANG === 'it'){
     dwarfos:{ desc:"Il sito che stai guardando: un piccolo sistema operativo anni '90 fatto da zero in HTML, CSS e JavaScript puri. Niente framework, niente build. Solo pixel e tanta testardaggine.",
       features:['Un finto avvio da BIOS, un monitor CRT e lo screen saver', 'Finestre da trascinare, ridurre a icona e ingrandire', 'DwarfDOS, un prompt con molti più comandi del necessario', 'Giochi, un programma di disegno, temi e una bacheca di trofei', 'Si usa bene sia da telefono che da computer'],
       skills:['Layout, effetti CRT e tutti i bordi in rilievo', 'Gestione delle finestre, giochi e suoni con Web Audio', "Scritto in coppia con l'AI, riga dopo riga"] },
-    ananke:{ desc:"Un pannello di controllo nativo per i portatili HP OMEN, nato per sostituire quello ufficiale, pesantissimo. Occupa 153 KB, a riposo usa circa 20 MB di RAM e non installa né servizi in background né driver.",
-      features:["Prende il posto dell'app ufficiale OMEN", 'Un solo eseguibile da 153 KB', 'Circa 20 MB di RAM a riposo', 'Nessun servizio in background, nessun driver da installare'],
-      skills:["Tutta l'app, dall'interfaccia alla comunicazione con l'hardware", "Scritto e debuggato insieme all'AI"] },
-    'ananke-legion':{ desc:"La stessa idea per i portatili Lenovo Legion: profili e limiti di potenza, una vera curva delle ventole, la tastiera RGB Spectrum, la gestione della batteria e tutte le impostazioni globali di AMD Adrenalin, senza dover installare Adrenalin. Un solo eseguibile, e basta.",
-      features:['Profili e limiti di potenza', 'Una curva delle ventole vera, da regolare a piacere', 'Controllo della tastiera RGB Spectrum', 'Modalità per preservare la batteria', 'Le impostazioni globali di AMD Adrenalin, senza installare Adrenalin'],
-      skills:["L'app, il controllo dell'hardware e le impostazioni AMD", "Scritto e debuggato insieme all'AI"] },
-    lego:{ desc:"Script che trasformano un Legion 5 ibrido AMD + NVIDIA in una vera macchina da gioco su Linux, sia con Fedora che con Kubuntu: kernel ottimizzati (CachyOS e XanMod), driver NVIDIA open e quei limiti di potenza del firmware che Lenovo si è scordata di sbloccare su Linux.",
-      features:['Funziona su Fedora e su Kubuntu', 'Installa i kernel ottimizzati CachyOS e XanMod', 'Configura i driver NVIDIA open', 'Sblocca su Linux i limiti di potenza del firmware'],
-      skills:['Gli script, i kernel e i driver', "Ricerche e revisione degli script con l'AI"] },
-    mochi:{ desc:'Mochi, un piccolo desktop pet, sistemato per girare come si deve su KDE Plasma 6 con Fedora. Ogni desktop si merita un amico.',
-      features:['Gira su KDE Plasma 6', 'Testato su Fedora', 'Ogni desktop si merita un amico'], skills:['Le modifiche al codice del pet', 'Farlo funzionare su Fedora'] },
     omenctl:{ desc:"Un'alternativa leggera per Linux all'OMEN Command Center di HP, per i portatili OMEN e Victus. È il mio fork, quello dove sperimento.",
       features:['Gestisce i portatili OMEN e Victus da Linux', 'Un sostituto leggero del Command Center di HP', 'Il mio fork, dove provo le modifiche'], skills:['Studiare e modificare il codice', 'Testarlo sul mio portatile'] },
   };
