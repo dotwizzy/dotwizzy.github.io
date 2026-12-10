@@ -1602,13 +1602,13 @@ const GH = {};
 function ghStats(repo){
   if (GH[repo]) return GH[repo];
   const key = 'dwarfos-gh:' + repo;
-  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 36e5) return GH[repo] = Promise.resolve(c.d); } catch {}
+  try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.t < 36e5) return GH[repo] = Promise.resolve(c.d); } catch {}
   const get = u => fetch('https://api.github.com/repos/' + repo + u).then(r => r.ok ? r.json() : Promise.reject(r.status));
   return GH[repo] = Promise.all([get(''), get('/commits?per_page=1').catch(() => [])]).then(([r, c]) => {
     const d = { stars:r.stargazers_count, forks:r.forks_count, watchers:r.subscribers_count, created:r.created_at, updated:r.pushed_at, size:r.size, lang:r.language,
       commit:c[0] ? { msg:c[0].commit.message.split('\n')[0], date:c[0].commit.author.date, sha:c[0].sha.slice(0, 7) } : null };
     d.at = Date.now();
-    try { sessionStorage.setItem(key, JSON.stringify({ t:Date.now(), d })); } catch {}
+    try { localStorage.setItem(key, JSON.stringify({ t:Date.now(), d })); } catch {}
     return d;
   }).catch(() => { delete GH[repo]; return null; });
 }
@@ -3950,7 +3950,7 @@ function mineBuild(){
       const start = order.length;
       for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++)
         if (xx * xx / (rx * rx) + yy * yy / (ry * ry) <= 1.05) carve(a[0] + xx, cy + yy);
-      rooms.push({ p, cx:a[0], cy, rx, ry, start, end:order.length, down,
+      rooms.push({ p, cx:a[0], cy, ty:a[1], rx, ry, start, end:order.length, down,
         colors:p.skills.map(s => RARITY[(SKILLS.find(k => k.code === s[0]) || { lvl:1 }).lvl].c) });
     });
   });
@@ -4185,8 +4185,10 @@ function mineLabelsDraw(){
     const st = campStats[r.p.id] || r.p.stats || {};
     const info = [st.stars != null ? '★ ' + st.stars : '', st.lang || r.p.stats?.lang || '', st.updated ? fmtDate(st.updated) : ''].filter(Boolean).join(' · ');
     const w = (Math.max(r.p.file.length * 9, info.length * 7) + 24) * (m.mobile ? .7 : 1), hgt = m.mobile ? 28 : 40;
-    let below = r.down || (r.cy - r.ry - 1) * P - hgt - 4 < (m.surf + 2) * P;
-    const y = free(x - w / 2, below ? (r.cy + r.ry + 1) * P + 2 : (r.cy - r.ry - 1) * P - hgt - 4, w, hgt);
+    // the sign hangs right by the camp's own tunnel, on the side away from the cavern,
+    // so it never drifts up next to another skill's tunnel
+    const above = (r.ty - 2) * P - hgt - 2, below = (r.ty + 1) * P + 2;
+    const y = free(x - w / 2, r.down && above > (m.surf + 2) * P ? above : below, w, hgt);
     h += `<button class="mcamp" data-open="proj:${r.p.id}" data-tip="Base camp: open ${esc(r.p.name)}" style="--c:${r.colors[0]};left:${x}px;top:${y}px"><b>${esc(r.p.file)}</b><span>${esc(info)}</span></button>`;
   });
   m.finds.forEach(f => {
@@ -5041,7 +5043,7 @@ netProjPages();
 function netSearch(q){
   const t = q.toLowerCase(), hits = PROJECTS.filter(p => (p.name + p.desc + p.tags.join(' ') + p.features.join(' ')).toLowerCase().includes(t));
   return `<div class="n-page n-portal"><div class="n-logo">Dwarf<b>Search</b></div><p>Results for <b>${esc(q)}</b>: ${hits.length} tunnel(s) found.</p>
-    <ol>${hits.map(p => `<li><a data-go="${projUrl(p)}">${esc(p.name)}</a><br><small>${esc(projUrl(p))} · ${esc(p.desc.slice(0, 110))}...</small></li>`).join('') || '<li>Nothing. Try "Linux", "C#" or "Python".</li>'}</ol></div>`;
+    <ol>${hits.map(p => `<li><a data-go="${projUrl(p)}">${esc(p.name)}</a><br><small>${esc(projUrl(p))} · ${esc(p.desc.replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot);/g, (_, e) => ({ amp:'&', lt:'<', gt:'>', quot:'"' })[e]).slice(0, 110))}...</small></li>`).join('') || '<li>Nothing. Try "Linux", "C#" or "Python".</li>'}</ol></div>`;
 }
 const net404 = url => `<div class="n-page n-corp"><h1>404: Tunnel Not Found</h1><p>The page <b>${esc(url)}</b> has been mined out, or never existed.</p><p>Try the <a data-go="dwarfnet://home">DwarfNet home page</a>.</p></div>`;
 APPS.net = { title:'DwarfNet Explorer', icon:'globe', w:700, h:560,
@@ -5531,7 +5533,7 @@ const IT = {
   'It is now safe to turn off':'È ora possibile spegnere', 'your computer.':'il computer.',
   // project properties
   'Freshly dug up from GitHub. No description yet.':'Appena estratto da GitHub. Ancora nessuna descrizione.',
-  'My fork, where I tinker with it':'Il mio fork, dove sperimento', 'My own project':'Un mio progetto', 'Written mostly in ':'Scritto soprattutto in ',
+  'My fork, where I tinker with it':'Il mio fork, dove sperimento', 'My own project':'Un mio progetto', 'Written mostly in':'Scritto soprattutto in',
   'It has its own website':'Ha un suo sito', 'Vibe-coded with AI':"Scritto con l'AI", 'Most of the code in the repo':'Quasi tutto il codice del repo', 'View on GitHub':'Vedi su GitHub', 'Website':'Sito web',
   'Unknown':'Sconosciuto', 'Private repository: figures as of the last site update':"Repository privato: dati fermi all'ultimo aggiornamento del sito", 'GitHub is not answering right now':'GitHub al momento non risponde',
   // task manager
@@ -5749,7 +5751,7 @@ function repoProject(r){
   const [code, ext, kind] = LANG_INFO[r.language] || [null, 'exe', 'Application'];
   return { id:r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), file:r.name.replace(/\s+/g, '_') + '.' + ext, name:r.name.replace(/[-_]+/g, ' '), kind, repo:r.full_name,
     desc:esc(r.description || tr('Freshly dug up from GitHub. No description yet.')),
-    features:[tr(r.fork ? 'My fork, where I tinker with it' : 'My own project'), r.language && tr('Written mostly in ') + r.language, r.homepage && tr('It has its own website')].filter(Boolean),
+    features:[tr(r.fork ? 'My fork, where I tinker with it' : 'My own project'), r.language && tr('Written mostly in') + ' ' + r.language, r.homepage && tr('It has its own website')].filter(Boolean),
     skills:code ? [[code, tr('Most of the code in the repo')]] : [['AI', tr('Vibe-coded with AI')]],
     stats:{ lang:r.language, created:r.created_at, updated:r.pushed_at, size:r.size },
     tags:[r.language, ...(r.topics || [])].filter(Boolean),
@@ -5758,7 +5760,7 @@ function repoProject(r){
 async function syncProjects(){
   const key = 'dwarfos-gh-repos2:' + GH_USER;
   let list = null;
-  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 36e5) list = c.d; } catch {}
+  try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.t < 36e5) list = c.d; } catch {}
   if (!list){
     try {
       const r = await fetch(`https://api.github.com/users/${GH_USER}/repos?type=owner&sort=pushed&per_page=100`);
@@ -5773,17 +5775,23 @@ async function syncProjects(){
           const best = Object.keys(l).sort((a, b) => l[b] - l[a]).find(k => LANG_INFO[k]);
           if (best) x.language = best; else if (!x.language) x.language = Object.keys(l).sort((a, b) => l[b] - l[a])[0] || null;
         }).catch(() => {})));
-      try { sessionStorage.setItem(key, JSON.stringify({ t:Date.now(), d:list })); } catch {}
+      try { localStorage.setItem(key, JSON.stringify({ t:Date.now(), d:list })); } catch {}
     } catch { return; }
   }
   if (!list.length) return;
   const next = list.map(r => PROJECTS.find(p => p.repo && p.repo.toLowerCase() === r.full_name.toLowerCase()) || repoProject(r));
+  const sig = a => JSON.stringify(a.map(p => [p.id, p.file, p.skills.map(s => s[0])]));
+  const changed = sig(next) !== sig(PROJECTS);
   PROJECTS.splice(0, PROJECTS.length, ...next);
-  nodeAt(['Projects']).kids = projKids();
-  netProjPages();
-  const ex = wins.explorer; if (ex?.nav && ex.path) ex.nav(ex.path());
-  if (M){ mineSave(true); mineSetup(); }
+  if (changed){
+    nodeAt(['Projects']).kids = projKids();
+    netProjPages();
+    const ex = wins.explorer; if (ex?.nav && ex.path) ex.nav(ex.path());
+    if (M){ mineSave(true); mineSetup(); }
+  }
+  if (DEEP_PROJ && getApp(DEEP_PROJ)){ openApp(DEEP_PROJ); DEEP_PROJ = null; }
 }
+var DEEP_PROJ = null;
 syncProjects();
 
 beardReady = true; applyBeard();
@@ -5797,6 +5805,7 @@ const deep = DEEP[hash] || (APPS[hash] || hash.startsWith('proj:') ? [hash] : nu
 if (deep || hash === 'noboot') seen = true;
 if (seen){
   offEl.hidden = true; state = 'desktop'; setLed('on'); resetIdle();
+  if (deep && deep[0].startsWith('proj:') && !getApp(deep[0])) DEEP_PROJ = deep[0];   // opened once GitHub's list arrives
   if (deep) openApp(deep[0], null, { path:deep[1] }); else { reacted.add('about'); openApp('about'); greet(); }
 }
 else { showOff(false); setLed('standby'); }
