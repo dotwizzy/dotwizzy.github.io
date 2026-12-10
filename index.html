@@ -5532,7 +5532,7 @@ const IT = {
   // project properties
   'Freshly dug up from GitHub. No description yet.':'Appena estratto da GitHub. Ancora nessuna descrizione.',
   'My fork, where I tinker with it':'Il mio fork, dove sperimento', 'My own project':'Un mio progetto', 'Written mostly in ':'Scritto soprattutto in ',
-  'It has its own website':'Ha un suo sito', 'Most of the code in the repo':'Quasi tutto il codice del repo', 'View on GitHub':'Vedi su GitHub', 'Website':'Sito web',
+  'It has its own website':'Ha un suo sito', 'Vibe-coded with AI':"Scritto con l'AI", 'Most of the code in the repo':'Quasi tutto il codice del repo', 'View on GitHub':'Vedi su GitHub', 'Website':'Sito web',
   'Unknown':'Sconosciuto', 'Private repository: figures as of the last site update':"Repository privato: dati fermi all'ultimo aggiornamento del sito", 'GitHub is not answering right now':'GitHub al momento non risponde',
   // task manager
   'Applications':'Applicazioni', 'Processes':'Processi', 'Performance':'Prestazioni', 'Task':'Attività', 'Status':'Stato', 'Running':'In esecuzione', 'End Task':'Termina operazione', 'Switch To':'Passa a',
@@ -5750,13 +5750,13 @@ function repoProject(r){
   return { id:r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), file:r.name.replace(/\s+/g, '_') + '.' + ext, name:r.name.replace(/[-_]+/g, ' '), kind, repo:r.full_name,
     desc:esc(r.description || tr('Freshly dug up from GitHub. No description yet.')),
     features:[tr(r.fork ? 'My fork, where I tinker with it' : 'My own project'), r.language && tr('Written mostly in ') + r.language, r.homepage && tr('It has its own website')].filter(Boolean),
-    skills:code ? [[code, tr('Most of the code in the repo')]] : [],
+    skills:code ? [[code, tr('Most of the code in the repo')]] : [['AI', tr('Vibe-coded with AI')]],
     stats:{ lang:r.language, created:r.created_at, updated:r.pushed_at, size:r.size },
     tags:[r.language, ...(r.topics || [])].filter(Boolean),
     links:[{ label:tr('View on GitHub'), url:r.html_url }, ...(r.homepage ? [{ label:tr('Website'), url:r.homepage }] : [])] };
 }
 async function syncProjects(){
-  const key = 'dwarfos-gh-repos:' + GH_USER;
+  const key = 'dwarfos-gh-repos2:' + GH_USER;
   let list = null;
   try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 36e5) list = c.d; } catch {}
   if (!list){
@@ -5766,6 +5766,13 @@ async function syncProjects(){
       list = (await r.json()).filter(x => !x.private && x.name.toLowerCase() !== GH_USER.toLowerCase())
         .map(x => ({ name:x.name, full_name:x.full_name, description:x.description, language:x.language, topics:x.topics, fork:x.fork,
           homepage:x.homepage, html_url:x.html_url, created_at:x.created_at, pushed_at:x.pushed_at, size:x.size }));
+      // GitHub often leaves `language` empty (forks above all): ask for the repo's languages
+      // and keep the biggest one that has a skill, so it still gets a tunnel in the mine
+      await Promise.all(list.filter(x => !LANG_INFO[x.language]).map(x =>
+        fetch(`https://api.github.com/repos/${x.full_name}/languages`).then(r => r.ok ? r.json() : {}).then(l => {
+          const best = Object.keys(l).sort((a, b) => l[b] - l[a]).find(k => LANG_INFO[k]);
+          if (best) x.language = best; else if (!x.language) x.language = Object.keys(l).sort((a, b) => l[b] - l[a])[0] || null;
+        }).catch(() => {})));
       try { sessionStorage.setItem(key, JSON.stringify({ t:Date.now(), d:list })); } catch {}
     } catch { return; }
   }
